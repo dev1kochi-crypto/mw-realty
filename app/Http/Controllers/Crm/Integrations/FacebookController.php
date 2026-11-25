@@ -214,26 +214,32 @@ class FacebookController extends Controller
         $selection = $actor ? $state : null;
 
         if ($request->filled('error')) {
-            return $this->finishLogin($actor, $selection, $popup, 'error', 'Facebook connection cancelled' . ($request->filled('error_description') ? ': ' . $request->input('error_description') : '.'));
+            $error = (string) $request->input('error');
+            $description = (string) $request->input('error_description', '');
+            Log::warning('Facebook OAuth callback returned an error', ['actor' => $actor, 'facebook_error' => $error, 'facebook_error_description' => $description]);
+
+            return $this->finishLogin($actor, $selection, $popup, 'error', 'Facebook OAuth error: ' . $error . ($description !== '' ? ' — ' . $description : '.'));
         }
         if (!$actor || !$request->filled('code')) {
             return $this->finishLogin($actor, $selection, $popup, 'error', 'The Facebook login could not be verified — please try connecting again.');
         }
 
+        $fbUserId = null;
         try {
             $userToken = $this->facebook->userToken((string) $request->input('code'), route('integrations.facebook.callback'));
+            $fbUserId = $this->facebook->userId($userToken);
             $pages = $this->facebook->pages($userToken);
             // Saved on each connected Page, so a Facebook data deletion request for this user finds them.
-            $fbUserId = $this->facebook->userId($userToken);
             $pages = array_map(fn (array $page) => $page + ['fb_user_id' => $fbUserId], $pages);
         } catch (\Throwable $e) {
-            Log::warning('Facebook connect failed: ' . $e->getMessage());
+            Log::warning('Facebook connect failed', [
+                'actor' => $actor,
+                'facebook_user_id' => $fbUserId,
+                'exception' => get_class($e),
+                'error' => $e->getMessage(),
+            ]);
 
             return $this->finishLogin($actor, $selection, $popup, 'error', 'Facebook connection failed: ' . $e->getMessage());
-        }
-
-        if (!$pages) {
-            return $this->finishLogin($actor, $selection, $popup, 'error', 'No Facebook Pages found. Log in with a Facebook account that manages the Page, and allow access to it.');
         }
 
         // Under this login's id, not the account: only the screen that started it can pick from them.
@@ -333,6 +339,13 @@ class FacebookController extends Controller
                 $connected[] = $this->isAdmin() ? "{$page['name']} → {$account->displayName()}" : $page['name'];
             } catch (\Throwable $e) {
                 $connection->forceFill(['subscribed_at' => null, 'last_error' => $e->getMessage()])->save();
+                Log::warning('Facebook Page subscription failed', [
+                    'page_id' => $page['id'],
+                    'page_name' => $page['name'],
+                    'portal_user_id' => $account->id,
+                    'exception' => get_class($e),
+                    'error' => $e->getMessage(),
+                ]);
                 $problems[] = "{$page['name']}: {$e->getMessage()}";
                 continue;
             }

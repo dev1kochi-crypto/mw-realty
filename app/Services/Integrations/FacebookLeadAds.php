@@ -4,6 +4,7 @@ namespace App\Services\Integrations;
 
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /**
@@ -70,11 +71,19 @@ class FacebookLeadAds
     public function pages(string $userToken): array
     {
         $pages = [];
+        $rows = 0;
         $params = ['fields' => 'id,name,access_token,picture{url}', 'limit' => 100, 'access_token' => $userToken];
         foreach ($this->paginate('me/accounts', $params) as $page) {
+            $rows++;
             if (!empty($page['access_token'])) {
                 $pages[] = ['id' => (string) $page['id'], 'name' => $page['name'] ?? $page['id'], 'access_token' => $page['access_token'], 'picture' => $page['picture']['data']['url'] ?? null];
             }
+        }
+
+        if (!$pages) {
+            throw new RuntimeException($rows === 0
+                ? 'Facebook Graph API request GET /me/accounts succeeded but returned 0 Pages. Check the Facebook account, granted Page access, and pages_show_list permission.'
+                : "Facebook Graph API request GET /me/accounts returned {$rows} Page row(s), but none included a Page access token. Check the granted Page permissions.");
         }
 
         return $pages;
@@ -215,10 +224,29 @@ class FacebookLeadAds
         $json = $response->json() ?? [];
         if ($response->failed() || isset($json['error'])) {
             $code = (int) ($json['error']['code'] ?? 0);
-            if (in_array($code, FacebookTokenException::CODES, true)) {
-                throw new FacebookTokenException($json['error']['message'] ?? 'Facebook rejected the access token.', $code);
+            $facebookMessage = $json['error']['message'] ?? null;
+            $message = $facebookMessage ?? ('Facebook request failed (HTTP ' . $response->status() . ').');
+            Log::warning('Facebook Graph API error', [
+                'facebook_message' => $facebookMessage,
+                'facebook_type' => $json['error']['type'] ?? null,
+                'facebook_code' => $json['error']['code'] ?? null,
+                'facebook_error_subcode' => $json['error']['error_subcode'] ?? null,
+                'facebook_trace_id' => $json['error']['fbtrace_id'] ?? null,
+                'http_status' => $response->status(),
+            ]);
+            $details = array_filter([
+                'type' => $json['error']['type'] ?? null,
+                'code' => $json['error']['code'] ?? null,
+                'error_subcode' => $json['error']['error_subcode'] ?? null,
+                'fbtrace_id' => $json['error']['fbtrace_id'] ?? null,
+            ], fn ($value) => $value !== null && $value !== '');
+            if ($details) {
+                $message .= ' (Facebook details: ' . implode(', ', array_map(fn ($key, $value) => "{$key}={$value}", array_keys($details), $details)) . ')';
             }
-            throw new RuntimeException($json['error']['message'] ?? ('Facebook request failed (HTTP ' . $response->status() . ').'));
+            if (in_array($code, FacebookTokenException::CODES, true)) {
+                throw new FacebookTokenException($message, $code);
+            }
+            throw new RuntimeException($message);
         }
 
         return $json;
