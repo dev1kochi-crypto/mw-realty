@@ -17,8 +17,10 @@ class FacebookLeadAds
     /**
      * Permissions asked for at Facebook Login: list the user's Pages, subscribe them, read their lead
      * forms + leads (Facebook requires pages_manage_ads for {page}/leadgen_forms) and the ad names.
+     * business_management: without it Facebook leaves Pages owned by a Business portfolio out of
+     * /me/accounts (returns 0 Pages), even when the person has full access to them there.
      */
-    public const SCOPES = ['pages_show_list', 'pages_read_engagement', 'pages_manage_metadata', 'pages_manage_ads', 'leads_retrieval', 'ads_read'];
+    public const SCOPES = ['pages_show_list', 'pages_read_engagement', 'pages_manage_metadata', 'pages_manage_ads', 'leads_retrieval', 'ads_read', 'business_management'];
 
     /** Lead fields read from Facebook. The ad / campaign ones need ads_read — see lead(). */
     private const LEAD_FIELDS = 'id,created_time,field_data,form_id,ad_id,ad_name,adset_name,campaign_name,platform,is_organic';
@@ -81,12 +83,45 @@ class FacebookLeadAds
         }
 
         if (!$pages) {
+            $pages = $this->businessPages($userToken, $rows);
+        }
+
+        if (!$pages) {
             throw new RuntimeException($rows === 0
                 ? 'Facebook Graph API request GET /me/accounts succeeded but returned 0 Pages. Check the Facebook account, granted Page access, and pages_show_list permission.'
                 : "Facebook Graph API request GET /me/accounts returned {$rows} Page row(s), but none included a Page access token. Check the granted Page permissions.");
         }
 
         return $pages;
+    }
+
+    /**
+     * Fallback when /me/accounts is empty: the Pages of the user's Business portfolios (owned and
+     * client Pages) that the user granted. Best effort — any failure just means "none found here".
+     */
+    private function businessPages(string $userToken, int &$rows): array
+    {
+        $pages = [];
+        try {
+            foreach ($this->paginate('me/businesses', ['fields' => 'id', 'limit' => 100, 'access_token' => $userToken]) as $business) {
+                foreach (['owned_pages', 'client_pages'] as $edge) {
+                    try {
+                        foreach ($this->paginate("{$business['id']}/{$edge}", ['fields' => 'id,name,access_token,picture{url}', 'limit' => 100, 'access_token' => $userToken]) as $page) {
+                            $rows++;
+                            if (!empty($page['access_token']) && !isset($pages[$page['id']])) {
+                                $pages[$page['id']] = ['id' => (string) $page['id'], 'name' => $page['name'] ?? $page['id'], 'access_token' => $page['access_token'], 'picture' => $page['picture']['data']['url'] ?? null];
+                            }
+                        }
+                    } catch (\Throwable) {
+                        // No access to this edge of this business — try the next.
+                    }
+                }
+            }
+        } catch (\Throwable) {
+            // business_management not granted / no businesses.
+        }
+
+        return array_values($pages);
     }
 
     /** Sends the Page's new leads to this app's webhook. */
