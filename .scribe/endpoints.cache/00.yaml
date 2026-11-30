@@ -107,7 +107,7 @@ endpoints:
         name: scope
         description: ''
         required: false
-        example: marketing
+        example: residential
         type: string
         enumValues:
           - residential
@@ -120,7 +120,7 @@ endpoints:
     cleanBodyParameters:
       page: listing
       lang: bngzmi
-      scope: marketing
+      scope: residential
     fileParameters: []
     responses: []
     responseFields: []
@@ -313,7 +313,7 @@ endpoints:
         name: scope
         description: ''
         required: false
-        example: commercial
+        example: all
         type: string
         enumValues:
           - all
@@ -324,7 +324,7 @@ endpoints:
     cleanBodyParameters:
       q: b
       lang: ngzmiy
-      scope: commercial
+      scope: all
     fileParameters: []
     responses: []
     responseFields: []

@@ -3,7 +3,7 @@
 REST API for the agent / company CRM (web app and mobile app).
 
 <aside>
-    <strong>Base URL</strong>: <code>http://127.0.0.1:8000</code>
+    <strong>Base URL</strong>: <code>https://mw.realty.mightywarnersdemo.com/</code>
 </aside>
 
     The agent / company CRM API: leads, properties, agents, masters, reports, integrations and account settings. It powers both the CRM web app and the mobile app.

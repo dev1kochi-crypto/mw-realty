@@ -1,31 +1,29 @@
-name: 'CRM Listing Permits'
+name: 'CRM Agent Insights'
 description: |-
 
-  Super Admin only: which listings' advertising permits are verified. The agency / agent validates
-  the permit in the property form (DLD / ADREC). Where Super Admin approval applies
-  (LISTING_SUPERADMIN_APPROVAL on, or a DTCM / None permit) the listing waits here to be approved;
-  otherwise a verified listing goes live by itself. Super Admin can take any listing down.
-  Rules: ListingComplianceService.
+  How well an agency's agents handle the leads and listings assigned to them: response rate and
+  time, untouched leads, overdue follow-ups, listing quality and live listings, and an Agent score
+  out of 100 (AgentInsightsService). Agency accounts see their own current agents; Super Admin sees
+  every agency's. Plan feature `agent_insights`.
 endpoints:
   -
     custom: []
     httpMethods:
       - GET
-    uri: api/crm/listing-permits
+    uri: api/crm/agent-insights
     metadata:
       custom: []
-      groupName: 'CRM Listing Permits'
+      groupName: 'CRM Agent Insights'
       groupDescription: |-
 
-        Super Admin only: which listings' advertising permits are verified. The agency / agent validates
-        the permit in the property form (DLD / ADREC). Where Super Admin approval applies
-        (LISTING_SUPERADMIN_APPROVAL on, or a DTCM / None permit) the listing waits here to be approved;
-        otherwise a verified listing goes live by itself. Super Admin can take any listing down.
-        Rules: ListingComplianceService.
+        How well an agency's agents handle the leads and listings assigned to them: response rate and
+        time, untouched leads, overdue follow-ups, listing quality and live listings, and an Agent score
+        out of 100 (AgentInsightsService). Agency accounts see their own current agents; Super Admin sees
+        every agency's. Plan feature `agent_insights`.
       subgroup: ''
       subgroupDescription: ''
-      title: 'List listings by permit status'
-      description: '20 per page, the most recently submitted / saved first, with the count per status.'
+      title: 'Agent insights'
+      description: '20 agents per page with their numbers and score, plus team totals.'
       authenticated: false
       deprecated: false
     headers:
@@ -35,23 +33,34 @@ endpoints:
     urlParameters: []
     cleanUrlParameters: []
     queryParameters:
-      tab:
+      days:
         custom: []
-        name: tab
-        description: 'draft | pending | changes_requested | approved | expired.'
+        name: days
+        description: '7, 30 or 90 — the period for leads received / closed.'
         required: false
-        example: pending
+        example: 30
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: 'attention or name.'
+        required: false
+        example: attention
         type: string
         enumValues: []
         exampleWasSpecified: true
         nullable: false
         deprecated: false
-      q:
+      search:
         custom: []
-        name: q
-        description: 'Title, ref, permit no, agency or agent.'
+        name: search
+        description: 'Agent name or email.'
         required: false
-        example: marina
+        example: omar
         type: string
         enumValues: []
         exampleWasSpecified: true
@@ -69,8 +78,9 @@ endpoints:
         nullable: false
         deprecated: false
     cleanQueryParameters:
-      tab: pending
-      q: marina
+      days: 30
+      sort: attention
+      search: omar
       page: 1
     bodyParameters: []
     cleanBodyParameters: []
@@ -85,23 +95,22 @@ endpoints:
     custom: []
     httpMethods:
       - GET
-    uri: 'api/crm/listing-permits/{id}'
+    uri: 'api/crm/agent-insights/{id}'
     metadata:
       custom: []
-      groupName: 'CRM Listing Permits'
+      groupName: 'CRM Agent Insights'
       groupDescription: |-
 
-        Super Admin only: which listings' advertising permits are verified. The agency / agent validates
-        the permit in the property form (DLD / ADREC). Where Super Admin approval applies
-        (LISTING_SUPERADMIN_APPROVAL on, or a DTCM / None permit) the listing waits here to be approved;
-        otherwise a verified listing goes live by itself. Super Admin can take any listing down.
-        Rules: ListingComplianceService.
+        How well an agency's agents handle the leads and listings assigned to them: response rate and
+        time, untouched leads, overdue follow-ups, listing quality and live listings, and an Agent score
+        out of 100 (AgentInsightsService). Agency accounts see their own current agents; Super Admin sees
+        every agency's. Plan feature `agent_insights`.
       subgroup: ''
       subgroupDescription: ''
-      title: "A listing's permit review"
+      title: "One agent's insights"
       description: |-
-        The permit, what the authority's record says next to the ad, the checklist, the review
-        history, and which action applies (approve / take down).
+        The numbers and score breakdown, plus what needs their attention: untouched leads, overdue
+        follow-ups and listings needing work (10 per page each).
       authenticated: false
       deprecated: false
     headers:
@@ -112,118 +121,66 @@ endpoints:
       id:
         custom: []
         name: id
-        description: 'The ID of the listing permit.'
+        description: 'The ID of the agent insight.'
         required: true
-        example: '1562'
+        example: '564'
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: '1562'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: 'api/crm/listing-permits/{id}/approve'
-    metadata:
-      custom: []
-      groupName: 'CRM Listing Permits'
-      groupDescription: |-
-
-        Super Admin only: which listings' advertising permits are verified. The agency / agent validates
-        the permit in the property form (DLD / ADREC). Where Super Admin approval applies
-        (LISTING_SUPERADMIN_APPROVAL on, or a DTCM / None permit) the listing waits here to be approved;
-        otherwise a verified listing goes live by itself. Super Admin can take any listing down.
-        Rules: ListingComplianceService.
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Approve & publish'
-      description: 'A listing waiting for Super Admin (PermitRules::needsApproval) — it goes live.'
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-      X-Device-Id: '{DEVICE_ID}'
-    urlParameters:
-      id:
+      id: '564'
+    queryParameters:
+      days:
         custom: []
-        name: id
-        description: 'The ID of the listing permit.'
-        required: true
-        example: '1562'
-        type: string
+        name: days
+        description: '7, 30 or 90.'
+        required: false
+        example: 30
+        type: integer
         enumValues: []
-        exampleWasSpecified: false
+        exampleWasSpecified: true
         nullable: false
         deprecated: false
-    cleanUrlParameters:
-      id: '1562'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: 'api/crm/listing-permits/{id}/take-down'
-    metadata:
-      custom: []
-      groupName: 'CRM Listing Permits'
-      groupDescription: |-
-
-        Super Admin only: which listings' advertising permits are verified. The agency / agent validates
-        the permit in the property form (DLD / ADREC). Where Super Admin approval applies
-        (LISTING_SUPERADMIN_APPROVAL on, or a DTCM / None permit) the listing waits here to be approved;
-        otherwise a verified listing goes live by itself. Super Admin can take any listing down.
-        Rules: ListingComplianceService.
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Take a listing down'
-      description: 'Off the website (wrong details, a DLD complaint …) until its permit details are changed.'
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-      X-Device-Id: '{DEVICE_ID}'
-    urlParameters:
-      id:
+      leads_page:
         custom: []
-        name: id
-        description: 'The ID of the listing permit.'
-        required: true
-        example: '1562'
-        type: string
+        name: leads_page
+        description: ''
+        required: false
+        example: 1
+        type: integer
         enumValues: []
-        exampleWasSpecified: false
+        exampleWasSpecified: true
         nullable: false
         deprecated: false
-    cleanUrlParameters:
-      id: '1562'
-    queryParameters: []
-    cleanQueryParameters: []
+      follow_ups_page:
+        custom: []
+        name: follow_ups_page
+        description: ''
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      listings_page:
+        custom: []
+        name: listings_page
+        description: ''
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      days: 30
+      leads_page: 1
+      follow_ups_page: 1
+      listings_page: 1
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []

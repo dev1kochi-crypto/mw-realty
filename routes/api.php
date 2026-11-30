@@ -189,6 +189,8 @@ Route::prefix('chatbot')->controller(\App\Http\Controllers\Api\ChatbotController
     Route::post('/start', 'start')->middleware('throttle:lead-capture');
     Route::post('/reset', 'reset')->middleware('throttle:30,1');
     Route::post('/message', 'send')->middleware('throttle:ai-chatbot');
+    // Voice input / voice chat: a recording → text, then sent with /message as usual.
+    Route::post('/transcribe', 'transcribe')->middleware('throttle:ai-voice');
 });
 
 Route::prefix('track')->controller(\App\Http\Controllers\VisitorTrackingController::class)->group(function () {

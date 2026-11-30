@@ -4,6 +4,7 @@ import { detectLanguage } from '../utils/detectLanguage';
 import { useChatbot } from '../composables/useChatbot';
 import { useRecaptcha } from '../composables/useRecaptcha';
 import { useSpeech } from '../composables/useSpeech';
+import { useVoiceRecorder } from '../composables/useVoiceRecorder';
 import { useStaticText } from '../composables/useStaticText';
 import { useCurrency } from '../composables/useCurrency';
 import PhoneInput from './PhoneInput.vue';
@@ -14,7 +15,9 @@ const {
     languages, currentLanguage, chooseLanguage,
 } = useChatbot();
 const { getRecaptchaToken } = useRecaptcha();
-const { recognitionSupported, synthesisSupported, listening, startListening, stopListening, speak, cancelSpeech } = useSpeech();
+const {
+    recognitionSupported, synthesisSupported, listening, startListening, stopListening, abortListening, speak, cancelSpeech,
+} = useSpeech();
 const { t } = useStaticText();
 // Prices arrive in AED (price_value) and are shown in the visitor's chosen currency.
 const { selectedCurrency, toAed } = useCurrency();
@@ -36,8 +39,19 @@ function toggle() {
 const languageMenuOpen = ref(false);
 const languageMenu = ref(null);
 
+// The panel clips overflow and gets short on low viewports, so cap the menu to the space left
+// inside the panel and let its options scroll instead of being cut off.
+const languageMenuMaxHeight = ref(null);
+function fitLanguageMenu() {
+    const menu = languageMenu.value?.querySelector('.mw-chatbot__lang-menu');
+    const panel = languageMenu.value?.closest('.mw-chatbot__panel');
+    if (!menu || !panel) return;
+    const space = panel.getBoundingClientRect().bottom - menu.getBoundingClientRect().top - 8;
+    languageMenuMaxHeight.value = Math.max(80, Math.floor(space));
+}
 function toggleLanguageMenu() {
     languageMenuOpen.value = !languageMenuOpen.value;
+    if (languageMenuOpen.value) { languageMenuMaxHeight.value = null; nextTick(fitLanguageMenu); }
 }
 
 function pickLanguage(code) {
@@ -125,24 +139,232 @@ function toggleVoice() {
 watch(
     () => messages.value.length,
     (length, previousLength) => {
-        if (!voiceEnabled.value || length <= previousLength) return;
+        // Voice chat speaks its own replies (and then listens again) — see speakTurn().
+        if (!voiceEnabled.value || voiceMode.value || length <= previousLength) return;
         const last = messages.value[messages.value.length - 1];
         if (last?.role === 'model') speak(last.text, currentLanguage.value?.speech);
     },
 );
 
+// --- Hearing the visitor — shared by the mic button and voice chat. The mic is recorded and turned
+// into text on the server (useVoiceRecorder → POST /chatbot/transcribe, Grok), which works in every
+// browser. Where the browser has its own SpeechRecognition (Chrome, Edge, Safari) it runs alongside
+// to type the words live while they talk; Grok's text replaces it once they stop (or, if Grok hears
+// nothing, the live text is used).
+const recorder = useVoiceRecorder();
+const hearingSupported = recorder.supported || recognitionSupported;
+const micActive = ref(false);
+
+/**
+ * One spoken turn → `{ text, error }`. `onPreview(text)` gets the words as they're said,
+ * `onTranscribing()` runs once the recording is done and is being written down.
+ */
+async function captureSpeech({ onPreview = () => {}, onTranscribing = () => {} } = {}) {
+    const locale = currentLanguage.value?.speech;
+    if (!recorder.supported) return browserOnlyTurn(locale, onPreview);
+
+    let preview = '';
+    // Live typing starts only once the recorder has the mic — starting it first could leave the
+    // device busy for the recorder ("The microphone couldn't start").
+    const livePreview = () => {
+        if (!recognitionSupported) return;
+        startListening((final) => { recorder.heard(); preview = `${preview} ${final}`.trim(); onPreview(preview); }, locale, {
+            onInterim: (interim) => { recorder.heard(); onPreview(`${preview} ${interim}`.trim()); },
+            continuous: true,
+        });
+    };
+    const { blob, quiet, error } = await recorder.record({ onStart: livePreview });
+    abortListening();
+    if (error) return preview ? { text: preview, error: null } : { text: '', error };
+    if (!blob) return { text: preview, error: null };
+
+    onTranscribing();
+    let text = '';
+    try {
+        text = await recorder.transcribe(blob, currentLanguage.value?.code || locale);
+    } catch { /* transcription unavailable — fall back to the live text */ }
+    text = text || preview;
+    if (text) onPreview(text);
+    // A turn that sounded quiet and came back empty was just silence, not a failed attempt.
+    return { text, error: text || quiet ? null : 'not-understood' };
+}
+
+/** Browsers without MediaRecorder: the browser's own recognition only. */
+function browserOnlyTurn(locale, onPreview) {
+    return new Promise((resolve) => {
+        let heard = '';
+        startListening((final) => { heard = final; onPreview(final); }, locale, {
+            onInterim: onPreview,
+            onEnd: ({ error }) => resolve({
+                text: heard,
+                error: heard ? null : ((error === 'not-allowed' || error === 'service-not-allowed') ? 'not-allowed' : null),
+            }),
+        });
+    });
+}
+
+function stopCapture() {
+    recorder.stop();
+    stopListening();
+}
+
+function abortCapture() {
+    recorder.abort();
+    abortListening();
+}
+
+function speechErrorText(error) {
+    return {
+        'not-allowed': t('chat_widget.voice_chat.mic_blocked', 'Microphone access is blocked — allow it in your browser to use voice chat.'),
+        'no-device': t('chat_widget.voice_chat.no_mic', 'No microphone found — connect one and try again.'),
+        'no-signal': t('chat_widget.voice_chat.no_signal', "We can't hear your microphone — check it isn't muted and is selected as the input device."),
+        'not-understood': t('chat_widget.voice_chat.not_understood', 'Sorry, I couldn\'t catch that — tap the mic and try again.'),
+        failed: t('chat_widget.voice_chat.failed', 'The microphone couldn\'t start — please try again.'),
+    }[error] || null;
+}
+
 // --- Voice input (mic) — fills the draft box from speech instead of sending immediately, so the
-// visitor can still glance at/edit the transcript before it goes out, same as typing it.
-function toggleMic() {
-    if (listening.value) {
-        stopListening();
+// visitor can still glance at/edit the transcript before it goes out, same as typing it. The words
+// appear in the box while they speak; tap again to stop early.
+const micError = ref(null);
+
+async function toggleMic() {
+    if (micActive.value) {
+        stopCapture();
         return;
     }
-    startListening((transcript) => { draft.value = transcript; }, currentLanguage.value?.speech);
+    micActive.value = true;
+    micError.value = null;
+    const before = draft.value.trim();
+    const join = (words) => (before ? `${before} ${words}` : words);
+    const { text, error } = await captureSpeech({ onPreview: (words) => { draft.value = join(words); } });
+    micActive.value = false;
+    if (text) draft.value = join(text);
+    else if (error) micError.value = speechErrorText(error);
 }
+
+// --- Voice chat — hands-free conversation: listen → send when the visitor pauses → read the reply
+// aloud → listen again, until they end it. Uses the same chat (same messages, property cards and
+// lead capture) as typing; only the input/output changes. States: listening | transcribing |
+// thinking | speaking | paused (stopped hearing anything, or the mic is blocked — tap the orb).
+const voiceChatSupported = hearingSupported && synthesisSupported;
+const voiceMode = ref(false);
+const voiceState = ref('paused');
+const voiceTranscript = ref('');
+const voiceError = ref(null);
+let silentTurns = 0;
+let voiceTurn = 0; // bumped per turn and when voice chat ends, so a stale turn never carries on
+
+const voiceStatus = computed(() => voiceError.value || {
+    listening: t('chat_widget.voice_chat.listening', 'Listening… speak now'),
+    transcribing: t('chat_widget.voice_chat.transcribing', 'Writing down what you said…'),
+    thinking: t('chat_widget.voice_chat.thinking', 'Thinking…'),
+    speaking: t('chat_widget.voice_chat.speaking', 'Speaking… tap to interrupt'),
+    paused: t('chat_widget.voice_chat.paused', 'Tap the mic to talk'),
+}[voiceState.value]);
+
+// Mic volume → the orb's ring grows with it, so they can see it hears them.
+const voiceLevelStyle = computed(() => ({
+    '--mw-voice-level': voiceState.value === 'listening' ? recorder.level.value.toFixed(2) : 0,
+}));
+
+function startVoiceChat() {
+    if (!voiceChatSupported || detailsPrompt.value) return;
+    if (micActive.value) abortCapture();
+    cancelSpeech();
+    showFilters.value = false;
+    voiceMode.value = true;
+    voiceError.value = null;
+    voiceTranscript.value = '';
+    silentTurns = 0;
+    listenTurn();
+}
+
+function endVoiceChat() {
+    if (!voiceMode.value) return;
+    voiceTurn++;
+    voiceMode.value = false;
+    voiceState.value = 'paused';
+    voiceTranscript.value = '';
+    abortCapture();
+    cancelSpeech();
+}
+
+async function listenTurn() {
+    if (!voiceMode.value) return;
+    const turn = ++voiceTurn;
+    voiceState.value = 'listening';
+    voiceTranscript.value = '';
+    const { text, error } = await captureSpeech({
+        onPreview: (words) => { if (turn === voiceTurn) voiceTranscript.value = words; },
+        onTranscribing: () => { if (turn === voiceTurn) voiceState.value = 'transcribing'; },
+    });
+    if (!voiceMode.value || turn !== voiceTurn) return;
+
+    if (text) {
+        silentTurns = 0;
+        sendTurn(text);
+    } else if (error) {
+        voiceError.value = speechErrorText(error);
+        voiceState.value = 'paused';
+    } else if (++silentTurns < 2) {
+        listenTurn(); // a quiet moment — give them another go before pausing
+    } else {
+        voiceState.value = 'paused';
+    }
+}
+
+async function sendTurn(text) {
+    const turn = voiceTurn;
+    voiceState.value = 'thinking';
+    voiceTranscript.value = text;
+    offerSwitchFor(text);
+    const before = messages.value.length;
+    await sendMessage(text);
+    scrollToBottom();
+    if (!voiceMode.value || turn !== voiceTurn) return;
+    if (detailsPrompt.value) { // the details form takes over — it has to be typed
+        endVoiceChat();
+        return;
+    }
+    const last = messages.value[messages.value.length - 1];
+    if (messages.value.length > before && last?.role === 'model') {
+        speakTurn(last.text);
+    } else {
+        listenTurn();
+    }
+}
+
+function speakTurn(text) {
+    voiceState.value = 'speaking';
+    speak(text, currentLanguage.value?.speech, { onEnd: () => { if (voiceMode.value) listenTurn(); } });
+}
+
+/** The orb: interrupt the reply, finish talking early, or resume after a pause. */
+function tapOrb() {
+    voiceError.value = null;
+    if (voiceState.value === 'speaking') {
+        cancelSpeech();
+        listenTurn();
+    } else if (voiceState.value === 'listening') {
+        stopCapture(); // keeps what was said so far → transcribed and sent
+    } else if (voiceState.value === 'paused') {
+        silentTurns = 0;
+        listenTurn();
+    }
+}
+
+// Closing the panel or the details form appearing ends voice chat (and any mic dictation).
+watch(isOpen, (open) => {
+    if (open) return;
+    endVoiceChat();
+    if (micActive.value) abortCapture();
+});
+watch(detailsPrompt, (prompt) => { if (prompt) endVoiceChat(); });
 
 // --- Delete/clear conversation
 function clearConversation() {
+    endVoiceChat();
     cancelSpeech();
     clearMessages();
 }
@@ -175,7 +397,8 @@ function applyFilters() {
 onBeforeUnmount(() => {
     document.removeEventListener('click', closeLanguageMenu);
     document.removeEventListener('keydown', closeLanguageMenu);
-    stopListening();
+    voiceMode.value = false;
+    abortCapture();
     cancelSpeech();
 });
 
@@ -188,6 +411,7 @@ function scrollToBottom() {
 watch([messages, isOpen, detailsPrompt], scrollToBottom, { deep: true });
 
 function submit() {
+    micError.value = null;
     const text = draft.value;
     draft.value = '';
     offerSwitchFor(text);
@@ -276,7 +500,7 @@ async function submitEnquiry() {
                             <span class="mw-chatbot__lang-code">{{ (currentLanguage?.code || 'en').toUpperCase() }}</span>
                             <svg class="mw-chatbot__lang-caret" width="9" height="9" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </button>
-                        <div v-if="languageMenuOpen" class="mw-chatbot__lang-menu">
+                        <div v-if="languageMenuOpen" class="mw-chatbot__lang-menu" :style="languageMenuMaxHeight ? { maxHeight: languageMenuMaxHeight + 'px', overflowY: 'auto' } : null">
                             <p class="mw-chatbot__lang-menu-title">{{ t('chat_widget.language.title', 'Chat language') }}</p>
                             <ul role="listbox" :aria-label="t('chat_widget.language.title', 'Chat language')">
                                 <li v-for="l in languages" :key="l.code" role="option" :aria-selected="l.code === currentLanguage?.code ? 'true' : 'false'">
@@ -415,14 +639,36 @@ async function submitEnquiry() {
                 </div>
             </div>
 
-            <form class="mw-chatbot__input-row" novalidate @submit.prevent="submit">
+            <!-- Voice chat: replaces the input row while on; replies and property cards still appear above. -->
+            <div v-if="voiceMode" class="mw-chatbot__voice" role="region" :aria-label="t('chat_widget.voice_chat.region_aria', 'Voice chat')">
+                <button type="button" class="mw-chatbot__voice-orb" :class="`is-${voiceState}`" :style="voiceLevelStyle" :aria-label="voiceStatus" :disabled="voiceState === 'thinking' || voiceState === 'transcribing'" @click="tapOrb">
+                    <span class="mw-chatbot__voice-ring" aria-hidden="true"></span>
+                    <span v-if="voiceState === 'speaking'" class="mw-chatbot__voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                    <span v-else-if="voiceState === 'thinking' || voiceState === 'transcribing'" class="mw-chatbot__text--typing mw-chatbot__voice-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <svg v-else width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+                <div class="mw-chatbot__voice-info" aria-live="polite">
+                    <p class="mw-chatbot__voice-status">{{ voiceStatus }}</p>
+                    <p v-if="voiceTranscript" class="mw-chatbot__voice-transcript" dir="auto" :lang="currentLanguage?.code">“{{ voiceTranscript }}”</p>
+                </div>
+                <button type="button" class="mw-chatbot__voice-end" :aria-label="t('chat_widget.voice_chat.end', 'End voice chat')" :title="t('chat_widget.voice_chat.end', 'End voice chat')" @click="endVoiceChat">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+
+            <p v-if="micError && !voiceMode" class="mw-chatbot__mic-error" role="alert">{{ micError }}</p>
+
+            <form v-if="!voiceMode" class="mw-chatbot__input-row" novalidate @submit.prevent="submit">
                 <button type="button" class="mw-chatbot__icon-btn mw-chatbot__icon-btn--muted" :class="{ 'is-active': showFilters }" :aria-label="t('chat_widget.input.filters_aria')" :disabled="detailsPrompt" @click="toggleFilters">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                 </button>
-                <button v-if="recognitionSupported" type="button" class="mw-chatbot__icon-btn mw-chatbot__icon-btn--muted" :class="{ 'is-listening': listening }" :aria-label="t('chat_widget.input.voice_aria')" :disabled="detailsPrompt" @click="toggleMic">
+                <button v-if="hearingSupported" type="button" class="mw-chatbot__icon-btn mw-chatbot__icon-btn--muted" :class="{ 'is-listening': micActive }" :aria-label="t('chat_widget.input.voice_aria')" :disabled="detailsPrompt" @click="toggleMic">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
                 </button>
-                <input v-model="draft" type="text" dir="auto" :lang="currentLanguage?.code" :placeholder="detailsPrompt ? t('chat_widget.input.details_placeholder') : (listening ? t('chat_widget.input.listening_placeholder') : (currentLanguage?.strings?.placeholder || t('chat_widget.input.ask_placeholder')))" :disabled="loading || detailsPrompt">
+                <button v-if="voiceChatSupported" type="button" class="mw-chatbot__icon-btn mw-chatbot__icon-btn--muted" :aria-label="t('chat_widget.voice_chat.start_aria', 'Start voice chat')" :title="t('chat_widget.voice_chat.start_aria', 'Start voice chat')" :disabled="detailsPrompt || loading" @click="startVoiceChat">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+                <input v-model="draft" type="text" dir="auto" :lang="currentLanguage?.code" :placeholder="detailsPrompt ? t('chat_widget.input.details_placeholder') : (micActive ? t('chat_widget.input.listening_placeholder') : (currentLanguage?.strings?.placeholder || t('chat_widget.input.ask_placeholder')))" :disabled="loading || detailsPrompt">
                 <button type="submit" class="mw-chatbot__send" :aria-label="t('chat_widget.input.send_aria')" :disabled="loading || detailsPrompt || !draft.trim()">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path d="m3 11 18-8-8 18-2-8-8-2Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
@@ -434,6 +680,140 @@ async function submitEnquiry() {
 </template>
 
 <style>
+/* Voice chat bar — replaces the input row while hands-free voice chat is on. */
+.mw-chatbot__voice {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-top: 1px solid #e1e8ed;
+    background: #fff;
+}
+.mw-chatbot__voice-orb {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    background: #b9233c;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+.mw-chatbot__voice-orb:hover:not(:disabled) { transform: scale(1.04); }
+/* The site's global button/svg styles were dimming the icon — keep it solid white on every state. */
+.mw-chatbot .mw-chatbot__voice-orb,
+.mw-chatbot .mw-chatbot__voice-orb svg {
+    color: #fff;
+    opacity: 1;
+}
+.mw-chatbot .mw-chatbot__voice-orb svg { stroke: #fff; }
+.mw-chatbot__voice-orb:disabled { cursor: default; }
+.mw-chatbot__voice-orb.is-paused { background: #6b7094; }
+.mw-chatbot__voice-orb.is-thinking { background: #244373; }
+.mw-chatbot__voice-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+}
+/* Grows with the mic volume (--mw-voice-level, 0–1) — visible proof it hears them. */
+.mw-chatbot__voice-orb.is-listening .mw-chatbot__voice-ring {
+    box-shadow: 0 0 0 calc(4px + var(--mw-voice-level, 0) * 18px) rgba(185, 35, 60, 0.22);
+    transition: box-shadow 0.08s linear;
+}
+.mw-chatbot__mic-error {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 8px 14px 0;
+    font-size: 12px;
+    color: #b9233c;
+    background: #fff;
+    border-top: 1px solid #e1e8ed;
+}
+.mw-chatbot__panel--dark .mw-chatbot__mic-error {
+    background: #1c1f26;
+    border-top-color: #2f333c;
+}
+.mw-chatbot__voice-bars {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 24px;
+}
+.mw-chatbot__voice-bars i {
+    display: block;
+    width: 4px;
+    height: 8px;
+    border-radius: 2px;
+    background: #fff;
+    animation: mw-chatbot-voice-bar 0.9s infinite ease-in-out;
+}
+.mw-chatbot__voice-bars i:nth-child(2) { animation-delay: 0.15s; }
+.mw-chatbot__voice-bars i:nth-child(3) { animation-delay: 0.3s; }
+.mw-chatbot__voice-bars i:nth-child(4) { animation-delay: 0.45s; }
+@keyframes mw-chatbot-voice-bar {
+    0%, 100% { height: 6px; }
+    50% { height: 22px; }
+}
+.mw-chatbot__voice-dots {
+    padding: 0 !important;
+    background: transparent !important;
+}
+.mw-chatbot__voice-dots span { background: #fff !important; }
+.mw-chatbot__voice-info {
+    flex: 1;
+    min-width: 0;
+}
+.mw-chatbot__voice-status {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2340;
+}
+.mw-chatbot__voice-transcript {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: #6b7094;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+.mw-chatbot__voice-end {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e1e8ed;
+    border-radius: 50%;
+    background: #fff;
+    color: #6b7094;
+    cursor: pointer;
+}
+.mw-chatbot__voice-end:hover { color: #b9233c; border-color: #b9233c; }
+.mw-chatbot__panel--dark .mw-chatbot__voice {
+    background: #1c1f26;
+    border-top-color: #2f333c;
+}
+.mw-chatbot__panel--dark .mw-chatbot__voice-status { color: #e8eaed; }
+.mw-chatbot__panel--dark .mw-chatbot__voice-transcript { color: #9aa0ab; }
+.mw-chatbot__panel--dark .mw-chatbot__voice-end {
+    background: #262a33;
+    border-color: #3a3f48;
+    color: #9aa0ab;
+}
+@media (prefers-reduced-motion: reduce) {
+    .mw-chatbot__voice-orb.is-listening .mw-chatbot__voice-ring { transition: none; }
+    .mw-chatbot__voice-bars i { animation: none; }
+}
 /* "92% match · Within budget · Near school" on a chat result card. */
 .mw-chatbot__card-match {
     margin: 0 0 6px;

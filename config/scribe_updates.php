@@ -31,9 +31,19 @@ $features = [
         3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.
         4. "Clear chat" → `POST /api/chatbot/reset`.
 
+        **Voice chat (new)** — the mic button in the chat input, and hands-free voice chat:
+
+        1. Tap the mic → record one spoken turn on the device (stop on tap, or after ~1.5 s of silence). On iOS / Android record AAC (.m4a); webm / ogg / wav / mp3 also work. Max 5 MB.
+        2. Upload it → `POST /api/chatbot/transcribe` (`multipart/form-data`: `audio`, plus `language` = the selected chat language, e.g. `ar`). The reply is `{"text": "…"}`.
+        3. Put `text` in the input (or send it straight away in voice-chat mode) → `POST /api/chatbot/message` as usual. If `text` is `""` nothing was heard — show "Didn't catch that" and don't send.
+        4. Voice chat (optional): read the `reply` aloud with the device's own text-to-speech in the chat language, then start recording the next turn.
+        5. `503` → speech service unavailable: disable the mic and let the user type. Limits: 15 recordings/min and 300/day per IP (`429`).
+
+        No chat API changed for voice — `message`, `start`, `session` and `reset` work exactly as before; voice only adds the transcribe step in front of `message`.
+
         **What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place ("the Ranches area") falls back to its meaningful words, so it still finds Arabian Ranches.
 
-        **Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default) or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default "Noor"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.
+        **Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default), `grok` or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`), `GROK_API_KEY` / `GROK_MODEL` (also used for voice input) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default "Noor"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.
 
         **Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`).
         MD,
@@ -43,6 +53,9 @@ $features = [
                 'POST /api/chatbot/message',
                 'POST /api/chatbot/start',
                 'POST /api/chatbot/reset',
+            ],
+            'Voice chat (mic)' => [
+                'POST /api/chatbot/transcribe',
             ],
             'Buyer brief for the agent (CRM)' => [
                 'GET /api/crm/website-leads/{websiteLead}/insights',
@@ -271,6 +284,7 @@ $intro = <<<'INTRO'
     | Feature | Where |
     |---|---|
     | 1 & 5 · AI property matching + conversational assistant | **AI chat & property matching** |
+    | New · Voice chat (speech → text) | **AI chat & property matching** › Voice chat (mic) |
     | 2 · Authenticity and trust engine | **Trust engine (CRM)** |
     | 3 · Investment intelligence | **Property Details — new sections**, **Calculators** |
     | 4 · Cross-border property intelligence | **Cross-border compare** |
@@ -293,7 +307,7 @@ $intro = <<<'INTRO'
 
 return array_replace($base, [
     'title' => 'MW Realty — Latest API Updates',
-    'description' => 'Only the endpoints added or changed in the latest updates: AI chat & matching, Property Details sections, calculators, cross-border compare, trust engine, listing automation, market demand.',
+    'description' => 'Only the endpoints added or changed in the latest updates: AI chat & matching, voice chat, Property Details sections, calculators, cross-border compare, trust engine, listing automation, market demand.',
     'intro_text' => $intro . $base['intro_text'],
 
     'app_screens' => $features,

@@ -285,6 +285,17 @@ endpoints:
     cleanUrlParameters:
       type: stages
     queryParameters:
+      id:
+        custom: []
+        name: id
+        description: "Only this item — resolves a preset filter's label."
+        required: false
+        example: 23
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
       search:
         custom: []
         name: search
@@ -308,6 +319,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanQueryParameters:
+      id: 23
       search: view
       page: 1
     bodyParameters: []
@@ -354,14 +366,14 @@ endpoints:
         name: id
         description: 'The ID of the lead.'
         required: true
-        example: '564'
-        type: string
+        example: 5
+        type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: '564'
+      id: 5
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -400,14 +412,14 @@ endpoints:
         name: id
         description: 'The ID of the lead.'
         required: true
-        example: '564'
-        type: string
+        example: 5
+        type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: '564'
+      id: 5
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
@@ -522,14 +534,14 @@ endpoints:
         name: id
         description: 'The ID of the lead.'
         required: true
-        example: '564'
-        type: string
+        example: 5
+        type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: '564'
+      id: 5
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
@@ -584,14 +596,14 @@ endpoints:
         name: id
         description: 'The ID of the lead.'
         required: true
-        example: '564'
-        type: string
+        example: 5
+        type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: '564'
+      id: 5
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
@@ -652,14 +664,14 @@ endpoints:
         name: id
         description: 'The ID of the lead.'
         required: true
-        example: '564'
-        type: string
+        example: 5
+        type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: '564'
+      id: 5
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
@@ -726,14 +738,14 @@ endpoints:
         name: id
         description: 'The ID of the lead.'
         required: true
-        example: '564'
-        type: string
+        example: 5
+        type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: '564'
+      id: 5
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
@@ -812,8 +824,8 @@ endpoints:
         name: id
         description: 'The ID of the lead.'
         required: true
-        example: '564'
-        type: string
+        example: 5
+        type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
@@ -830,7 +842,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: '564'
+      id: 5
       contactId: '564'
     queryParameters: []
     cleanQueryParameters: []
@@ -874,14 +886,14 @@ endpoints:
         name: id
         description: 'The ID of the lead.'
         required: true
-        example: '564'
-        type: string
+        example: 5
+        type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: '564'
+      id: 5
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:

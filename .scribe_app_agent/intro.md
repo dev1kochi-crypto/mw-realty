@@ -3,7 +3,7 @@
 The CRM endpoints the MW Realty agent app calls, by app tab: Entry, Home, Leads, Add listing, Listings, More.
 
 <aside>
-    <strong>Base URL</strong>: <code>http://127.0.0.1:8000</code>
+    <strong>Base URL</strong>: <code>https://mw.realty.mightywarnersdemo.com/</code>
 </aside>
 
 Only the CRM endpoints the **agent app's first release** calls, filed under the app's tabs:

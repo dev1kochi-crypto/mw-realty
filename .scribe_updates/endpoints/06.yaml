@@ -1,22 +1,5 @@
 name: 'Property Details — new sections'
-description: |-
-  The new sections of the Property Details page and the endpoint behind each one. Load the page with `GET /api/properties/{slug}`, then the sections **separately** (they are slower and can show a loading state):
-
-  | Section | Endpoint | Shown for |
-  |---|---|---|
-  | Mortgage / Investment calculator (two tabs) | none — calculated on the device, see **Calculators**; the Investment tab is seeded from `insights` | sale listings |
-  | Rental costs (move-in costs) | none — calculated on the device, see **Calculators** | rent listings |
-  | Market & investment insights (price vs area, estimated rent, gross / net yield, growth, trend chart) | `GET /api/properties/{slug}/insights` | all |
-  | Buyer demand (+ AI written overview) | `GET /api/properties/{slug}/demand`, `GET /api/properties/{slug}/demand/summary` | all |
-  | Nearby places map | `nearby` and `map` in `GET /api/properties/{slug}` | when set |
-  | Add to compare | see **Cross-border compare** | all |
-
-  The market figures in `insights` carry a `source` — `verified` (from recorded transactions, label "Verified · n deals") or `asking` (from listing prices, label "Estimate · n listings") — and a `count`. Show it, so estimates are never presented as verified data.
-
-  **Also uses (connected):**
-
-  * `GET /api/compare` — see **Cross-border compare**
-  * `GET /api/currencies` — see **Cross-border compare**
+description: "The new sections of the Property Details page and the endpoint behind each one. Load the page with `GET /api/properties/{slug}`, then the sections **separately** (they are slower and can show a loading state):\r\n\r\n| Section | Endpoint | Shown for |\r\n|---|---|---|\r\n| Mortgage / Investment calculator (two tabs) | none — calculated on the device, see **Calculators**; the Investment tab is seeded from `insights` | sale listings |\r\n| Rental costs (move-in costs) | none — calculated on the device, see **Calculators** | rent listings |\r\n| Market & investment insights (price vs area, estimated rent, gross / net yield, growth, trend chart) | `GET /api/properties/{slug}/insights` | all |\r\n| Buyer demand (+ AI written overview) | `GET /api/properties/{slug}/demand`, `GET /api/properties/{slug}/demand/summary` | all |\r\n| Nearby places map | `nearby` and `map` in `GET /api/properties/{slug}` | when set |\r\n| Add to compare | see **Cross-border compare** | all |\r\n\r\nThe market figures in `insights` carry a `source` — `verified` (from recorded transactions, label \"Verified · n deals\") or `asking` (from listing prices, label \"Estimate · n listings\") — and a `count`. Show it, so estimates are never presented as verified data.\n\n**Also uses (connected):**\n\n* `GET /api/compare` — see **Cross-border compare**\n* `GET /api/currencies` — see **Cross-border compare**"
 endpoints:
   -
     custom: []
@@ -26,24 +9,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Property Details — new sections'
-      groupDescription: |-
-        The new sections of the Property Details page and the endpoint behind each one. Load the page with `GET /api/properties/{slug}`, then the sections **separately** (they are slower and can show a loading state):
-
-        | Section | Endpoint | Shown for |
-        |---|---|---|
-        | Mortgage / Investment calculator (two tabs) | none — calculated on the device, see **Calculators**; the Investment tab is seeded from `insights` | sale listings |
-        | Rental costs (move-in costs) | none — calculated on the device, see **Calculators** | rent listings |
-        | Market & investment insights (price vs area, estimated rent, gross / net yield, growth, trend chart) | `GET /api/properties/{slug}/insights` | all |
-        | Buyer demand (+ AI written overview) | `GET /api/properties/{slug}/demand`, `GET /api/properties/{slug}/demand/summary` | all |
-        | Nearby places map | `nearby` and `map` in `GET /api/properties/{slug}` | when set |
-        | Add to compare | see **Cross-border compare** | all |
-
-        The market figures in `insights` carry a `source` — `verified` (from recorded transactions, label "Verified · n deals") or `asking` (from listing prices, label "Estimate · n listings") — and a `count`. Show it, so estimates are never presented as verified data.
-
-        **Also uses (connected):**
-
-        * `GET /api/compare` — see **Cross-border compare**
-        * `GET /api/currencies` — see **Cross-border compare**
+      groupDescription: "The new sections of the Property Details page and the endpoint behind each one. Load the page with `GET /api/properties/{slug}`, then the sections **separately** (they are slower and can show a loading state):\r\n\r\n| Section | Endpoint | Shown for |\r\n|---|---|---|\r\n| Mortgage / Investment calculator (two tabs) | none — calculated on the device, see **Calculators**; the Investment tab is seeded from `insights` | sale listings |\r\n| Rental costs (move-in costs) | none — calculated on the device, see **Calculators** | rent listings |\r\n| Market & investment insights (price vs area, estimated rent, gross / net yield, growth, trend chart) | `GET /api/properties/{slug}/insights` | all |\r\n| Buyer demand (+ AI written overview) | `GET /api/properties/{slug}/demand`, `GET /api/properties/{slug}/demand/summary` | all |\r\n| Nearby places map | `nearby` and `map` in `GET /api/properties/{slug}` | when set |\r\n| Add to compare | see **Cross-border compare** | all |\r\n\r\nThe market figures in `insights` carry a `source` — `verified` (from recorded transactions, label \"Verified · n deals\") or `asking` (from listing prices, label \"Estimate · n listings\") — and a `count`. Show it, so estimates are never presented as verified data.\n\n**Also uses (connected):**\n\n* `GET /api/compare` — see **Cross-border compare**\n* `GET /api/currencies` — see **Cross-border compare**"
       subgroup: Page
       subgroupDescription: ''
       title: 'Property details'
@@ -108,24 +74,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Property Details — new sections'
-      groupDescription: |-
-        The new sections of the Property Details page and the endpoint behind each one. Load the page with `GET /api/properties/{slug}`, then the sections **separately** (they are slower and can show a loading state):
-
-        | Section | Endpoint | Shown for |
-        |---|---|---|
-        | Mortgage / Investment calculator (two tabs) | none — calculated on the device, see **Calculators**; the Investment tab is seeded from `insights` | sale listings |
-        | Rental costs (move-in costs) | none — calculated on the device, see **Calculators** | rent listings |
-        | Market & investment insights (price vs area, estimated rent, gross / net yield, growth, trend chart) | `GET /api/properties/{slug}/insights` | all |
-        | Buyer demand (+ AI written overview) | `GET /api/properties/{slug}/demand`, `GET /api/properties/{slug}/demand/summary` | all |
-        | Nearby places map | `nearby` and `map` in `GET /api/properties/{slug}` | when set |
-        | Add to compare | see **Cross-border compare** | all |
-
-        The market figures in `insights` carry a `source` — `verified` (from recorded transactions, label "Verified · n deals") or `asking` (from listing prices, label "Estimate · n listings") — and a `count`. Show it, so estimates are never presented as verified data.
-
-        **Also uses (connected):**
-
-        * `GET /api/compare` — see **Cross-border compare**
-        * `GET /api/currencies` — see **Cross-border compare**
+      groupDescription: "The new sections of the Property Details page and the endpoint behind each one. Load the page with `GET /api/properties/{slug}`, then the sections **separately** (they are slower and can show a loading state):\r\n\r\n| Section | Endpoint | Shown for |\r\n|---|---|---|\r\n| Mortgage / Investment calculator (two tabs) | none — calculated on the device, see **Calculators**; the Investment tab is seeded from `insights` | sale listings |\r\n| Rental costs (move-in costs) | none — calculated on the device, see **Calculators** | rent listings |\r\n| Market & investment insights (price vs area, estimated rent, gross / net yield, growth, trend chart) | `GET /api/properties/{slug}/insights` | all |\r\n| Buyer demand (+ AI written overview) | `GET /api/properties/{slug}/demand`, `GET /api/properties/{slug}/demand/summary` | all |\r\n| Nearby places map | `nearby` and `map` in `GET /api/properties/{slug}` | when set |\r\n| Add to compare | see **Cross-border compare** | all |\r\n\r\nThe market figures in `insights` carry a `source` — `verified` (from recorded transactions, label \"Verified · n deals\") or `asking` (from listing prices, label \"Estimate · n listings\") — and a `count`. Show it, so estimates are never presented as verified data.\n\n**Also uses (connected):**\n\n* `GET /api/compare` — see **Cross-border compare**\n* `GET /api/currencies` — see **Cross-border compare**"
       subgroup: 'Market & investment insights'
       subgroupDescription: ''
       title: 'Market & investment insights'
@@ -180,24 +129,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Property Details — new sections'
-      groupDescription: |-
-        The new sections of the Property Details page and the endpoint behind each one. Load the page with `GET /api/properties/{slug}`, then the sections **separately** (they are slower and can show a loading state):
-
-        | Section | Endpoint | Shown for |
-        |---|---|---|
-        | Mortgage / Investment calculator (two tabs) | none — calculated on the device, see **Calculators**; the Investment tab is seeded from `insights` | sale listings |
-        | Rental costs (move-in costs) | none — calculated on the device, see **Calculators** | rent listings |
-        | Market & investment insights (price vs area, estimated rent, gross / net yield, growth, trend chart) | `GET /api/properties/{slug}/insights` | all |
-        | Buyer demand (+ AI written overview) | `GET /api/properties/{slug}/demand`, `GET /api/properties/{slug}/demand/summary` | all |
-        | Nearby places map | `nearby` and `map` in `GET /api/properties/{slug}` | when set |
-        | Add to compare | see **Cross-border compare** | all |
-
-        The market figures in `insights` carry a `source` — `verified` (from recorded transactions, label "Verified · n deals") or `asking` (from listing prices, label "Estimate · n listings") — and a `count`. Show it, so estimates are never presented as verified data.
-
-        **Also uses (connected):**
-
-        * `GET /api/compare` — see **Cross-border compare**
-        * `GET /api/currencies` — see **Cross-border compare**
+      groupDescription: "The new sections of the Property Details page and the endpoint behind each one. Load the page with `GET /api/properties/{slug}`, then the sections **separately** (they are slower and can show a loading state):\r\n\r\n| Section | Endpoint | Shown for |\r\n|---|---|---|\r\n| Mortgage / Investment calculator (two tabs) | none — calculated on the device, see **Calculators**; the Investment tab is seeded from `insights` | sale listings |\r\n| Rental costs (move-in costs) | none — calculated on the device, see **Calculators** | rent listings |\r\n| Market & investment insights (price vs area, estimated rent, gross / net yield, growth, trend chart) | `GET /api/properties/{slug}/insights` | all |\r\n| Buyer demand (+ AI written overview) | `GET /api/properties/{slug}/demand`, `GET /api/properties/{slug}/demand/summary` | all |\r\n| Nearby places map | `nearby` and `map` in `GET /api/properties/{slug}` | when set |\r\n| Add to compare | see **Cross-border compare** | all |\r\n\r\nThe market figures in `insights` carry a `source` — `verified` (from recorded transactions, label \"Verified · n deals\") or `asking` (from listing prices, label \"Estimate · n listings\") — and a `count`. Show it, so estimates are never presented as verified data.\n\n**Also uses (connected):**\n\n* `GET /api/compare` — see **Cross-border compare**\n* `GET /api/currencies` — see **Cross-border compare**"
       subgroup: 'Buyer demand'
       subgroupDescription: ''
       title: 'Buyer demand'
@@ -253,24 +185,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Property Details — new sections'
-      groupDescription: |-
-        The new sections of the Property Details page and the endpoint behind each one. Load the page with `GET /api/properties/{slug}`, then the sections **separately** (they are slower and can show a loading state):
-
-        | Section | Endpoint | Shown for |
-        |---|---|---|
-        | Mortgage / Investment calculator (two tabs) | none — calculated on the device, see **Calculators**; the Investment tab is seeded from `insights` | sale listings |
-        | Rental costs (move-in costs) | none — calculated on the device, see **Calculators** | rent listings |
-        | Market & investment insights (price vs area, estimated rent, gross / net yield, growth, trend chart) | `GET /api/properties/{slug}/insights` | all |
-        | Buyer demand (+ AI written overview) | `GET /api/properties/{slug}/demand`, `GET /api/properties/{slug}/demand/summary` | all |
-        | Nearby places map | `nearby` and `map` in `GET /api/properties/{slug}` | when set |
-        | Add to compare | see **Cross-border compare** | all |
-
-        The market figures in `insights` carry a `source` — `verified` (from recorded transactions, label "Verified · n deals") or `asking` (from listing prices, label "Estimate · n listings") — and a `count`. Show it, so estimates are never presented as verified data.
-
-        **Also uses (connected):**
-
-        * `GET /api/compare` — see **Cross-border compare**
-        * `GET /api/currencies` — see **Cross-border compare**
+      groupDescription: "The new sections of the Property Details page and the endpoint behind each one. Load the page with `GET /api/properties/{slug}`, then the sections **separately** (they are slower and can show a loading state):\r\n\r\n| Section | Endpoint | Shown for |\r\n|---|---|---|\r\n| Mortgage / Investment calculator (two tabs) | none — calculated on the device, see **Calculators**; the Investment tab is seeded from `insights` | sale listings |\r\n| Rental costs (move-in costs) | none — calculated on the device, see **Calculators** | rent listings |\r\n| Market & investment insights (price vs area, estimated rent, gross / net yield, growth, trend chart) | `GET /api/properties/{slug}/insights` | all |\r\n| Buyer demand (+ AI written overview) | `GET /api/properties/{slug}/demand`, `GET /api/properties/{slug}/demand/summary` | all |\r\n| Nearby places map | `nearby` and `map` in `GET /api/properties/{slug}` | when set |\r\n| Add to compare | see **Cross-border compare** | all |\r\n\r\nThe market figures in `insights` carry a `source` — `verified` (from recorded transactions, label \"Verified · n deals\") or `asking` (from listing prices, label \"Estimate · n listings\") — and a `count`. Show it, so estimates are never presented as verified data.\n\n**Also uses (connected):**\n\n* `GET /api/compare` — see **Cross-border compare**\n* `GET /api/currencies` — see **Cross-border compare**"
       subgroup: 'Buyer demand'
       subgroupDescription: ''
       title: 'Buyer demand summary'

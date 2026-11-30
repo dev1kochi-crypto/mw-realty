@@ -1549,6 +1549,21 @@
             "ask_placeholder": "Ask about properties or buying process…",
             "details_placeholder": "Share your details above to continue…",
             "send_aria": "Send"
+        },
+        "voice_chat": {
+            "start_aria": "Start voice chat",
+            "region_aria": "Voice chat",
+            "listening": "Listening… speak now",
+            "thinking": "Thinking…",
+            "speaking": "Speaking… tap to interrupt",
+            "paused": "Tap the mic to talk",
+            "end": "End voice chat",
+            "mic_blocked": "Microphone access is blocked — allow it in your browser to use voice chat.",
+            "transcribing": "Writing down what you said…",
+            "no_mic": "No microphone found — connect one and try again.",
+            "no_signal": "We can't hear your microphone — check it isn't muted and is selected as the input device.",
+            "not_understood": "Sorry, I couldn't catch that — tap the mic and try again.",
+            "failed": "The microphone couldn't start — please try again."
         }
     },
     "property_type": {
@@ -1986,6 +2001,8 @@
         "residency": "Residency status"
     },
     "mortgage_page": {
+        "title": "Estimate Your Monthly Payments",
+        "description": "Adjust the property price, down payment, interest rate and loan term to see what your home loan could cost each month, plus the upfront fees to budget for in the UAE.",
         "contact_cta": "Talk to an advisor",
         "browse_cta": "Browse properties in budget",
         "down_payment": "Down payment",

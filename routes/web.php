@@ -67,6 +67,7 @@ Route::prefix('chatbot')->name('chatbot.')->controller(\App\Http\Controllers\Api
     Route::post('/start', 'start')->name('start')->middleware('throttle:lead-capture');
     Route::post('/reset', 'reset')->name('reset')->middleware('throttle:30,1');
     Route::post('/message', 'send')->name('message')->middleware('throttle:ai-chatbot');
+    Route::post('/transcribe', 'transcribe')->name('transcribe')->middleware('throttle:ai-voice');
 });
 
 // Public — the site's page tracker (useVisitorTracking.js): page / property views and time spent.

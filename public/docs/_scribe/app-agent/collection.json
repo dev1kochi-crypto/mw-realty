@@ -5,12 +5,12 @@
             "key": "baseUrl",
             "type": "string",
             "name": "string",
-            "value": "http:\/\/127.0.0.1:8000"
+            "value": "https:\/\/mw.realty.mightywarnersdemo.com\/"
         }
     ],
     "info": {
         "name": "MW Realty \u2014 Agent App API",
-        "_postman_id": "774ae536-2822-45f1-a9ec-8f806817a228",
+        "_postman_id": "e3974eaa-9821-498c-817f-e44d97830faa",
         "description": "The CRM endpoints the MW Realty agent app calls, by app tab: Entry, Home, Leads, Add listing, Listings, More.",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -339,7 +339,7 @@
                                 {
                                     "header": [],
                                     "code": 200,
-                                    "body": "{\"enabled\": false, \"required\": false, \"setup_required\": true, \"can_skip\": true, \"company_enforced\": false, \"recovery_codes_left\": 0, \"trusted_devices\": []}",
+                                    "body": "{\"enabled\": false, \"required\": false, \"setup_required\": true, \"can_skip\": true, \"recovery_codes_left\": 0, \"trusted_devices\": []}",
                                     "name": ""
                                 }
                             ]
@@ -412,9 +412,9 @@
                                 ],
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\"code\":\"123456\",\"enforce\":false}"
+                                    "raw": "{\"code\":\"123456\"}"
                                 },
-                                "description": "The first code the authenticator app shows. Switches 2FA on and returns the recovery\ncodes \u2014 show them once and ask the user to keep them safe. A company can pass\n`enforce: true` to make 2FA mandatory for every agent right away.",
+                                "description": "The first code the authenticator app shows. Switches 2FA on and returns the recovery\ncodes \u2014 show them once and ask the user to keep them safe.",
                                 "auth": {
                                     "type": "noauth"
                                 }
@@ -459,7 +459,7 @@
                                     }
                                 ],
                                 "body": null,
-                                "description": "After sign-up, when 2FA isn't required by the agency \u2014 it can be turned on later.",
+                                "description": "After sign-up, when 2FA isn't required (TWO_FACTOR_REQUIRED=false) \u2014 it can be set up later.",
                                 "auth": {
                                     "type": "noauth"
                                 }
@@ -570,13 +570,13 @@
                                         },
                                         {
                                             "key": "orn_expiry",
-                                            "value": "2026-10-23T06:12:59",
+                                            "value": "2026-11-30T05:56:44",
                                             "type": "text",
                                             "description": "Must be a valid date."
                                         },
                                         {
                                             "key": "adrec_license_expiry",
-                                            "value": "2026-10-23T06:12:59",
+                                            "value": "2026-11-30T05:56:44",
                                             "type": "text",
                                             "description": "Must be a valid date."
                                         },
@@ -588,7 +588,7 @@
                                         },
                                         {
                                             "key": "other_license_expiry",
-                                            "value": "2026-10-23T06:12:59",
+                                            "value": "2026-11-30T05:56:44",
                                             "type": "text",
                                             "description": "Must be a valid date."
                                         },
@@ -648,7 +648,7 @@
                                         },
                                         {
                                             "key": "passport_expiry",
-                                            "value": "2026-10-23T06:12:59",
+                                            "value": "2026-11-30T05:56:44",
                                             "type": "text",
                                             "description": "Must be a valid date."
                                         },
@@ -672,7 +672,7 @@
                                         },
                                         {
                                             "key": "trade_license_expiry",
-                                            "value": "2026-10-23T06:12:59",
+                                            "value": "2026-11-30T05:56:44",
                                             "type": "text",
                                             "description": "Must be a valid date."
                                         },
@@ -696,7 +696,7 @@
                                         },
                                         {
                                             "key": "trn_expiry",
-                                            "value": "2026-10-23T06:12:59",
+                                            "value": "2026-11-30T05:56:44",
                                             "type": "text",
                                             "description": "Must be a valid date."
                                         },
@@ -786,7 +786,7 @@
                                         },
                                         {
                                             "key": "remove_metadata_og_image",
-                                            "value": "",
+                                            "value": "1",
                                             "type": "text",
                                             "description": ""
                                         },
@@ -1302,6 +1302,12 @@
                                     "path": "api\/crm\/leads\/options\/:type",
                                     "query": [
                                         {
+                                            "key": "id",
+                                            "value": "23",
+                                            "description": "Only this item \u2014 resolves a preset filter's label.",
+                                            "disabled": false
+                                        },
+                                        {
                                             "key": "search",
                                             "value": "view",
                                             "description": "",
@@ -1314,7 +1320,7 @@
                                             "disabled": false
                                         }
                                     ],
-                                    "raw": "{{baseUrl}}\/api\/crm\/leads\/options\/:type?search=view&page=1",
+                                    "raw": "{{baseUrl}}\/api\/crm\/leads\/options\/:type?id=23&search=view&page=1",
                                     "variable": [
                                         {
                                             "id": "type",
@@ -1372,7 +1378,7 @@
                                         {
                                             "id": "id",
                                             "key": "id",
-                                            "value": "564",
+                                            "value": 5,
                                             "description": "The ID of the lead."
                                         }
                                     ]
@@ -1412,7 +1418,7 @@
                                         {
                                             "id": "id",
                                             "key": "id",
-                                            "value": "564",
+                                            "value": 5,
                                             "description": "The ID of the lead."
                                         }
                                     ]
@@ -1462,7 +1468,7 @@
                                         {
                                             "id": "id",
                                             "key": "id",
-                                            "value": "564",
+                                            "value": 5,
                                             "description": "The ID of the lead."
                                         }
                                     ]
@@ -1512,7 +1518,7 @@
                                         {
                                             "id": "id",
                                             "key": "id",
-                                            "value": "564",
+                                            "value": 5,
                                             "description": "The ID of the lead."
                                         }
                                     ]
@@ -1562,7 +1568,7 @@
                                         {
                                             "id": "id",
                                             "key": "id",
-                                            "value": "564",
+                                            "value": 5,
                                             "description": "The ID of the lead."
                                         }
                                     ]
@@ -1612,7 +1618,7 @@
                                         {
                                             "id": "id",
                                             "key": "id",
-                                            "value": "564",
+                                            "value": 5,
                                             "description": "The ID of the lead."
                                         }
                                     ]
@@ -1662,7 +1668,7 @@
                                         {
                                             "id": "id",
                                             "key": "id",
-                                            "value": "564",
+                                            "value": 5,
                                             "description": "The ID of the lead."
                                         },
                                         {
@@ -1715,7 +1721,7 @@
                                         {
                                             "id": "id",
                                             "key": "id",
-                                            "value": "564",
+                                            "value": 5,
                                             "description": "The ID of the lead."
                                         }
                                     ]
@@ -1889,7 +1895,7 @@
                                             "key": "slug",
                                             "value": "b",
                                             "type": "text",
-                                            "description": "Must contain only letters, numbers, dashes and underscores. Must not be greater than 255 characters."
+                                            "description": "Must contain only letters, numbers, dashes and underscores. Must not be greater than 200 characters."
                                         },
                                         {
                                             "key": "reference_no",
@@ -1911,7 +1917,7 @@
                                         },
                                         {
                                             "key": "permit_expires_at",
-                                            "value": "2026-10-23",
+                                            "value": "2026-11-30",
                                             "type": "text",
                                             "description": "Must be a valid date in the format <code>Y-m-d<\/code>."
                                         },
@@ -2007,7 +2013,7 @@
                                         },
                                         {
                                             "key": "permit_city",
-                                            "value": "al_ain",
+                                            "value": "other",
                                             "type": "text",
                                             "description": ""
                                         },
@@ -2025,7 +2031,7 @@
                                         },
                                         {
                                             "key": "available_dates[0]",
-                                            "value": "2026-10-23",
+                                            "value": "2026-11-30",
                                             "type": "text",
                                             "description": ""
                                         },
@@ -2049,7 +2055,7 @@
                                         },
                                         {
                                             "key": "upgraded",
-                                            "value": "",
+                                            "value": "1",
                                             "type": "text",
                                             "description": ""
                                         },
@@ -2121,7 +2127,7 @@
                                         },
                                         {
                                             "key": "published_at",
-                                            "value": "2026-10-23T06:13:00",
+                                            "value": "2026-11-30T05:56:45",
                                             "type": "text",
                                             "description": "Must be a valid date."
                                         },
@@ -2714,7 +2720,7 @@
                                             "key": "slug",
                                             "value": "b",
                                             "type": "text",
-                                            "description": "Must contain only letters, numbers, dashes and underscores. Must not be greater than 255 characters."
+                                            "description": "Must contain only letters, numbers, dashes and underscores. Must not be greater than 200 characters."
                                         },
                                         {
                                             "key": "reference_no",
@@ -2736,7 +2742,7 @@
                                         },
                                         {
                                             "key": "permit_expires_at",
-                                            "value": "2026-10-23",
+                                            "value": "2026-11-30",
                                             "type": "text",
                                             "description": "Must be a valid date in the format <code>Y-m-d<\/code>."
                                         },
@@ -2832,7 +2838,7 @@
                                         },
                                         {
                                             "key": "permit_city",
-                                            "value": "other",
+                                            "value": "al_ain",
                                             "type": "text",
                                             "description": ""
                                         },
@@ -2850,7 +2856,7 @@
                                         },
                                         {
                                             "key": "available_dates[0]",
-                                            "value": "2026-10-23",
+                                            "value": "2026-11-30",
                                             "type": "text",
                                             "description": ""
                                         },
@@ -2874,7 +2880,7 @@
                                         },
                                         {
                                             "key": "upgraded",
-                                            "value": "",
+                                            "value": "1",
                                             "type": "text",
                                             "description": ""
                                         },
@@ -2946,7 +2952,7 @@
                                         },
                                         {
                                             "key": "published_at",
-                                            "value": "2026-10-23T06:13:00",
+                                            "value": "2026-11-30T05:56:45",
                                             "type": "text",
                                             "description": "Must be a valid date."
                                         },
@@ -3310,7 +3316,7 @@
                                         },
                                         {
                                             "key": "rented_until",
-                                            "value": "2052-11-15",
+                                            "value": "2052-12-23",
                                             "type": "text",
                                             "description": "Must be a valid date. Must be a date after <code>sold_at<\/code>."
                                         },
@@ -3872,7 +3878,7 @@
                                 ],
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\"placement\":\"architecto\",\"date\":\"2026-10-23\"}"
+                                    "raw": "{\"placement\":\"architecto\",\"date\":\"2026-11-30\"}"
                                 },
                                 "description": "For each hour of a day (Dubai time) on a page: how many client ads are booked and how many\nslots are still free. `past` hours can't be booked any more.",
                                 "auth": {

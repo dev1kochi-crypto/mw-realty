@@ -281,7 +281,7 @@ paths:
                 scope:
                   type: string
                   description: ''
-                  example: marketing
+                  example: residential
                   enum:
                     - residential
                     - commercial
@@ -648,7 +648,7 @@ paths:
                 scope:
                   type: string
                   description: ''
-                  example: commercial
+                  example: all
                   enum:
                     - all
                     - commercial
@@ -1211,6 +1211,116 @@ paths:
           schema:
             type: string
       responses:
+        404:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not found'
+      tags:
+        - Properties
+      security: []
+    parameters:
+      -
+        in: path
+        name: slug
+        description: ''
+        example: virella-2
+        required: true
+        schema:
+          type: string
+  '/api/properties/{slug}/demand':
+    get:
+      summary: 'Buyer demand'
+      operationId: buyerDemand
+      description: "The listing's Buyer Demand block, from anonymised, aggregated activity on MW Realty (searches,\nsaved searches, listing views, favourites, enquiries — counted as different browsers per day):\ndemand level for its segment (same type + bedrooms) against its city, last 30 days vs the 30\nbefore, price benchmark, demand vs supply by bedrooms and price band, monthly trend, most\nwanted amenities and key findings (`insights`, as keys + values for the page to word).\n`available: false` when the listing has no city / community. Counts below `fewer_than` are null."
+      parameters:
+        -
+          in: header
+          name: X-Device-Id
+          description: ''
+          example: '{DEVICE_ID}'
+          schema:
+            type: string
+      responses:
+        404:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not found'
+      tags:
+        - Properties
+      security: []
+    parameters:
+      -
+        in: path
+        name: slug
+        description: ''
+        example: virella-2
+        required: true
+        schema:
+          type: string
+  '/api/properties/{slug}/demand/summary':
+    get:
+      summary: 'Buyer demand summary'
+      operationId: buyerDemandSummary
+      description: "The AI-written overview of the Buyer Demand figures, in the requested language: `source: ai`\nwith `summary` and `highlights`, or `source: rules` when AI is unavailable (show the key\nfindings instead). Cached per segment and language."
+      parameters:
+        -
+          in: query
+          name: lang
+          description: ''
+          example: en
+          required: false
+          schema:
+            type: string
+            description: ''
+            example: en
+        -
+          in: header
+          name: X-Device-Id
+          description: ''
+          example: '{DEVICE_ID}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  source: ai
+                  summary: 'Demand for 2-bedroom apartments in Dubai Marina is high…'
+                  highlights:
+                    - 'Searches up 35% on the previous 30 days'
+                properties:
+                  source:
+                    type: string
+                    example: ai
+                  summary:
+                    type: string
+                    example: 'Demand for 2-bedroom apartments in Dubai Marina is high…'
+                  highlights:
+                    type: array
+                    example:
+                      - 'Searches up 35% on the previous 30 days'
+                    items:
+                      type: string
         404:
           description: ''
           content:
@@ -3990,6 +4100,118 @@ paths:
                   nullable: true
               required:
                 - message
+      security: []
+  /api/chatbot/transcribe:
+    post:
+      summary: 'Speech to text (voice chat)'
+      operationId: speechToTextvoiceChat
+      description: "The chat's mic button and voice chat. Record what the user says (one spoken turn), upload it\nhere as `multipart/form-data`, and you get the words back as text. Then send that text with\n`POST /api/chatbot/message` exactly like a typed message (same `conversation_id`, `language`).\nNothing is saved here and no AI reply is produced — this only converts speech to text.\n\n- `text` is `\"\"` when no clear speech was heard (silence / background noise): show\n  \"Didn't catch that\" and do not send a message.\n- `503` means no speech service is available right now: hide or disable the mic and let the\n  user type instead.\n- Limits: 15 recordings per minute and 300 per day per IP (`429` above that). Max 5 MB per\n  recording — keep turns short (under ~60 seconds).\n\nServer side it tries Grok (xAI) speech-to-text first, then Groq Whisper, then Gemini — whichever\nkey is set in `.env` (`GROK_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`)."
+      parameters:
+        -
+          in: header
+          name: X-Device-Id
+          description: ''
+          example: '{DEVICE_ID}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: ''
+                    type: object
+                    example:
+                      text: 'Show me two bedroom apartments in Dubai Marina'
+                    properties:
+                      text:
+                        type: string
+                        example: 'Show me two bedroom apartments in Dubai Marina'
+                  -
+                    description: 'No speech heard'
+                    type: object
+                    example:
+                      text: ''
+                    properties:
+                      text:
+                        type: string
+                        example: ''
+        422:
+          description: 'Missing or unsupported file'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The audio field is required.'
+                  errors:
+                    audio:
+                      - 'The audio field is required.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The audio field is required.'
+                  errors:
+                    type: object
+                    properties:
+                      audio:
+                        type: array
+                        example:
+                          - 'The audio field is required.'
+                        items:
+                          type: string
+        429:
+          description: 'Too many recordings'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Too Many Attempts.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Too Many Attempts.'
+        503:
+          description: 'Transcription unavailable'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  text: null
+                  message: 'Voice input is unavailable right now.'
+                properties:
+                  text:
+                    type: string
+                    example: null
+                    nullable: true
+                  message:
+                    type: string
+                    example: 'Voice input is unavailable right now.'
+      tags:
+        - 'AI Chat'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                  description: 'The recording: webm, ogg, m4a/mp4, mp3, wav or aac, max 5 MB. On iOS / Android record AAC in an .m4a (mp4) container.'
+                language:
+                  type: string
+                  description: 'ISO-639-1 code of the chat language (the selected chat language, e.g. "en" or "ar") — a hint that improves accuracy; longer codes like "ar-AE" are cut to "ar".'
+                  example: en
+                  nullable: true
+              required:
+                - audio
       security: []
   /api/contact:
     get:

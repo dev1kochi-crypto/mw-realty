@@ -404,7 +404,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"enabled": false, "required": false, "setup_required": true, "can_skip": true, "company_enforced": false, "recovery_codes_left": 0, "trusted_devices": []}'
+        content: '{"enabled": false, "required": false, "setup_required": true, "can_skip": true, "recovery_codes_left": 0, "trusted_devices": []}'
         headers: []
         description: ''
     responseFields: []
@@ -480,8 +480,7 @@ endpoints:
       title: 'Confirm set-up'
       description: |-
         The first code the authenticator app shows. Switches 2FA on and returns the recovery
-        codes — show them once and ask the user to keep them safe. A company can pass
-        `enforce: true` to make 2FA mandatory for every agent right away.
+        codes — show them once and ask the user to keep them safe.
       authenticated: false
       deprecated: false
     headers:
@@ -504,20 +503,8 @@ endpoints:
         exampleWasSpecified: true
         nullable: false
         deprecated: false
-      enforce:
-        custom: []
-        name: enforce
-        description: 'Company only.'
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: true
-        deprecated: false
     cleanBodyParameters:
       code: '123456'
-      enforce: false
     fileParameters: []
     responses:
       -
@@ -549,7 +536,7 @@ endpoints:
       subgroup: 'Two-factor set-up'
       subgroupDescription: ''
       title: 'Skip for now'
-      description: "After sign-up, when 2FA isn't required by the agency — it can be turned on later."
+      description: "After sign-up, when 2FA isn't required (TWO_FACTOR_REQUIRED=false) — it can be set up later."
       authenticated: false
       deprecated: false
     headers:
@@ -695,7 +682,7 @@ endpoints:
         name: orn_expiry
         description: 'Must be a valid date.'
         required: false
-        example: '2026-10-23T06:12:59'
+        example: '2026-11-30T05:56:44'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -706,7 +693,7 @@ endpoints:
         name: adrec_license_expiry
         description: 'Must be a valid date.'
         required: false
-        example: '2026-10-23T06:12:59'
+        example: '2026-11-30T05:56:44'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -728,7 +715,7 @@ endpoints:
         name: other_license_expiry
         description: 'Must be a valid date.'
         required: false
-        example: '2026-10-23T06:12:59'
+        example: '2026-11-30T05:56:44'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -872,7 +859,7 @@ endpoints:
         name: passport_expiry
         description: 'Must be a valid date.'
         required: false
-        example: '2026-10-23T06:12:59'
+        example: '2026-11-30T05:56:44'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -916,7 +903,7 @@ endpoints:
         name: trade_license_expiry
         description: 'Must be a valid date.'
         required: false
-        example: '2026-10-23T06:12:59'
+        example: '2026-11-30T05:56:44'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -960,7 +947,7 @@ endpoints:
         name: trn_expiry
         description: 'Must be a valid date.'
         required: false
-        example: '2026-10-23T06:12:59'
+        example: '2026-11-30T05:56:44'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1158,7 +1145,7 @@ endpoints:
         name: remove_metadata_og_image
         description: ''
         required: false
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -1170,10 +1157,10 @@ endpoints:
       secondary_phone: i
       whatsapp_number: 'y'
       city: v
-      orn_expiry: '2026-10-23T06:12:59'
-      adrec_license_expiry: '2026-10-23T06:12:59'
+      orn_expiry: '2026-11-30T05:56:44'
+      adrec_license_expiry: '2026-11-30T05:56:44'
       other_license: d
-      other_license_expiry: '2026-10-23T06:12:59'
+      other_license_expiry: '2026-11-30T05:56:44'
       position: l
       linkedin_url: 'http://www.dickens.com/deserunt-aut-ab-provident-perspiciatis-quo-omnis-nostrum'
       spoken_languages:
@@ -1184,15 +1171,15 @@ endpoints:
       nationality: m
       emirates_id_no: i
       passport_no: 'y'
-      passport_expiry: '2026-10-23T06:12:59'
+      passport_expiry: '2026-11-30T05:56:44'
       brn_number: v
       affiliated_brokerage: d
       trade_license_no: l
-      trade_license_expiry: '2026-10-23T06:12:59'
+      trade_license_expiry: '2026-11-30T05:56:44'
       orn_number: j
       adrec_license_no: 'n'
       trn_number: i
-      trn_expiry: '2026-10-23T06:12:59'
+      trn_expiry: '2026-11-30T05:56:44'
       authorized_signatory_name: k
       landline: h
       office_address: w
@@ -1208,7 +1195,7 @@ endpoints:
         og_title: s
         og_description: i
         other_meta_tags: architecto
-      remove_metadata_og_image: false
+      remove_metadata_og_image: true
     fileParameters:
       metadata_og_image: null
     responses: []

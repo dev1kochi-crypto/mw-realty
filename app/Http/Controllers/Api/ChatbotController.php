@@ -10,6 +10,7 @@ use App\Models\Visitors\VisitorEvent;
 use App\Models\Visitors\VisitorLead;
 use App\Rules\PhoneNumber;
 use App\Rules\RecaptchaRule;
+use App\Services\Chatbot\SpeechTranscriber;
 use App\Services\ChatbotService;
 use App\Services\Visitors\VisitorTracker;
 use Illuminate\Http\Request;
@@ -212,6 +213,54 @@ class ChatbotController extends Controller
             // Free question used up — the widget asks for their details before the next one.
             'details_required' => !$lead && $this->anonymousLimitReached($browser),
         ]);
+    }
+
+    /**
+     * Speech to text (voice chat)
+     *
+     * The chat's mic button and voice chat. Record what the user says (one spoken turn), upload it
+     * here as `multipart/form-data`, and you get the words back as text. Then send that text with
+     * `POST /api/chatbot/message` exactly like a typed message (same `conversation_id`, `language`).
+     * Nothing is saved here and no AI reply is produced — this only converts speech to text.
+     *
+     * - `text` is `""` when no clear speech was heard (silence / background noise): show
+     *   "Didn't catch that" and do not send a message.
+     * - `503` means no speech service is available right now: hide or disable the mic and let the
+     *   user type instead.
+     * - Limits: 15 recordings per minute and 300 per day per IP (`429` above that). Max 5 MB per
+     *   recording — keep turns short (under ~60 seconds).
+     *
+     * Server side it tries Grok (xAI) speech-to-text first, then Groq Whisper, then Gemini — whichever
+     * key is set in `.env` (`GROK_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`).
+     *
+     * @bodyParam audio file required The recording: webm, ogg, m4a/mp4, mp3, wav or aac, max 5 MB. On iOS / Android record AAC in an .m4a (mp4) container.
+     * @bodyParam language string ISO-639-1 code of the chat language (the selected chat language, e.g. "en" or "ar") — a hint that improves accuracy; longer codes like "ar-AE" are cut to "ar". Example: en
+     * @response 200 {"text": "Show me two bedroom apartments in Dubai Marina"}
+     * @response 200 scenario="No speech heard" {"text": ""}
+     * @response 422 scenario="Missing or unsupported file" {"message": "The audio field is required.", "errors": {"audio": ["The audio field is required."]}}
+     * @response 429 scenario="Too many recordings" {"message": "Too Many Attempts."}
+     * @response 503 scenario="Transcription unavailable" {"text": null, "message": "Voice input is unavailable right now."}
+     */
+    public function transcribe(Request $request, SpeechTranscriber $transcriber)
+    {
+        $data = $request->validate([
+            'audio' => 'required|file|max:5120|mimetypes:audio/webm,video/webm,audio/ogg,audio/mp4,video/mp4,audio/mpeg,audio/wav,audio/x-wav,audio/aac,application/octet-stream',
+            'language' => 'nullable|string|max:10',
+        ]);
+
+        $language = filled($data['language'] ?? null) ? strtolower(substr($data['language'], 0, 2)) : null;
+        $text = $transcriber->transcribe($request->file('audio'), $language);
+
+        // Local only: keep the last recording (storage/app/voice-debug/) to check what the mic sent.
+        if (app()->isLocal()) {
+            $request->file('audio')->storeAs('voice-debug', 'last.' . ($request->file('audio')->getClientOriginalExtension() ?: 'webm'), 'local');
+        }
+
+        if ($text === null) {
+            return response()->json(['text' => null, 'message' => 'Voice input is unavailable right now.'], 503);
+        }
+
+        return response()->json(['text' => $text]);
     }
 
     private function newConversation(Request $request, ?VisitorLead $lead): ChatConversation

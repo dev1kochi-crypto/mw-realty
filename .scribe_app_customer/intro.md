@@ -3,7 +3,7 @@
 The endpoints the MW Realty customer app calls, by app tab: Entry, Home, Search, Saved, Activity, Account.
 
 <aside>
-    <strong>Base URL</strong>: <code>http://127.0.0.1:8000</code>
+    <strong>Base URL</strong>: <code>https://mw.realty.mightywarnersdemo.com/</code>
 </aside>
 
 Only the endpoints the **customer app's first release** calls, filed under the app's tabs:

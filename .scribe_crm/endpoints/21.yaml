@@ -1,225 +1,25 @@
-name: 'CRM Listing Settings'
+name: 'CRM Sold Listings'
 description: |-
 
-  Listings Settings → Watermark.
-   - Agency / independent agent: the logo / text stamped onto every listing photo they upload from
-     now on. An agency's agents use the agency's watermark (read-only for them). Without one of
-     their own, Super Admin's default watermark is used.
-   - Super Admin: the default watermark (its own listings + every account without one), and the
-     "Agency & agent watermarks" list — who has set their own, searched and paged on the server.
-  Watermark images are on a private disk: GET /listing-settings/watermark/image.
+  Listings marked sold or rented (PropertySaleController::markSold), their proof documents, and
+  reverting one to put it back on the market. Same scoping as Properties (Super Admin = every listing).
 endpoints:
   -
     custom: []
     httpMethods:
       - GET
-    uri: api/crm/listing-settings/watermark
+    uri: api/crm/sold-listings
     metadata:
       custom: []
-      groupName: 'CRM Listing Settings'
+      groupName: 'CRM Sold Listings'
       groupDescription: |-
 
-        Listings Settings → Watermark.
-         - Agency / independent agent: the logo / text stamped onto every listing photo they upload from
-           now on. An agency's agents use the agency's watermark (read-only for them). Without one of
-           their own, Super Admin's default watermark is used.
-         - Super Admin: the default watermark (its own listings + every account without one), and the
-           "Agency & agent watermarks" list — who has set their own, searched and paged on the server.
-        Watermark images are on a private disk: GET /listing-settings/watermark/image.
+        Listings marked sold or rented (PropertySaleController::markSold), their proof documents, and
+        reverting one to put it back on the market. Same scoping as Properties (Super Admin = every listing).
       subgroup: ''
       subgroupDescription: ''
-      title: 'The watermark settings'
-      description: |-
-        Super Admin: the default watermark (+ how many accounts set their own). Anyone else: theirs —
-        an agency agent gets the agency's, `read_only`. `using_default` = theirs is off, so MW Realty's is stamped.
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-      X-Device-Id: '{DEVICE_ID}'
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: api/crm/listing-settings/watermark
-    metadata:
-      custom: []
-      groupName: 'CRM Listing Settings'
-      groupDescription: |-
-
-        Listings Settings → Watermark.
-         - Agency / independent agent: the logo / text stamped onto every listing photo they upload from
-           now on. An agency's agents use the agency's watermark (read-only for them). Without one of
-           their own, Super Admin's default watermark is used.
-         - Super Admin: the default watermark (its own listings + every account without one), and the
-           "Agency & agent watermarks" list — who has set their own, searched and paged on the server.
-        Watermark images are on a private disk: GET /listing-settings/watermark/image.
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Save the watermark'
-      description: "Multipart (for the logo). Super Admin saves the default one; an agency's agent can't (403)."
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: multipart/form-data
-      Accept: application/json
-      X-Device-Id: '{DEVICE_ID}'
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      enabled:
-        custom: []
-        name: enabled
-        description: ''
-        required: false
-        example: true
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: true
-        deprecated: false
-      type:
-        custom: []
-        name: type
-        description: 'image | text.'
-        required: true
-        example: text
-        type: string
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-      image:
-        custom: []
-        name: image
-        description: 'PNG / JPG / WebP, max 4 MB.'
-        required: false
-        example: null
-        type: file
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        deprecated: false
-      remove_image:
-        custom: []
-        name: remove_image
-        description: ''
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: true
-        deprecated: false
-      text:
-        custom: []
-        name: text
-        description: 'Max 60.'
-        required: false
-        example: 'MW Realty'
-        type: string
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: true
-        deprecated: false
-      color:
-        custom: []
-        name: color
-        description: '#rrggbb.'
-        required: false
-        example: '#ffffff'
-        type: string
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: true
-        deprecated: false
-      opacity:
-        custom: []
-        name: opacity
-        description: 5–100.
-        required: true
-        example: 60
-        type: integer
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-      size:
-        custom: []
-        name: size
-        description: '5–80 (% of the photo width).'
-        required: true
-        example: 25
-        type: integer
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-      position:
-        custom: []
-        name: position
-        description: 'tl tc tr ml mc mr bl bc br.'
-        required: true
-        example: br
-        type: string
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      enabled: true
-      type: text
-      remove_image: false
-      text: 'MW Realty'
-      color: '#ffffff'
-      opacity: 60
-      size: 25
-      position: br
-    fileParameters:
-      image: null
-    responses: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: api/crm/listing-settings/watermark/accounts
-    metadata:
-      custom: []
-      groupName: 'CRM Listing Settings'
-      groupDescription: |-
-
-        Listings Settings → Watermark.
-         - Agency / independent agent: the logo / text stamped onto every listing photo they upload from
-           now on. An agency's agents use the agency's watermark (read-only for them). Without one of
-           their own, Super Admin's default watermark is used.
-         - Super Admin: the default watermark (its own listings + every account without one), and the
-           "Agency & agent watermarks" list — who has set their own, searched and paged on the server.
-        Watermark images are on a private disk: GET /listing-settings/watermark/image.
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Agency & agent watermarks'
-      description: 'Super Admin only: accounts that set up their own, 20 per page, most recently changed first.'
+      title: 'List sold / rented listings'
+      description: 'Most recent sale first, 20 per page, with the sold / rented totals.'
       authenticated: false
       deprecated: false
     headers:
@@ -232,7 +32,7 @@ endpoints:
       q:
         custom: []
         name: q
-        description: 'Agency, agent or email.'
+        description: 'Title, ref no, address, city or buyer name.'
         required: false
         example: marina
         type: string
@@ -240,12 +40,12 @@ endpoints:
         exampleWasSpecified: true
         nullable: false
         deprecated: false
-      status:
+      type:
         custom: []
-        name: status
-        description: 'on | off.'
+        name: type
+        description: 'sold | rented.'
         required: false
-        example: 'on'
+        example: sold
         type: string
         enumValues: []
         exampleWasSpecified: true
@@ -264,7 +64,7 @@ endpoints:
         deprecated: false
     cleanQueryParameters:
       q: marina
-      status: 'on'
+      type: sold
       page: 1
     bodyParameters: []
     cleanBodyParameters: []
@@ -279,59 +79,101 @@ endpoints:
     custom: []
     httpMethods:
       - GET
-    uri: api/crm/listing-settings/watermark/image
+    uri: 'api/crm/sold-listings/{id}/documents/{kind}'
     metadata:
       custom: []
-      groupName: 'CRM Listing Settings'
+      groupName: 'CRM Sold Listings'
       groupDescription: |-
 
-        Listings Settings → Watermark.
-         - Agency / independent agent: the logo / text stamped onto every listing photo they upload from
-           now on. An agency's agents use the agency's watermark (read-only for them). Without one of
-           their own, Super Admin's default watermark is used.
-         - Super Admin: the default watermark (its own listings + every account without one), and the
-           "Agency & agent watermarks" list — who has set their own, searched and paged on the server.
-        Watermark images are on a private disk: GET /listing-settings/watermark/image.
+        Listings marked sold or rented (PropertySaleController::markSold), their proof documents, and
+        reverting one to put it back on the market. Same scoping as Properties (Super Admin = every listing).
       subgroup: ''
       subgroupDescription: ''
-      title: 'Watermark image'
+      title: 'Proof document'
       description: |-
-        The viewer's own (an agency agent's = the agency's); `source=default` → Super Admin's default;
-        Super Admin may pass `account`.
+        The ownership document (title deed) or the contract (Form F / MOU, or the Ejari) — private
+        storage, same access as the listing itself.
       authenticated: false
       deprecated: false
     headers:
       Content-Type: application/json
       Accept: application/json
       X-Device-Id: '{DEVICE_ID}'
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters:
-      source:
+    urlParameters:
+      id:
         custom: []
-        name: source
-        description: default.
-        required: false
-        example: default
+        name: id
+        description: 'The ID of the sold listing.'
+        required: true
+        example: '564'
         type: string
         enumValues: []
-        exampleWasSpecified: true
+        exampleWasSpecified: false
         nullable: false
         deprecated: false
-      account:
+      kind:
         custom: []
-        name: account
-        description: 'Super Admin only.'
-        required: false
-        example: 12
-        type: integer
+        name: kind
+        description: ''
+        required: true
+        example: ownership|contract
+        type: string
         enumValues: []
-        exampleWasSpecified: true
+        exampleWasSpecified: false
         nullable: false
         deprecated: false
-    cleanQueryParameters:
-      source: default
-      account: 12
+    cleanUrlParameters:
+      id: '564'
+      kind: ownership|contract
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/crm/sold-listings/{id}/revert'
+    metadata:
+      custom: []
+      groupName: 'CRM Sold Listings'
+      groupDescription: |-
+
+        Listings marked sold or rented (PropertySaleController::markSold), their proof documents, and
+        reverting one to put it back on the market. Same scoping as Properties (Super Admin = every listing).
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Put back on the market'
+      description: 'Undoes the sale: the listing shows on the website again (if active); the lead keeps its history.'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the sold listing.'
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: '564'
+    queryParameters: []
+    cleanQueryParameters: []
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []

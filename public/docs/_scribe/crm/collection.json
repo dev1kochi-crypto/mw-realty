@@ -5,12 +5,12 @@
             "key": "baseUrl",
             "type": "string",
             "name": "string",
-            "value": "http:\/\/127.0.0.1:8000"
+            "value": "https:\/\/mw.realty.mightywarnersdemo.com\/"
         }
     ],
     "info": {
         "name": "MW Realty \u2014 CRM API",
-        "_postman_id": "dfe0fd6e-9100-4024-be51-6e96ee032006",
+        "_postman_id": "d3fe292a-4546-4387-a35d-28366393ca2f",
         "description": "REST API for the agent \/ company CRM (web app and mobile app).",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -116,7 +116,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "consequatur",
+                                    "value": "architecto",
                                     "description": "The ID of the notification."
                                 }
                             ]
@@ -185,7 +185,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"enabled\": false, \"required\": false, \"setup_required\": true, \"can_skip\": true, \"company_enforced\": false, \"recovery_codes_left\": 0, \"trusted_devices\": []}",
+                            "body": "{\"enabled\": false, \"required\": false, \"setup_required\": true, \"can_skip\": true, \"recovery_codes_left\": 0, \"trusted_devices\": []}",
                             "name": ""
                         }
                     ]
@@ -258,9 +258,9 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"code\":\"123456\",\"enforce\":false}"
+                            "raw": "{\"code\":\"123456\"}"
                         },
-                        "description": "The first code the authenticator app shows. Switches 2FA on and returns the recovery\ncodes \u2014 show them once and ask the user to keep them safe. A company can pass\n`enforce: true` to make 2FA mandatory for every agent right away.",
+                        "description": "The first code the authenticator app shows. Switches 2FA on and returns the recovery\ncodes \u2014 show them once and ask the user to keep them safe.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -305,7 +305,7 @@
                             }
                         ],
                         "body": null,
-                        "description": "After sign-up, when 2FA isn't required by the agency \u2014 it can be turned on later.",
+                        "description": "After sign-up, when 2FA isn't required (TWO_FACTOR_REQUIRED=false) \u2014 it can be set up later.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -357,90 +357,6 @@
                             "header": [],
                             "code": 200,
                             "body": "{\"success\": true, \"recovery_codes\": [\"A1B2C-D3E4F\"]}",
-                            "name": ""
-                        }
-                    ]
-                },
-                {
-                    "name": "Turn off",
-                    "request": {
-                        "url": {
-                            "host": "{{baseUrl}}",
-                            "path": "api\/crm\/account\/two-factor\/disable",
-                            "query": [],
-                            "raw": "{{baseUrl}}\/api\/crm\/account\/two-factor\/disable"
-                        },
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application\/json"
-                            },
-                            {
-                                "key": "Accept",
-                                "value": "application\/json"
-                            },
-                            {
-                                "key": "X-Device-Id",
-                                "value": "{DEVICE_ID}"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\"password\":\"secret123\"}"
-                        },
-                        "description": "Not possible while the agency (or, for a company, its own \"mandatory\" switch) requires it.",
-                        "auth": {
-                            "type": "noauth"
-                        }
-                    },
-                    "response": [
-                        {
-                            "header": [],
-                            "code": 200,
-                            "body": "{\"success\": true, \"message\": \"Two-factor authentication has been turned off.\"}",
-                            "name": ""
-                        }
-                    ]
-                },
-                {
-                    "name": "Mandatory for my company",
-                    "request": {
-                        "url": {
-                            "host": "{{baseUrl}}",
-                            "path": "api\/crm\/account\/two-factor\/enforce",
-                            "query": [],
-                            "raw": "{{baseUrl}}\/api\/crm\/account\/two-factor\/enforce"
-                        },
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application\/json"
-                            },
-                            {
-                                "key": "Accept",
-                                "value": "application\/json"
-                            },
-                            {
-                                "key": "X-Device-Id",
-                                "value": "{DEVICE_ID}"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\"enforce\":true}"
-                        },
-                        "description": "Company only. The company account needs 2FA itself first \u2014 set it up with `enforce: true`\non Confirm set-up instead.",
-                        "auth": {
-                            "type": "noauth"
-                        }
-                    },
-                    "response": [
-                        {
-                            "header": [],
-                            "code": 200,
-                            "body": "{\"success\": true, \"message\": \"Two-factor authentication is now mandatory for all agents in your company.\"}",
                             "name": ""
                         }
                     ]
@@ -551,247 +467,247 @@
                                 },
                                 {
                                     "key": "public_email",
-                                    "value": "carolyne.luettgen@example.org",
+                                    "value": "zbailey@example.net",
                                     "type": "text",
                                     "description": "Must be a valid email address. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "secondary_phone",
-                                    "value": "fuudtdsufvyvddqamniih",
+                                    "value": "i",
                                     "type": "text",
                                     "description": "Must match the regex \/^\\+?[0-9 ()\\-]{6,30}$\/. Must not be greater than 30 characters."
                                 },
                                 {
                                     "key": "whatsapp_number",
-                                    "value": "fqcoynlazghdtqtqxbajw",
+                                    "value": "y",
                                     "type": "text",
                                     "description": "Must match the regex \/^\\+?[0-9 ()\\-]{6,30}$\/. Must not be greater than 30 characters."
                                 },
                                 {
                                     "key": "city",
-                                    "value": "bpilpmufinllwloauydls",
+                                    "value": "v",
                                     "type": "text",
                                     "description": "Must not be greater than 100 characters."
                                 },
                                 {
                                     "key": "orn_expiry",
-                                    "value": "2026-10-14T04:41:12",
+                                    "value": "2026-11-30T05:56:28",
                                     "type": "text",
                                     "description": "Must be a valid date."
                                 },
                                 {
                                     "key": "adrec_license_expiry",
-                                    "value": "2026-10-14T04:41:12",
+                                    "value": "2026-11-30T05:56:28",
                                     "type": "text",
                                     "description": "Must be a valid date."
                                 },
                                 {
                                     "key": "other_license",
-                                    "value": "msjuryvojcybzvrbyickz",
+                                    "value": "d",
                                     "type": "text",
                                     "description": "Must not be greater than 100 characters."
                                 },
                                 {
                                     "key": "other_license_expiry",
-                                    "value": "2026-10-14T04:41:12",
+                                    "value": "2026-11-30T05:56:28",
                                     "type": "text",
                                     "description": "Must be a valid date."
                                 },
                                 {
                                     "key": "position",
-                                    "value": "nkygloigmkwxphlvazjrc",
+                                    "value": "l",
                                     "type": "text",
                                     "description": "Must not be greater than 150 characters."
                                 },
                                 {
                                     "key": "linkedin_url",
-                                    "value": "http:\/\/www.dubuque.com\/fuga-a-debitis-autem.html",
+                                    "value": "http:\/\/www.dickens.com\/deserunt-aut-ab-provident-perspiciatis-quo-omnis-nostrum",
                                     "type": "text",
                                     "description": "Must be a valid URL. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "spoken_languages[0]",
-                                    "value": "consequatur",
+                                    "value": "architecto",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "bio_ar",
-                                    "value": "mqeopfuudtdsufvyvddqa",
+                                    "value": "n",
                                     "type": "text",
                                     "description": "Must not be greater than 2000 characters."
                                 },
                                 {
                                     "key": "name",
-                                    "value": "mniihfqcoynlazghdtqtq",
+                                    "value": "g",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "company_name",
-                                    "value": "xbajwbpilpmufinllwloa",
+                                    "value": "z",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "nationality",
-                                    "value": "uydlsmsjuryvojcybzvrb",
+                                    "value": "m",
                                     "type": "text",
                                     "description": "Must not be greater than 100 characters."
                                 },
                                 {
                                     "key": "emirates_id_no",
-                                    "value": "yickznkygloigmkwxphlv",
+                                    "value": "i",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "passport_no",
-                                    "value": "azjrcnfbaqywuxhgjjmzu",
+                                    "value": "y",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "passport_expiry",
-                                    "value": "2026-10-14T04:41:12",
+                                    "value": "2026-11-30T05:56:28",
                                     "type": "text",
                                     "description": "Must be a valid date."
                                 },
                                 {
                                     "key": "brn_number",
-                                    "value": "xjubqouzswiwxtrkimfca",
+                                    "value": "v",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "affiliated_brokerage",
-                                    "value": "tbxspzmrazsroyjpxmqes",
+                                    "value": "d",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "trade_license_no",
-                                    "value": "edyghenqcopwvownkbaml",
+                                    "value": "l",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "trade_license_expiry",
-                                    "value": "2026-10-14T04:41:12",
+                                    "value": "2026-11-30T05:56:28",
                                     "type": "text",
                                     "description": "Must be a valid date."
                                 },
                                 {
                                     "key": "orn_number",
-                                    "value": "nfngefbeilfzsyuxoezbd",
+                                    "value": "j",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "adrec_license_no",
-                                    "value": "tabptcyyerevrljcbwkth",
+                                    "value": "n",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "trn_number",
-                                    "value": "jnescwsestcouxpqsydki",
+                                    "value": "i",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "trn_expiry",
-                                    "value": "2026-10-14T04:41:12",
+                                    "value": "2026-11-30T05:56:28",
                                     "type": "text",
                                     "description": "Must be a valid date."
                                 },
                                 {
                                     "key": "authorized_signatory_name",
-                                    "value": "gioyoyprjkfdjsneawgaa",
+                                    "value": "k",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "landline",
-                                    "value": "vuiwlezlcraoooxrrjhbd",
+                                    "value": "h",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "office_address",
-                                    "value": "uowtbaqrrtgxiuvujtzci",
+                                    "value": "w",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "bio",
-                                    "value": "rplnfqsaymxpayeblqozc",
+                                    "value": "a",
                                     "type": "text",
                                     "description": "Must not be greater than 2000 characters."
                                 },
                                 {
                                     "key": "years_of_experience",
-                                    "value": "11",
+                                    "value": "24",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 80."
                                 },
                                 {
                                     "key": "preferred_areas",
-                                    "value": "azplqjijwkuzgpjfumffs",
+                                    "value": "k",
                                     "type": "text",
                                     "description": "Must not be greater than 500 characters."
                                 },
                                 {
                                     "key": "website",
-                                    "value": "mqnmbekhsobzoqisjmbiu",
+                                    "value": "c",
                                     "type": "text",
                                     "description": "Must be a valid URL. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "metadata[meta_title]",
-                                    "value": "qxdnvttnwpjqkxxmutyza",
+                                    "value": "m",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[meta_description]",
-                                    "value": "adbjkbosusobdoqhlrecw",
+                                    "value": "y",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[meta_keywords]",
-                                    "value": "gwnfrnqkqzoekemczcjka",
+                                    "value": "u",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[canonical_url]",
-                                    "value": "http:\/\/www.walker.com\/",
+                                    "value": "https:\/\/www.hirthe.com\/commodi-incidunt-iure-odit",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[og_title]",
-                                    "value": "wxjfjhqnumftkwbfqsgay",
+                                    "value": "s",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[og_description]",
-                                    "value": "wjxhjqovkxzlvalyuwppf",
+                                    "value": "i",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[other_meta_tags]",
-                                    "value": "consequatur",
+                                    "value": "architecto",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "remove_metadata_og_image",
-                                    "value": "",
+                                    "value": "1",
                                     "type": "text",
                                     "description": ""
                                 },
@@ -939,7 +855,7 @@
                                 {
                                     "id": "field",
                                     "key": "field",
-                                    "value": "consequatur",
+                                    "value": "architecto",
                                     "description": ""
                                 }
                             ]
@@ -979,7 +895,7 @@
                                 {
                                     "id": "field",
                                     "key": "field",
-                                    "value": "consequatur",
+                                    "value": "architecto",
                                     "description": ""
                                 }
                             ]
@@ -1028,7 +944,7 @@
                                 {
                                     "id": "field",
                                     "key": "field",
-                                    "value": "consequatur",
+                                    "value": "architecto",
                                     "description": ""
                                 }
                             ]
@@ -1280,7 +1196,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"placement\":\"consequatur\",\"date\":\"2026-10-14\"}"
+                            "raw": "{\"placement\":\"architecto\",\"date\":\"2026-11-30\"}"
                         },
                         "description": "For each hour of a day (Dubai time) on a page: how many client ads are booked and how many\nslots are still free. `past` hours can't be booked any more.",
                         "auth": {
@@ -1328,7 +1244,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"q\":\"vmqeopfuudtdsufvyvddq\",\"page\":2}"
+                            "raw": "{\"q\":\"b\",\"page\":22}"
                         },
                         "description": "The account's active listings, searched and paged on the server (20 at a time) \u2014 RemoteSelect's\n`{data: [{id, name}], next_page}`.",
                         "auth": {
@@ -1681,7 +1597,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"q\":\"vmqeopfuudtdsufvyvddq\",\"page\":2}"
+                            "raw": "{\"q\":\"b\",\"page\":22}"
                         },
                         "description": "",
                         "auth": {
@@ -1748,7 +1664,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"placements\":[{\"client_bookable\":true,\"max_slots\":21,\"credits_per_hour\":13,\"credits_per_day\":16}]}"
+                            "raw": "{\"placements\":[{\"client_bookable\":false,\"max_slots\":1,\"credits_per_hour\":22,\"credits_per_day\":7}]}"
                         },
                         "description": "",
                         "auth": {
@@ -1841,7 +1757,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the manage."
                                 }
                             ]
@@ -1881,7 +1797,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the manage."
                                 }
                             ]
@@ -1921,7 +1837,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the manage."
                                 }
                             ]
@@ -1961,7 +1877,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the manage."
                                 }
                             ]
@@ -2004,7 +1920,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the manage."
                                 }
                             ]
@@ -2044,7 +1960,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the manage."
                                 }
                             ]
@@ -2069,6 +1985,134 @@
                             "raw": "{\"note\":\"The banner text is too small to read.\"}"
                         },
                         "description": "The client sees the reason. Not run yet \u2192 their credits \/ plan ad come back; live \u2192 it comes\noff the website now, and the time used isn't refunded.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "CRM Agent Insights",
+            "description": "\nHow well an agency's agents handle the leads and listings assigned to them: response rate and\ntime, untouched leads, overdue follow-ups, listing quality and live listings, and an Agent score\nout of 100 (AgentInsightsService). Agency accounts see their own current agents; Super Admin sees\nevery agency's. Plan feature `agent_insights`.",
+            "item": [
+                {
+                    "name": "Agent insights",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/agent-insights",
+                            "query": [
+                                {
+                                    "key": "days",
+                                    "value": "30",
+                                    "description": "7, 30 or 90 \u2014 the period for leads received \/ closed.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "sort",
+                                    "value": "attention",
+                                    "description": "attention or name.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "search",
+                                    "value": "omar",
+                                    "description": "Agent name or email.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/crm\/agent-insights?days=30&sort=attention&search=omar&page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "20 agents per page with their numbers and score, plus team totals.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "One agent's insights",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/agent-insights\/:id",
+                            "query": [
+                                {
+                                    "key": "days",
+                                    "value": "30",
+                                    "description": "7, 30 or 90.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "leads_page",
+                                    "value": "1",
+                                    "description": "",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "follow_ups_page",
+                                    "value": "1",
+                                    "description": "",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "listings_page",
+                                    "value": "1",
+                                    "description": "",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/crm\/agent-insights\/:id?days=30&leads_page=1&follow_ups_page=1&listings_page=1",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "564",
+                                    "description": "The ID of the agent insight."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The numbers and score breakdown, plus what needs their attention: untouched leads, overdue\nfollow-ups and listings needing work (10 per page each).",
                         "auth": {
                             "type": "noauth"
                         }
@@ -2187,97 +2231,97 @@
                             "formdata": [
                                 {
                                     "key": "name",
-                                    "value": "vmqeopfuudtdsufvyvddq",
+                                    "value": "b",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "email",
-                                    "value": "kunde.eloisa@example.com",
+                                    "value": "zbailey@example.net",
                                     "type": "text",
                                     "description": "Must be a valid email address. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "phone",
-                                    "value": "hfqcoynlazghdtqtqxbaj",
+                                    "value": "i",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "whatsapp_number",
-                                    "value": "wbpilpmufinllwloauydl",
+                                    "value": "y",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "years_of_experience",
-                                    "value": "18",
+                                    "value": "1",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 80."
                                 },
                                 {
                                     "key": "preferred_areas[0]",
-                                    "value": "msjuryvojcybzvrbyickz",
+                                    "value": "d",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "features[0]",
-                                    "value": "nkygloigmkwxphlvazjrc",
+                                    "value": "l",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "nationality",
-                                    "value": "nfbaqywuxhgjjmzuxjubq",
+                                    "value": "j",
                                     "type": "text",
                                     "description": "Must not be greater than 100 characters."
                                 },
                                 {
                                     "key": "emirates_id_no",
-                                    "value": "ouzswiwxtrkimfcatbxsp",
+                                    "value": "n",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "passport_no",
-                                    "value": "zmrazsroyjpxmqesedygh",
+                                    "value": "i",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "passport_expiry",
-                                    "value": "2026-10-14T04:41:14",
+                                    "value": "2026-11-30T05:56:32",
                                     "type": "text",
                                     "description": "Must be a valid date."
                                 },
                                 {
                                     "key": "brn_number",
-                                    "value": "enqcopwvownkbamlnfnge",
+                                    "value": "k",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "trade_license_no",
-                                    "value": "fbeilfzsyuxoezbdtabpt",
+                                    "value": "h",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "trade_license_expiry",
-                                    "value": "2026-10-14T04:41:14",
+                                    "value": "2026-11-30T05:56:32",
                                     "type": "text",
                                     "description": "Must be a valid date."
                                 },
                                 {
                                     "key": "trn_number",
-                                    "value": "cyyerevrljcbwkthjnesc",
+                                    "value": "w",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "trn_expiry",
-                                    "value": "2026-10-14T04:41:14",
+                                    "value": "2026-11-30T05:56:32",
                                     "type": "text",
                                     "description": "Must be a valid date."
                                 },
@@ -2369,7 +2413,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the agent."
                                 }
                             ]
@@ -2409,7 +2453,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the agent."
                                 }
                             ]
@@ -2449,7 +2493,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the agent."
                                 }
                             ]
@@ -2489,7 +2533,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the agent."
                                 }
                             ]
@@ -2529,7 +2573,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the agent."
                                 }
                             ]
@@ -2569,7 +2613,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the agent."
                                 }
                             ]
@@ -2609,7 +2653,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the agent."
                                 }
                             ]
@@ -2634,6 +2678,86 @@
                             "raw": "{\"reassign_to\":42}"
                         },
                         "description": "Account and history stay; agency listings go to `reassign_to` or become unassigned.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Offer your plan to an agent",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/agents\/:id\/offer-plan",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/agents\/:id\/offer-plan",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "564",
+                                    "description": "The ID of the agent."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "For an active agent on their own plan (Super Admin linked them). Nothing changes until the agent\naccepts on My Agency; then they're on your plan and their own drops to Free.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Withdraw a plan offer the agent hasn't answered",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/agents\/:id\/withdraw-plan-offer",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/agents\/:id\/withdraw-plan-offer",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "564",
+                                    "description": "The ID of the agent."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "",
                         "auth": {
                             "type": "noauth"
                         }
@@ -3258,7 +3382,7 @@
                                 {
                                     "id": "ticket",
                                     "key": "ticket",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ticket."
                                 }
                             ]
@@ -3298,7 +3422,7 @@
                                 {
                                     "id": "ticket",
                                     "key": "ticket",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ticket."
                                 }
                             ]
@@ -3353,7 +3477,7 @@
                                 {
                                     "id": "ticket",
                                     "key": "ticket",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ticket."
                                 }
                             ]
@@ -3393,7 +3517,7 @@
                                 {
                                     "id": "ticket",
                                     "key": "ticket",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ticket."
                                 }
                             ]
@@ -3433,13 +3557,13 @@
                                 {
                                     "id": "ticket",
                                     "key": "ticket",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ticket."
                                 },
                                 {
                                     "id": "message",
                                     "key": "message",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": ""
                                 }
                             ]
@@ -3668,7 +3792,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"property_ids\":[17]}"
+                            "raw": "{\"property_ids\":[16]}"
                         },
                         "description": "Credit costs for these listings (the \"pay with credits\" option when making them premium), plus the balance.",
                         "auth": {
@@ -3789,7 +3913,7 @@
         },
         {
             "name": "CRM Integrations",
-            "description": "\nThe Integrations hub: one card per integration with its status; each opens its own screen\n(FacebookController, PropertyFinderController). A new integration is a new entry here plus its screen.",
+            "description": "\nThe Integrations hub: one card per integration with its status; each opens its own screen\n(FacebookController, PropertyFinderController, the listing import page). A new integration is a new entry here plus its screen.",
             "item": [
                 {
                     "name": "List integrations",
@@ -3854,9 +3978,15 @@
                                     "value": "1",
                                     "description": "",
                                     "disabled": false
+                                },
+                                {
+                                    "key": "selection",
+                                    "value": "8fQx\u2026",
+                                    "description": "The `selection` from connect-url, after the Facebook Login.",
+                                    "disabled": false
                                 }
                             ],
-                            "raw": "{{baseUrl}}\/api\/crm\/integrations\/facebook?q=marina&page=1"
+                            "raw": "{{baseUrl}}\/api\/crm\/integrations\/facebook?q=marina&page=1&selection=8fQx%E2%80%A6"
                         },
                         "method": "GET",
                         "header": [
@@ -3874,7 +4004,7 @@
                             }
                         ],
                         "body": null,
-                        "description": "Connected Pages (Super Admin: every Page, searched and paged 20 at a time; otherwise the\naccount's own), the Pages waiting to be picked after a Facebook Login, and \u2014 once \u2014 the\noutcome of that login (`notice`).",
+                        "description": "Connected Pages (Super Admin: every Page, searched and paged 20 at a time; otherwise the\naccount's own). With `selection` (the one-time id from connect-url, which only the screen\nthat started the Facebook Login knows): the Pages from that login waiting to be picked, and \u2014\nonce \u2014 its outcome (`notice`). Without it \u2014 a reload, another browser \u2014 nothing is pending.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -3958,7 +4088,7 @@
                             }
                         ],
                         "body": null,
-                        "description": "Returns the Facebook Login address to open \u2014 in a popup over the screen (`popup=1`: the\ncallback closes it and tells the screen to reload), or the whole window \/ an in-app browser.",
+                        "description": "Returns the Facebook Login address to open \u2014 in a popup over the screen (`popup=1`: the\ncallback closes it and tells the screen to reload), or the whole window \/ an in-app browser.\n\n`selection` is this login's one-time id: keep it in memory and send it to the screen\n(`selection`) after the login, and with Connect \/ Cancel.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -3967,7 +4097,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"url\": \"https:\/\/www.facebook.com\/v19.0\/dialog\/oauth?...\"}",
+                            "body": "{\"url\": \"https:\/\/www.facebook.com\/v19.0\/dialog\/oauth?...\", \"selection\": \"8fQx\u2026\"}",
                             "name": ""
                         }
                     ]
@@ -3998,7 +4128,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"owners\":{\"1029384756\":12},\"page_ids\":[\"1029384756\"],\"import_existing\":true,\"import_days\":\"all\"}"
+                            "raw": "{\"owners\":{\"1029384756\":12},\"page_ids\":[\"1029384756\"],\"import_existing\":true,\"import_days\":\"all\",\"selection\":\"8fQx\u2026\"}"
                         },
                         "description": "Saves them and subscribes each to the leadgen webhook. Super Admin sends owners[pageId] =\naccount id; an agency \/ independent agent sends page_ids[] for their own account.",
                         "auth": {
@@ -4031,8 +4161,11 @@
                                 "value": "{DEVICE_ID}"
                             }
                         ],
-                        "body": null,
-                        "description": "Forgets the Pages from the last Facebook Login.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"selection\":\"8fQx\u2026\"}"
+                        },
+                        "description": "Forgets the Pages from that Facebook Login.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -4125,7 +4258,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the facebook."
                                 }
                             ]
@@ -4168,7 +4301,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the facebook."
                                 }
                             ]
@@ -4521,6 +4654,269 @@
             ]
         },
         {
+            "name": "CRM Lead follow-ups",
+            "description": "\nSchedule a Call \/ WhatsApp \/ Email on a lead, or log one already done with its outcome. Nothing\nis sent to the customer. Whoever is responsible for the lead (the assigned agent, else the owning\naccount) gets a bell + email reminder 15 minutes before it's due. Times are UAE time: send\n`due_at` as `YYYY-MM-DDTHH:mm`. Works on the leads you can see, like the rest of CRM Leads.",
+            "item": [
+                {
+                    "name": "A lead's follow-ups",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/leads\/:id\/follow-ups",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/leads\/:id\/follow-ups",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": 5,
+                                    "description": "The ID of the lead."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Open ones (soonest first), the latest 20 done \/ cancelled, and who gets the reminders.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Schedule or log",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/leads\/:id\/follow-ups",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/leads\/:id\/follow-ups",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": 5,
+                                    "description": "The ID of the lead."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"mode\":\"schedule\",\"type\":\"call\",\"due_at\":\"2026-10-27T10:00\",\"note\":\"Confirm the Saturday viewing.\",\"outcome\":\"No answer \u2014 left a voicemail.\",\"next_type\":\"whatsapp\",\"next_due_at\":\"2026-10-28T11:00\",\"next_note\":\"Send the brochure.\"}"
+                        },
+                        "description": "`mode: schedule` = a follow-up for later (`due_at` required). `mode: log` = an activity\nalready done (`outcome` required), optionally with the next follow-up (`next_due_at`).",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Follow-ups list",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/leads\/follow-ups",
+                            "query": [
+                                {
+                                    "key": "tab",
+                                    "value": "today",
+                                    "description": "overdue (default), today, upcoming or done.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/crm\/leads\/follow-ups?tab=today&page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Leads \u203a Follow-ups. Counts for every tab plus one page (20) of the chosen tab.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Reschedule",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/leads\/follow-ups\/:id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/leads\/follow-ups\/:id",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "564",
+                                    "description": "The ID of the follow up."
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"due_at\":\"2026-10-28T09:30\",\"note\":\"Customer asked to call after 9.\"}"
+                        },
+                        "description": "A new time (UAE) \u2014 the reminder is sent again for it.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Complete",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/leads\/follow-ups\/:id\/complete",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/leads\/follow-ups\/:id\/complete",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "564",
+                                    "description": "The ID of the follow up."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"outcome\":\"Spoke to her \u2014 viewing booked for Saturday.\",\"next_type\":\"call\",\"next_due_at\":\"2026-11-01T10:00\",\"next_note\":\"Confirm the viewing.\"}"
+                        },
+                        "description": "Mark it done with what happened \u2014 optionally schedule the next one in the same step.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Cancel",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/leads\/follow-ups\/:id\/cancel",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/leads\/follow-ups\/:id\/cancel",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "564",
+                                    "description": "The ID of the follow up."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"reason\":\"Customer bought elsewhere.\"}"
+                        },
+                        "description": "No reminder is sent for it any more.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
             "name": "CRM Leads",
             "description": "\nAn agent \/ company's leads \u2014 a Super Admin (web app) sees every account's. Approved accounts\nonly (a pending one gets 403). All querying, statistics and owner rules go through\nLeadService, so the same rules apply here, on the dashboard, and in the Excel import\/export.\n\nSelection-based actions (bulk stage \/ tags \/ delete, export) take either `ids` (the ticked\nleads) or `select_all: true` + the listing's filters (+ `exclude_ids` unticked afterwards) =\nevery lead matching the filters, on every page.",
             "item": [
@@ -4673,7 +5069,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"name\":\"John Smith\",\"email\":\"john@example.com\",\"phone\":\"501234567\",\"phone_country_code\":\"+971\",\"message\":\"Looking for a 2-bed in Marina.\",\"notes\":\"consequatur\",\"status\":\"active\",\"owner_id\":12,\"stage_id\":3,\"source_id\":2,\"tags\":[5]}"
+                            "raw": "{\"name\":\"John Smith\",\"email\":\"john@example.com\",\"phone\":\"501234567\",\"phone_country_code\":\"+971\",\"message\":\"Looking for a 2-bed in Marina.\",\"notes\":\"architecto\",\"status\":\"active\",\"owner_id\":12,\"stage_id\":3,\"source_id\":2,\"tags\":[5]}"
                         },
                         "description": "Same email \/ phone as one of your existing leads \u2192 that lead is updated instead\n(`merged: true`), or restored from Deleted Leads. Either `email` or `phone` is required.",
                         "auth": {
@@ -4771,6 +5167,12 @@
                             "path": "api\/crm\/leads\/options\/:type",
                             "query": [
                                 {
+                                    "key": "id",
+                                    "value": "23",
+                                    "description": "Only this item \u2014 resolves a preset filter's label.",
+                                    "disabled": false
+                                },
+                                {
                                     "key": "search",
                                     "value": "view",
                                     "description": "",
@@ -4783,7 +5185,7 @@
                                     "disabled": false
                                 }
                             ],
-                            "raw": "{{baseUrl}}\/api\/crm\/leads\/options\/:type?search=view&page=1",
+                            "raw": "{{baseUrl}}\/api\/crm\/leads\/options\/:type?id=23&search=view&page=1",
                             "variable": [
                                 {
                                     "id": "type",
@@ -4831,6 +5233,12 @@
                             "path": "api\/crm\/leads\/owner-options",
                             "query": [
                                 {
+                                    "key": "id",
+                                    "value": "12",
+                                    "description": "Only this account \u2014 resolves a preset filter's label.",
+                                    "disabled": false
+                                },
+                                {
                                     "key": "search",
                                     "value": "acme",
                                     "description": "",
@@ -4843,7 +5251,7 @@
                                     "disabled": false
                                 }
                             ],
-                            "raw": "{{baseUrl}}\/api\/crm\/leads\/owner-options?search=acme&page=1"
+                            "raw": "{{baseUrl}}\/api\/crm\/leads\/owner-options?id=12&search=acme&page=1"
                         },
                         "method": "GET",
                         "header": [
@@ -5235,7 +5643,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the trashed."
                                 }
                             ]
@@ -5282,7 +5690,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the trashed."
                                 }
                             ]
@@ -5329,7 +5737,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the lead."
                                 }
                             ]
@@ -5369,7 +5777,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the lead."
                                 }
                             ]
@@ -5391,7 +5799,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"name\":\"John Smith\",\"email\":\"john@example.com\",\"phone\":\"501234567\",\"phone_country_code\":\"+971\",\"message\":\"Looking for a 2-bed in Marina.\",\"notes\":\"consequatur\",\"status\":\"active\",\"owner_id\":12,\"stage_id\":3,\"source_id\":17,\"tags\":[5,6]}"
+                            "raw": "{\"name\":\"John Smith\",\"email\":\"john@example.com\",\"phone\":\"501234567\",\"phone_country_code\":\"+971\",\"message\":\"Looking for a 2-bed in Marina.\",\"notes\":\"architecto\",\"status\":\"active\",\"owner_id\":12,\"stage_id\":3,\"source_id\":16,\"tags\":[5,6]}"
                         },
                         "description": "The whole lead at once (the listing's Edit form). The source is fixed once a lead exists.",
                         "auth": {
@@ -5834,7 +6242,7 @@
                                 {
                                     "id": "contactId",
                                     "key": "contactId",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": ""
                                 }
                             ]
@@ -5887,7 +6295,7 @@
                                 {
                                     "id": "contactId",
                                     "key": "contactId",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": ""
                                 }
                             ]
@@ -6252,7 +6660,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the listing permit."
                                 }
                             ]
@@ -6292,7 +6700,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the listing permit."
                                 }
                             ]
@@ -6332,7 +6740,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the listing permit."
                                 }
                             ]
@@ -6354,6 +6762,189 @@
                         ],
                         "body": null,
                         "description": "Off the website (wrong details, a DLD complaint \u2026) until its permit details are changed.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "CRM Listing Review",
+            "description": "\nSuper Admin only: listings the automated screening flagged (ListingReviewService) \u2014 a unit another\nagency already lists (shown side by side with the price spread; the first listing stays live, newer\nones wait) and listings with risk signals (price far off the area, ad \u2260 permit, resubmitted). Each\nwaiting listing is approved (goes on the website) or rejected (stays off until the agency fixes it).",
+            "item": [
+                {
+                    "name": "List review cases",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/listing-review",
+                            "query": [
+                                {
+                                    "key": "tab",
+                                    "value": "duplicate",
+                                    "description": "duplicate | risk | resolved.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "q",
+                                    "value": "marina",
+                                    "description": "Title, ref, agency or agent of any listing in the case.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/crm\/listing-review?tab=duplicate&q=marina&page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "20 per page, newest first, with the count per tab and the screening measures.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "A review case",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/listing-review\/:id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/listing-review\/:id",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "564",
+                                    "description": "The ID of the listing review."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Every listing in the case side by side (what differs is marked), why each was matched, the\nprice spread, the risk signals, and the case's outcome once resolved.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Approve one listing",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/listing-review\/:id\/approve",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/listing-review\/:id\/approve",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "564",
+                                    "description": "The ID of the listing review."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"property_id\":16,\"note\":\"n\"}"
+                        },
+                        "description": "It may be on the website. In a duplicate case both agencies then advertise the unit, each\nwith its own permit, and the two are never flagged against each other again.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Reject one listing",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/listing-review\/:id\/reject",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/listing-review\/:id\/reject",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": "564",
+                                    "description": "The ID of the listing review."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"property_id\":16,\"note\":\"n\"}"
+                        },
+                        "description": "Off the website with the reason; once the agency fixes it and saves, it comes back here.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -6586,6 +7177,121 @@
             ]
         },
         {
+            "name": "CRM Market Demand",
+            "description": "\nMarketplace-wide, anonymised demand for agencies and developers: where buyers and tenants are\nlooking, which bedroom counts and price bands get more interest than there are listings for\n(underserved), and how interest changes month by month \u2014 for any area on MW Realty, not only the\naccount's own listings. Built from aggregated activity only (MarketDemandService); no lead or\nvisitor is ever shown. Plan feature `market_demand`.",
+            "item": [
+                {
+                    "name": "Market demand",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/market-demand",
+                            "query": [
+                                {
+                                    "key": "area",
+                                    "value": "Dubai|Dubai Marina",
+                                    "description": "An area id from the areas endpoint (\"City|Community\" or \"City\").",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "purpose",
+                                    "value": "sale",
+                                    "description": "sale or rent.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "type",
+                                    "value": "apartment",
+                                    "description": "A property type value (Admin \u203a Filters).",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/crm\/market-demand?area=Dubai%7CDubai%20Marina&purpose=sale&type=apartment"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The report for one area (empty = all of MW Realty) and purpose, optionally one property type:\ninterest totals and changes (last 30 days vs the 30 before), demand level against the city \/\nplatform, interest vs listings by bedrooms and price band, monthly trend, most wanted\namenities and key findings. Counts below `fewer_than` are null.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Market demand areas",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/market-demand\/areas",
+                            "query": [
+                                {
+                                    "key": "search",
+                                    "value": "marina",
+                                    "description": "",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "id",
+                                    "value": "Dubai|Dubai Marina",
+                                    "description": "",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/crm\/market-demand\/areas?search=marina&page=1&id=Dubai%7CDubai%20Marina"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Cities and communities with live listings, for the area picker \u2014 searched and paged on the\nserver (20 per page). `?id=` returns just that area.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\": [{\"id\": \"Dubai|Dubai Marina\", \"name\": \"Dubai Marina, Dubai\", \"listings\": 68}], \"next_page\": 2}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "CRM Marketing Properties",
             "description": "\nSuper Admin only: pick agencies \/ agents, add their listings to the home \"Realty Property\" list\nand order it. The first `home_limit` show on the home page, all of them on \/marketing-properties.\nLogic: MarketingPropertyService.",
             "item": [
@@ -6717,7 +7423,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"accounts\":[17]}"
+                            "raw": "{\"accounts\":[16]}"
                         },
                         "description": "",
                         "auth": {
@@ -6808,7 +7514,7 @@
                                 {
                                     "id": "propertyId",
                                     "key": "propertyId",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": ""
                                 }
                             ]
@@ -6970,7 +7676,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the stage."
                                 }
                             ]
@@ -7013,7 +7719,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the stage."
                                 }
                             ]
@@ -7060,7 +7766,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the stage."
                                 }
                             ]
@@ -7194,7 +7900,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the tag."
                                 }
                             ]
@@ -7237,7 +7943,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the tag."
                                 }
                             ]
@@ -7400,7 +8106,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the source."
                                 }
                             ]
@@ -7443,7 +8149,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the source."
                                 }
                             ]
@@ -7767,7 +8473,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the {key}."
                                 }
                             ]
@@ -7813,7 +8519,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the {key}."
                                 }
                             ]
@@ -7859,7 +8565,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the {key}."
                                 }
                             ]
@@ -8017,7 +8723,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": 5,
                                     "description": "The ID of the nearby place."
                                 }
                             ]
@@ -8057,7 +8763,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": 5,
                                     "description": "The ID of the nearby place."
                                 }
                             ]
@@ -8097,7 +8803,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": 5,
                                     "description": "The ID of the nearby place."
                                 }
                             ]
@@ -8137,7 +8843,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": 5,
                                     "description": "The ID of the nearby place."
                                 }
                             ]
@@ -8633,7 +9339,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the payment."
                                 }
                             ]
@@ -8673,7 +9379,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the payment."
                                 }
                             ]
@@ -8826,7 +9532,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"q\":\"vmqeopfuudtdsufvyvddq\",\"page\":2}"
+                            "raw": "{\"q\":\"b\",\"page\":22}"
                         },
                         "description": "The \"Add Premium\" picker, searched and paged on the server (20 at a time). Owners only see\nactive listings that aren't premium or scheduled already.",
                         "auth": {
@@ -8990,187 +9696,187 @@
                             "formdata": [
                                 {
                                     "key": "translations[0][title]",
-                                    "value": "edyghenqcopwvownkbaml",
+                                    "value": "l",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[0][key_features]",
-                                    "value": "nfngefbeilfzsyuxoezbd",
+                                    "value": "j",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[0][description]",
-                                    "value": "Doloremque illo deserunt placeat fugit non hic sequi.",
+                                    "value": "Mollitia modi deserunt aut ab provident perspiciatis quo.",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[0][address]",
-                                    "value": "revrljcbwkthjnescwses",
+                                    "value": "m",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[0][community]",
-                                    "value": "tcouxpqsydkigioyoyprj",
+                                    "value": "y",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[0][city]",
-                                    "value": "kfdjsneawgaavuiwlezlc",
+                                    "value": "u",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[0][country]",
-                                    "value": "raoooxrrjhbduowtbaqrr",
+                                    "value": "w",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[en][title]",
-                                    "value": "mqeopfuudtdsufvyvddqa",
+                                    "value": "n",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[ar][title]",
-                                    "value": "mniihfqcoynlazghdtqtq",
+                                    "value": "g",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "slug",
-                                    "value": "vmqeopfuudtdsufvyvddq",
+                                    "value": "b",
                                     "type": "text",
-                                    "description": "Must contain only letters, numbers, dashes and underscores. Must not be greater than 255 characters."
+                                    "description": "Must contain only letters, numbers, dashes and underscores. Must not be greater than 200 characters."
                                 },
                                 {
                                     "key": "reference_no",
-                                    "value": "amniihfqcoynlazghdtqt",
+                                    "value": "n",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "rera_id",
-                                    "value": "qxbajwbpilpmufinllwlo",
+                                    "value": "g",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "permit_number",
-                                    "value": "auydlsmsjuryvojcybzvr",
+                                    "value": "z",
                                     "type": "text",
                                     "description": "Must match the regex \/^[A-Za-z0-9\\-\\\/]+$\/. Must not be greater than 64 characters."
                                 },
                                 {
                                     "key": "permit_expires_at",
-                                    "value": "2026-10-14",
+                                    "value": "2026-11-30",
                                     "type": "text",
                                     "description": "Must be a valid date in the format <code>Y-m-d<\/code>."
                                 },
                                 {
                                     "key": "permit_verification_url",
-                                    "value": "http:\/\/www.ward.com\/",
+                                    "value": "http:\/\/rempel.com\/sunt-nihil-accusantium-harum-mollitia",
                                     "type": "text",
                                     "description": "Must be a valid URL. Must not be greater than 2048 characters."
                                 },
                                 {
                                     "key": "postal_code",
-                                    "value": "ckznkygloigmkwxphlvaz",
+                                    "value": "k",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "latitude",
-                                    "value": "-90",
+                                    "value": "-89",
                                     "type": "text",
                                     "description": "Must be between -90 and 90."
                                 },
                                 {
                                     "key": "longitude",
-                                    "value": "-179",
+                                    "value": "-180",
                                     "type": "text",
                                     "description": "Must be between -180 and 180."
                                 },
                                 {
                                     "key": "bedrooms",
-                                    "value": "3",
+                                    "value": "22",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 1000."
                                 },
                                 {
                                     "key": "bathrooms",
-                                    "value": "14",
+                                    "value": "24",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 1000."
                                 },
                                 {
                                     "key": "sqft",
-                                    "value": "6",
+                                    "value": "18",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 4294967295."
                                 },
                                 {
                                     "key": "price",
-                                    "value": "2",
+                                    "value": "8",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 9999999999999.99."
                                 },
                                 {
                                     "key": "currency",
-                                    "value": "aqy",
+                                    "value": "myu",
                                     "type": "text",
                                     "description": "Must contain only letters. Must be 3 characters."
                                 },
                                 {
                                     "key": "image_alt",
-                                    "value": "wuxhgjjmzuxjubqouzswi",
+                                    "value": "w",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "amenities[0]",
-                                    "value": "wxtrkimfcatbxspzmrazs",
+                                    "value": "p",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "easy_access[0]",
-                                    "value": "royjpxmqesedyghenqcop",
+                                    "value": "w",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "property_attributes[0]",
-                                    "value": "wvownkbamlnfngefbeilf",
+                                    "value": "l",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "rental_period",
-                                    "value": "zsyuxoezbdtabptcyyere",
+                                    "value": "v",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 100 characters."
                                 },
                                 {
                                     "key": "permit_type",
-                                    "value": "rera",
+                                    "value": "none",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "permit_city",
-                                    "value": "other",
+                                    "value": "al_ain",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "permit_token",
-                                    "value": "vrljcbwkthjnescwsestc",
+                                    "value": "q",
                                     "type": "text",
                                     "description": "Must not be greater than 64 characters."
                                 },
@@ -9182,25 +9888,25 @@
                                 },
                                 {
                                     "key": "available_dates[0]",
-                                    "value": "2026-10-14",
+                                    "value": "2026-11-30",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "developer",
-                                    "value": "ouxpqsydkigioyoyprjkf",
+                                    "value": "w",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "unit_number",
-                                    "value": "djsneawgaavuiwlezlcra",
+                                    "value": "r",
                                     "type": "text",
                                     "description": "Must not be greater than 100 characters."
                                 },
                                 {
                                     "key": "owner_name",
-                                    "value": "oooxrrjhbduowtbaqrrtg",
+                                    "value": "s",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
@@ -9212,181 +9918,181 @@
                                 },
                                 {
                                     "key": "video_tour_url",
-                                    "value": "http:\/\/harber.info\/dolor-autem-omnis-doloribus-beatae-laboriosam-expedita-deserunt.html",
+                                    "value": "https:\/\/www.bauch.com\/omnis-autem-et-consequatur",
                                     "type": "text",
                                     "description": "Must be a valid URL. Must not be greater than 2048 characters."
                                 },
                                 {
                                     "key": "cheques",
-                                    "value": "6",
+                                    "value": "4",
                                     "type": "text",
                                     "description": "Must be at least 1. Must not be greater than 12."
                                 },
                                 {
                                     "key": "year_built",
-                                    "value": "14",
+                                    "value": "16",
                                     "type": "text",
                                     "description": "Must be at least 1800. Must not be greater than 2200."
                                 },
                                 {
                                     "key": "floor",
-                                    "value": "fqsaymxpayeblqozckazp",
+                                    "value": "s",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "parking",
-                                    "value": "11",
+                                    "value": "12",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 10000."
                                 },
                                 {
                                     "key": "garage",
-                                    "value": "16",
+                                    "value": "23",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 1000."
                                 },
                                 {
                                     "key": "direct_from_owner",
-                                    "value": "jijwkuzgpjfumffsmqnmb",
+                                    "value": "w",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "security_deposit",
-                                    "value": "5",
+                                    "value": "19",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 9999999999999.99."
                                 },
                                 {
                                     "key": "virtual_tour_url",
-                                    "value": "https:\/\/www.grady.info\/quasi-aut-unde-harum-sit-qui-aliquid",
+                                    "value": "http:\/\/www.glover.biz\/",
                                     "type": "text",
                                     "description": "Must be a valid URL. Must not be greater than 2048 characters."
                                 },
                                 {
                                     "key": "view",
-                                    "value": "mbiuqxdnvttnwpjqkxxmu",
+                                    "value": "v",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "nearby_places[0]",
-                                    "value": "17",
+                                    "value": "16",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "published_at",
-                                    "value": "2026-10-14T04:41:13",
+                                    "value": "2026-11-30T05:56:31",
                                     "type": "text",
                                     "description": "Must be a valid date."
                                 },
                                 {
                                     "key": "order_index",
-                                    "value": "45",
+                                    "value": "39",
                                     "type": "text",
                                     "description": "Must be at least 0."
                                 },
                                 {
                                     "key": "metadata[meta_title]",
-                                    "value": "qeopfuudtdsufvyvddqam",
+                                    "value": "g",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[meta_description]",
-                                    "value": "niihfqcoynlazghdtqtqx",
+                                    "value": "z",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[meta_keywords]",
-                                    "value": "bajwbpilpmufinllwloau",
+                                    "value": "m",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[canonical_url]",
-                                    "value": "https:\/\/considine.com\/laudantium-nihil-autem-omnis-cum-molestiae-vel-natus.html",
+                                    "value": "https:\/\/www.gulgowski.com\/nihil-accusantium-harum-mollitia-modi-deserunt",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[og_title]",
-                                    "value": "jcybzvrbyickznkygloig",
+                                    "value": "w",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[og_description]",
-                                    "value": "mkwxphlvazjrcnfbaqywu",
+                                    "value": "a",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[other_meta_tags]",
-                                    "value": "consequatur",
+                                    "value": "architecto",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "listing_type",
-                                    "value": "xbajwbpilpmufinllwloa",
+                                    "value": "z",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "completion_status",
-                                    "value": "uydlsmsjuryvojcybzvrb",
+                                    "value": "m",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "property_type",
-                                    "value": "yickznkygloigmkwxphlv",
+                                    "value": "i",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "category",
-                                    "value": "azjrcnfbaqywuxhgjjmzu",
+                                    "value": "y",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "location",
-                                    "value": "xjubqouzswiwxtrkimfca",
+                                    "value": "v",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "emirate",
-                                    "value": "tbxspzmrazsroyjpxmqes",
+                                    "value": "d",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 100 characters."
                                 },
                                 {
                                     "key": "floor_plans[0][label]",
-                                    "value": "tgxiuvujtzcirplnfqsay",
+                                    "value": "p",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "floor_plans[0][size_from]",
-                                    "value": "43",
+                                    "value": "61",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "floor_plans[0][size_to]",
-                                    "value": "80",
+                                    "value": "89",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "floor_plans[0][existing_image]",
-                                    "value": "consequatur",
+                                    "value": "architecto",
                                     "type": "text",
                                     "description": ""
                                 },
@@ -9466,7 +10172,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"action\":\"inactive\",\"ids\":[12,13]}"
+                            "raw": "{\"action\":\"inactive\",\"select_all\":false,\"ids\":[12,13],\"exclude_ids\":[]}"
                         },
                         "description": "Mark Active \/ Mark Inactive \/ Delete Selected. Only listings that passed the permit review\n(and whose permit is still valid) can be switched on; sold \/ rented ones are skipped.",
                         "auth": {
@@ -9627,169 +10333,169 @@
                             "formdata": [
                                 {
                                     "key": "translations[0][title]",
-                                    "value": "edyghenqcopwvownkbaml",
+                                    "value": "l",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[0][key_features]",
-                                    "value": "nfngefbeilfzsyuxoezbd",
+                                    "value": "j",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[0][description]",
-                                    "value": "Doloremque illo deserunt placeat fugit non hic sequi.",
+                                    "value": "Mollitia modi deserunt aut ab provident perspiciatis quo.",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[0][address]",
-                                    "value": "revrljcbwkthjnescwses",
+                                    "value": "m",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[0][community]",
-                                    "value": "tcouxpqsydkigioyoyprj",
+                                    "value": "y",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[0][city]",
-                                    "value": "kfdjsneawgaavuiwlezlc",
+                                    "value": "u",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[0][country]",
-                                    "value": "raoooxrrjhbduowtbaqrr",
+                                    "value": "w",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[en][title]",
-                                    "value": "mqeopfuudtdsufvyvddqa",
+                                    "value": "n",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "translations[ar][title]",
-                                    "value": "mniihfqcoynlazghdtqtq",
+                                    "value": "g",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "slug",
-                                    "value": "vmqeopfuudtdsufvyvddq",
+                                    "value": "b",
                                     "type": "text",
-                                    "description": "Must contain only letters, numbers, dashes and underscores. Must not be greater than 255 characters."
+                                    "description": "Must contain only letters, numbers, dashes and underscores. Must not be greater than 200 characters."
                                 },
                                 {
                                     "key": "reference_no",
-                                    "value": "amniihfqcoynlazghdtqt",
+                                    "value": "n",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "rera_id",
-                                    "value": "qxbajwbpilpmufinllwlo",
+                                    "value": "g",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "permit_number",
-                                    "value": "auydlsmsjuryvojcybzvr",
+                                    "value": "z",
                                     "type": "text",
                                     "description": "Must match the regex \/^[A-Za-z0-9\\-\\\/]+$\/. Must not be greater than 64 characters."
                                 },
                                 {
                                     "key": "permit_expires_at",
-                                    "value": "2026-10-14",
+                                    "value": "2026-11-30",
                                     "type": "text",
                                     "description": "Must be a valid date in the format <code>Y-m-d<\/code>."
                                 },
                                 {
                                     "key": "permit_verification_url",
-                                    "value": "http:\/\/www.ward.com\/",
+                                    "value": "http:\/\/rempel.com\/sunt-nihil-accusantium-harum-mollitia",
                                     "type": "text",
                                     "description": "Must be a valid URL. Must not be greater than 2048 characters."
                                 },
                                 {
                                     "key": "postal_code",
-                                    "value": "ckznkygloigmkwxphlvaz",
+                                    "value": "k",
                                     "type": "text",
                                     "description": "Must not be greater than 50 characters."
                                 },
                                 {
                                     "key": "latitude",
-                                    "value": "-90",
+                                    "value": "-89",
                                     "type": "text",
                                     "description": "Must be between -90 and 90."
                                 },
                                 {
                                     "key": "longitude",
-                                    "value": "-179",
+                                    "value": "-180",
                                     "type": "text",
                                     "description": "Must be between -180 and 180."
                                 },
                                 {
                                     "key": "bedrooms",
-                                    "value": "3",
+                                    "value": "22",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 1000."
                                 },
                                 {
                                     "key": "bathrooms",
-                                    "value": "14",
+                                    "value": "24",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 1000."
                                 },
                                 {
                                     "key": "sqft",
-                                    "value": "6",
+                                    "value": "18",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 4294967295."
                                 },
                                 {
                                     "key": "price",
-                                    "value": "2",
+                                    "value": "8",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 9999999999999.99."
                                 },
                                 {
                                     "key": "currency",
-                                    "value": "aqy",
+                                    "value": "myu",
                                     "type": "text",
                                     "description": "Must contain only letters. Must be 3 characters."
                                 },
                                 {
                                     "key": "image_alt",
-                                    "value": "wuxhgjjmzuxjubqouzswi",
+                                    "value": "w",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "amenities[0]",
-                                    "value": "wxtrkimfcatbxspzmrazs",
+                                    "value": "p",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "easy_access[0]",
-                                    "value": "royjpxmqesedyghenqcop",
+                                    "value": "w",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "property_attributes[0]",
-                                    "value": "wvownkbamlnfngefbeilf",
+                                    "value": "l",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "rental_period",
-                                    "value": "zsyuxoezbdtabptcyyere",
+                                    "value": "v",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 100 characters."
                                 },
@@ -9807,37 +10513,37 @@
                                 },
                                 {
                                     "key": "permit_token",
-                                    "value": "vrljcbwkthjnescwsestc",
+                                    "value": "q",
                                     "type": "text",
                                     "description": "Must not be greater than 64 characters."
                                 },
                                 {
                                     "key": "availability",
-                                    "value": "from_date",
+                                    "value": "immediately",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "available_dates[0]",
-                                    "value": "2026-10-14",
+                                    "value": "2026-11-30",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "developer",
-                                    "value": "ouxpqsydkigioyoyprjkf",
+                                    "value": "w",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "unit_number",
-                                    "value": "djsneawgaavuiwlezlcra",
+                                    "value": "r",
                                     "type": "text",
                                     "description": "Must not be greater than 100 characters."
                                 },
                                 {
                                     "key": "owner_name",
-                                    "value": "oooxrrjhbduowtbaqrrtg",
+                                    "value": "s",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
@@ -9849,181 +10555,181 @@
                                 },
                                 {
                                     "key": "video_tour_url",
-                                    "value": "http:\/\/harber.info\/dolor-autem-omnis-doloribus-beatae-laboriosam-expedita-deserunt.html",
+                                    "value": "https:\/\/www.bauch.com\/omnis-autem-et-consequatur",
                                     "type": "text",
                                     "description": "Must be a valid URL. Must not be greater than 2048 characters."
                                 },
                                 {
                                     "key": "cheques",
-                                    "value": "6",
+                                    "value": "4",
                                     "type": "text",
                                     "description": "Must be at least 1. Must not be greater than 12."
                                 },
                                 {
                                     "key": "year_built",
-                                    "value": "14",
+                                    "value": "16",
                                     "type": "text",
                                     "description": "Must be at least 1800. Must not be greater than 2200."
                                 },
                                 {
                                     "key": "floor",
-                                    "value": "fqsaymxpayeblqozckazp",
+                                    "value": "s",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "parking",
-                                    "value": "11",
+                                    "value": "12",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 10000."
                                 },
                                 {
                                     "key": "garage",
-                                    "value": "16",
+                                    "value": "23",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 1000."
                                 },
                                 {
                                     "key": "direct_from_owner",
-                                    "value": "jijwkuzgpjfumffsmqnmb",
+                                    "value": "w",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "security_deposit",
-                                    "value": "5",
+                                    "value": "19",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 9999999999999.99."
                                 },
                                 {
                                     "key": "virtual_tour_url",
-                                    "value": "https:\/\/www.grady.info\/quasi-aut-unde-harum-sit-qui-aliquid",
+                                    "value": "http:\/\/www.glover.biz\/",
                                     "type": "text",
                                     "description": "Must be a valid URL. Must not be greater than 2048 characters."
                                 },
                                 {
                                     "key": "view",
-                                    "value": "mbiuqxdnvttnwpjqkxxmu",
+                                    "value": "v",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "nearby_places[0]",
-                                    "value": "17",
+                                    "value": "16",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "published_at",
-                                    "value": "2026-10-14T04:41:13",
+                                    "value": "2026-11-30T05:56:31",
                                     "type": "text",
                                     "description": "Must be a valid date."
                                 },
                                 {
                                     "key": "order_index",
-                                    "value": "45",
+                                    "value": "39",
                                     "type": "text",
                                     "description": "Must be at least 0."
                                 },
                                 {
                                     "key": "metadata[meta_title]",
-                                    "value": "qeopfuudtdsufvyvddqam",
+                                    "value": "g",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[meta_description]",
-                                    "value": "niihfqcoynlazghdtqtqx",
+                                    "value": "z",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[meta_keywords]",
-                                    "value": "bajwbpilpmufinllwloau",
+                                    "value": "m",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[canonical_url]",
-                                    "value": "https:\/\/considine.com\/laudantium-nihil-autem-omnis-cum-molestiae-vel-natus.html",
+                                    "value": "https:\/\/www.gulgowski.com\/nihil-accusantium-harum-mollitia-modi-deserunt",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[og_title]",
-                                    "value": "jcybzvrbyickznkygloig",
+                                    "value": "w",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[og_description]",
-                                    "value": "mkwxphlvazjrcnfbaqywu",
+                                    "value": "a",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "metadata[other_meta_tags]",
-                                    "value": "consequatur",
+                                    "value": "architecto",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "listing_type",
-                                    "value": "xbajwbpilpmufinllwloa",
+                                    "value": "z",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "completion_status",
-                                    "value": "uydlsmsjuryvojcybzvrb",
+                                    "value": "m",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "property_type",
-                                    "value": "yickznkygloigmkwxphlv",
+                                    "value": "i",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "category",
-                                    "value": "azjrcnfbaqywuxhgjjmzu",
+                                    "value": "y",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "location",
-                                    "value": "xjubqouzswiwxtrkimfca",
+                                    "value": "v",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 255 characters."
                                 },
                                 {
                                     "key": "emirate",
-                                    "value": "tbxspzmrazsroyjpxmqes",
+                                    "value": "d",
                                     "type": "text",
                                     "description": "Must match an existing stored value. Must not be greater than 100 characters."
                                 },
                                 {
                                     "key": "floor_plans[0][label]",
-                                    "value": "tgxiuvujtzcirplnfqsay",
+                                    "value": "p",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "floor_plans[0][size_from]",
-                                    "value": "43",
+                                    "value": "61",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "floor_plans[0][size_to]",
-                                    "value": "80",
+                                    "value": "89",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "floor_plans[0][existing_image]",
-                                    "value": "consequatur",
+                                    "value": "architecto",
                                     "type": "text",
                                     "description": ""
                                 },
@@ -10210,7 +10916,7 @@
         },
         {
             "name": "CRM Properties \u2014 Form helpers",
-            "description": "\nLookups the property form and the listing filters use: the permit Validate button, auto-translate,\nthe Nearby Places type \u2192 place picker and the agent filter.",
+            "description": "\nLookups the property form and the listing filters use: the permit Validate button, auto-translate,\nWrite with AI, the Nearby Places type \u2192 place picker and the agent filter.",
             "item": [
                 {
                     "name": "Agent filter options",
@@ -10332,6 +11038,48 @@
                     "response": []
                 },
                 {
+                    "name": "Write with AI",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/properties\/write-copy",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/properties\/write-copy"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"lang\":\"en\",\"mode\":\"write\",\"tone\":\"professional\",\"specs\":{\"amenities\":[\"n\"],\"notes\":\"g\"},\"draft\":\"architecto\"}"
+                        },
+                        "description": "Title, key features and description for one language, written from the form's current specs\n(`write`) or polished from the agent's own draft (`improve`) \u2014 see ListingCopywriter. Nothing\nis saved: the form shows it for the agent to use or discard. 503 when no AI is set up.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"title\": \"Bright 2 Bed Apartment with Marina View\", \"key_features\": \"Marina view\\nHigh floor\", \"description\": \"<p>\u2026<\/p>\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
                     "name": "Validate a permit",
                     "request": {
                         "url": {
@@ -10357,7 +11105,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"emirate\":\"dubai\",\"permit_type\":\"rera\",\"permit_city\":\"consequatur\",\"permit_number\":\"7112345678\",\"property_id\":17}"
+                            "raw": "{\"emirate\":\"dubai\",\"permit_type\":\"rera\",\"permit_city\":\"architecto\",\"permit_number\":\"7112345678\",\"property_id\":16}"
                         },
                         "description": "Checks the permit with DLD \/ ADREC. Returns the status, the details to fill in and a token the\nform posts back on save (`permit_token`, see PermitVerifier).",
                         "auth": {
@@ -10473,7 +11221,7 @@
                                 {
                                     "id": "number",
                                     "key": "number",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": ""
                                 }
                             ]
@@ -10495,6 +11243,306 @@
                         ],
                         "body": null,
                         "description": "`number` is the gallery position suffix from the filename ({reference_no}-{number}.jpeg).",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "CRM Properties \u2014 Import",
+            "description": "\nBulk-adding listings from a spreadsheet \u2014 next to the Property Finder sync (Integrations), for\nagencies whose inventory lives in Excel or another CRM's export. Two steps: upload the file (it\nis read at once and the columns are matched to our fields), then confirm the mapping to start\nthe import in the background (ProcessPropertyImport) and poll its progress.",
+            "item": [
+                {
+                    "name": "Import history",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/properties\/imports",
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/crm\/properties\/imports?page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The account's past imports, newest first, 10 a page (the Import page's history table).",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\": [{\"id\": 4, \"status\": \"done\", \"file\": \"inventory.xlsx\", \"total\": 120, \"added\": 110, \"created_at\": \"2026-10-30T10:00:00Z\", \"uploaded_by\": \"Sara\"}], \"next_page\": null}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Upload a listing file",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/properties\/imports",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/properties\/imports"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "multipart\/form-data"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "segment",
+                                    "value": "residential",
+                                    "type": "text",
+                                    "description": "residential | commercial (the page it's uploaded from)."
+                                },
+                                {
+                                    "key": "file",
+                                    "src": [],
+                                    "type": "file"
+                                }
+                            ]
+                        },
+                        "description": "Returns the file's columns (with sample values), our fields and the suggested mapping.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"import\": {\"id\": 4, \"status\": \"mapping\", \"file\": \"inventory.xlsx\", \"total\": 120}, \"columns\": [{\"index\": 0, \"heading\": \"Ref\", \"samples\": [\"AG-1\"]}], \"fields\": [{\"key\": \"price\", \"label\": \"Price (AED)\", \"required\": true, \"hint\": \"\u2026\"}], \"mapping\": {\"reference\": 0}, \"ai_available\": true, \"translate_available\": true}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Import template",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/properties\/imports\/template",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/properties\/imports\/template"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Latest import",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/properties\/imports\/latest",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/properties\/imports\/latest"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The account's latest import still running or finished in the last day (the Properties page\nshows it on load), or a given one with `?id=`.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Start the import",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/properties\/imports\/:propertyImport_id\/start",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/properties\/imports\/:propertyImport_id\/start",
+                            "variable": [
+                                {
+                                    "id": "propertyImport_id",
+                                    "key": "propertyImport_id",
+                                    "value": 1,
+                                    "description": "The ID of the propertyImport."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"mapping\":{\"price\":3,\"community\":5},\"translate\":false,\"ai_descriptions\":false}"
+                        },
+                        "description": "",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"message\": \"Importing 120 listings in the background\u2026\", \"import\": {\"id\": 4, \"status\": \"queued\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Import progress",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/properties\/imports\/:propertyImport_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/properties\/imports\/:propertyImport_id",
+                            "variable": [
+                                {
+                                    "id": "propertyImport_id",
+                                    "key": "propertyImport_id",
+                                    "value": 1,
+                                    "description": "The ID of the propertyImport."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Import status file",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/properties\/imports\/:propertyImport_id\/result",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/crm\/properties\/imports\/:propertyImport_id\/result",
+                            "variable": [
+                                {
+                                    "id": "propertyImport_id",
+                                    "key": "propertyImport_id",
+                                    "value": 1,
+                                    "description": "The ID of the propertyImport."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The uploaded file with Import Status \/ Import Remarks columns added (kept 30 days).",
                         "auth": {
                             "type": "noauth"
                         }
@@ -10793,19 +11841,19 @@
                                 },
                                 {
                                     "key": "rented_until",
-                                    "value": "2107-11-12",
+                                    "value": "2052-12-23",
                                     "type": "text",
                                     "description": "Must be a valid date. Must be a date after <code>sold_at<\/code>."
                                 },
                                 {
                                     "key": "commission",
-                                    "value": "13",
+                                    "value": "22",
                                     "type": "text",
                                     "description": "Must be at least 0. Must not be greater than 9999999999999."
                                 },
                                 {
                                     "key": "notes",
-                                    "value": "qeopfuudtdsufvyvddqam",
+                                    "value": "g",
                                     "type": "text",
                                     "description": "Must not be greater than 2000 characters."
                                 },
@@ -10823,31 +11871,31 @@
                                 },
                                 {
                                     "key": "buyer[name]",
-                                    "value": "mqeopfuudtdsufvyvddqa",
+                                    "value": "n",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "buyer[email]",
-                                    "value": "eloisa.harber@example.com",
+                                    "value": "ashly64@example.com",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "buyer[phone]",
-                                    "value": "fqcoynlazghdtqtqxbajw",
+                                    "value": "v",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "buyer[phone_country_code]",
-                                    "value": "bpilpmu",
+                                    "value": "dljnikhw",
                                     "type": "text",
                                     "description": ""
                                 },
                                 {
                                     "key": "documents_password",
-                                    "value": "finllwloauydlsmsjuryv",
+                                    "value": "a",
                                     "type": "text",
                                     "description": "Must not be greater than 255 characters."
                                 },
@@ -10864,6 +11912,75 @@
                             ]
                         },
                         "description": "Multipart \u2014 the ownership document and the contract are required.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "CRM Property Insights",
+            "description": "\nHow every listing performs on the website over a period \u2014 impressions, listing clicks, lead\nclicks, leads and the quality score \u2014 so weak listings stand out. Same listings as the\nProperties \/ Commercial menus (Super Admin: every listing). A row opens the listing's own\nperformance panel (PropertyInsightsController). Plan feature `property_insights`.",
+            "item": [
+                {
+                    "name": "Property insights",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/crm\/property-insights",
+                            "query": [
+                                {
+                                    "key": "days",
+                                    "value": "30",
+                                    "description": "7, 30 or 90.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "sort",
+                                    "value": "impressions",
+                                    "description": "impressions, clicks, leads, no_views or newest.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "segment",
+                                    "value": "residential",
+                                    "description": "residential or commercial (empty = both).",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "search",
+                                    "value": "marina",
+                                    "description": "Title, reference, address or permit number.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/crm\/property-insights?days=30&sort=impressions&segment=residential&search=marina&page=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "20 listings per page with their numbers for the period, plus totals across all of them and a\nday-by-day series of impressions \/ clicks.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -10951,7 +12068,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "consequatur",
+                                    "value": "architecto",
                                     "description": "The ID of the ."
                                 },
                                 {
@@ -11054,7 +12171,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the sold listing."
                                 },
                                 {
@@ -11100,7 +12217,7 @@
                                 {
                                     "id": "id",
                                     "key": "id",
-                                    "value": "1562",
+                                    "value": "564",
                                     "description": "The ID of the sold listing."
                                 }
                             ]

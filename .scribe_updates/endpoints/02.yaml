@@ -1,19 +1,5 @@
 name: 'AI chat & property matching'
-description: |-
-  **Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words ("a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.
-
-  **Flow**
-
-  1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as "Choose your language".
-  2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.
-  3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.
-  4. "Clear chat" → `POST /api/chatbot/reset`.
-
-  **What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place ("the Ranches area") falls back to its meaningful words, so it still finds Arabian Ranches.
-
-  **Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default) or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default "Noor"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.
-
-  **Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`).
+description: "**Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words (\"a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute\"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.\r\n\r\n**Flow**\r\n\r\n1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as \"Choose your language\".\r\n2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.\r\n3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.\r\n4. \"Clear chat\" → `POST /api/chatbot/reset`.\r\n\r\n**Voice chat (new)** — the mic button in the chat input, and hands-free voice chat:\r\n\r\n1. Tap the mic → record one spoken turn on the device (stop on tap, or after ~1.5 s of silence). On iOS / Android record AAC (.m4a); webm / ogg / wav / mp3 also work. Max 5 MB.\r\n2. Upload it → `POST /api/chatbot/transcribe` (`multipart/form-data`: `audio`, plus `language` = the selected chat language, e.g. `ar`). The reply is `{\"text\": \"…\"}`.\r\n3. Put `text` in the input (or send it straight away in voice-chat mode) → `POST /api/chatbot/message` as usual. If `text` is `\"\"` nothing was heard — show \"Didn't catch that\" and don't send.\r\n4. Voice chat (optional): read the `reply` aloud with the device's own text-to-speech in the chat language, then start recording the next turn.\r\n5. `503` → speech service unavailable: disable the mic and let the user type. Limits: 15 recordings/min and 300/day per IP (`429`).\r\n\r\nNo chat API changed for voice — `message`, `start`, `session` and `reset` work exactly as before; voice only adds the transcribe step in front of `message`.\r\n\r\n**What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place (\"the Ranches area\") falls back to its meaningful words, so it still finds Arabian Ranches.\r\n\r\n**Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default), `grok` or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`), `GROK_API_KEY` / `GROK_MODEL` (also used for voice input) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default \"Noor\"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.\r\n\r\n**Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`)."
 endpoints:
   -
     custom: []
@@ -23,21 +9,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'AI chat & property matching'
-      groupDescription: |-
-        **Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words ("a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.
-
-        **Flow**
-
-        1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as "Choose your language".
-        2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.
-        3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.
-        4. "Clear chat" → `POST /api/chatbot/reset`.
-
-        **What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place ("the Ranches area") falls back to its meaningful words, so it still finds Arabian Ranches.
-
-        **Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default) or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default "Noor"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.
-
-        **Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`).
+      groupDescription: "**Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words (\"a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute\"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.\r\n\r\n**Flow**\r\n\r\n1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as \"Choose your language\".\r\n2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.\r\n3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.\r\n4. \"Clear chat\" → `POST /api/chatbot/reset`.\r\n\r\n**Voice chat (new)** — the mic button in the chat input, and hands-free voice chat:\r\n\r\n1. Tap the mic → record one spoken turn on the device (stop on tap, or after ~1.5 s of silence). On iOS / Android record AAC (.m4a); webm / ogg / wav / mp3 also work. Max 5 MB.\r\n2. Upload it → `POST /api/chatbot/transcribe` (`multipart/form-data`: `audio`, plus `language` = the selected chat language, e.g. `ar`). The reply is `{\"text\": \"…\"}`.\r\n3. Put `text` in the input (or send it straight away in voice-chat mode) → `POST /api/chatbot/message` as usual. If `text` is `\"\"` nothing was heard — show \"Didn't catch that\" and don't send.\r\n4. Voice chat (optional): read the `reply` aloud with the device's own text-to-speech in the chat language, then start recording the next turn.\r\n5. `503` → speech service unavailable: disable the mic and let the user type. Limits: 15 recordings/min and 300/day per IP (`429`).\r\n\r\nNo chat API changed for voice — `message`, `start`, `session` and `reset` work exactly as before; voice only adds the transcribe step in front of `message`.\r\n\r\n**What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place (\"the Ranches area\") falls back to its meaningful words, so it still finds Arabian Ranches.\r\n\r\n**Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default), `grok` or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`), `GROK_API_KEY` / `GROK_MODEL` (also used for voice input) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default \"Noor\"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.\r\n\r\n**Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`)."
       subgroup: 'Buyer brief for the agent (CRM)'
       subgroupDescription: ''
       title: 'Insights panel'
@@ -81,21 +53,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'AI chat & property matching'
-      groupDescription: |-
-        **Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words ("a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.
-
-        **Flow**
-
-        1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as "Choose your language".
-        2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.
-        3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.
-        4. "Clear chat" → `POST /api/chatbot/reset`.
-
-        **What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place ("the Ranches area") falls back to its meaningful words, so it still finds Arabian Ranches.
-
-        **Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default) or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default "Noor"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.
-
-        **Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`).
+      groupDescription: "**Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words (\"a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute\"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.\r\n\r\n**Flow**\r\n\r\n1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as \"Choose your language\".\r\n2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.\r\n3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.\r\n4. \"Clear chat\" → `POST /api/chatbot/reset`.\r\n\r\n**Voice chat (new)** — the mic button in the chat input, and hands-free voice chat:\r\n\r\n1. Tap the mic → record one spoken turn on the device (stop on tap, or after ~1.5 s of silence). On iOS / Android record AAC (.m4a); webm / ogg / wav / mp3 also work. Max 5 MB.\r\n2. Upload it → `POST /api/chatbot/transcribe` (`multipart/form-data`: `audio`, plus `language` = the selected chat language, e.g. `ar`). The reply is `{\"text\": \"…\"}`.\r\n3. Put `text` in the input (or send it straight away in voice-chat mode) → `POST /api/chatbot/message` as usual. If `text` is `\"\"` nothing was heard — show \"Didn't catch that\" and don't send.\r\n4. Voice chat (optional): read the `reply` aloud with the device's own text-to-speech in the chat language, then start recording the next turn.\r\n5. `503` → speech service unavailable: disable the mic and let the user type. Limits: 15 recordings/min and 300/day per IP (`429`).\r\n\r\nNo chat API changed for voice — `message`, `start`, `session` and `reset` work exactly as before; voice only adds the transcribe step in front of `message`.\r\n\r\n**What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place (\"the Ranches area\") falls back to its meaningful words, so it still finds Arabian Ranches.\r\n\r\n**Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default), `grok` or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`), `GROK_API_KEY` / `GROK_MODEL` (also used for voice input) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default \"Noor\"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.\r\n\r\n**Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`)."
       subgroup: 'Buyer brief for the agent (CRM)'
       subgroupDescription: ''
       title: 'Insights panel — next page of a list'
@@ -163,21 +121,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'AI chat & property matching'
-      groupDescription: |-
-        **Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words ("a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.
-
-        **Flow**
-
-        1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as "Choose your language".
-        2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.
-        3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.
-        4. "Clear chat" → `POST /api/chatbot/reset`.
-
-        **What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place ("the Ranches area") falls back to its meaningful words, so it still finds Arabian Ranches.
-
-        **Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default) or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default "Noor"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.
-
-        **Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`).
+      groupDescription: "**Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words (\"a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute\"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.\r\n\r\n**Flow**\r\n\r\n1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as \"Choose your language\".\r\n2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.\r\n3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.\r\n4. \"Clear chat\" → `POST /api/chatbot/reset`.\r\n\r\n**Voice chat (new)** — the mic button in the chat input, and hands-free voice chat:\r\n\r\n1. Tap the mic → record one spoken turn on the device (stop on tap, or after ~1.5 s of silence). On iOS / Android record AAC (.m4a); webm / ogg / wav / mp3 also work. Max 5 MB.\r\n2. Upload it → `POST /api/chatbot/transcribe` (`multipart/form-data`: `audio`, plus `language` = the selected chat language, e.g. `ar`). The reply is `{\"text\": \"…\"}`.\r\n3. Put `text` in the input (or send it straight away in voice-chat mode) → `POST /api/chatbot/message` as usual. If `text` is `\"\"` nothing was heard — show \"Didn't catch that\" and don't send.\r\n4. Voice chat (optional): read the `reply` aloud with the device's own text-to-speech in the chat language, then start recording the next turn.\r\n5. `503` → speech service unavailable: disable the mic and let the user type. Limits: 15 recordings/min and 300/day per IP (`429`).\r\n\r\nNo chat API changed for voice — `message`, `start`, `session` and `reset` work exactly as before; voice only adds the transcribe step in front of `message`.\r\n\r\n**What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place (\"the Ranches area\") falls back to its meaningful words, so it still finds Arabian Ranches.\r\n\r\n**Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default), `grok` or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`), `GROK_API_KEY` / `GROK_MODEL` (also used for voice input) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default \"Noor\"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.\r\n\r\n**Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`)."
       subgroup: Chat
       subgroupDescription: ''
       title: 'Open chat'
@@ -224,21 +168,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'AI chat & property matching'
-      groupDescription: |-
-        **Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words ("a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.
-
-        **Flow**
-
-        1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as "Choose your language".
-        2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.
-        3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.
-        4. "Clear chat" → `POST /api/chatbot/reset`.
-
-        **What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place ("the Ranches area") falls back to its meaningful words, so it still finds Arabian Ranches.
-
-        **Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default) or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default "Noor"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.
-
-        **Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`).
+      groupDescription: "**Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words (\"a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute\"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.\r\n\r\n**Flow**\r\n\r\n1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as \"Choose your language\".\r\n2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.\r\n3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.\r\n4. \"Clear chat\" → `POST /api/chatbot/reset`.\r\n\r\n**Voice chat (new)** — the mic button in the chat input, and hands-free voice chat:\r\n\r\n1. Tap the mic → record one spoken turn on the device (stop on tap, or after ~1.5 s of silence). On iOS / Android record AAC (.m4a); webm / ogg / wav / mp3 also work. Max 5 MB.\r\n2. Upload it → `POST /api/chatbot/transcribe` (`multipart/form-data`: `audio`, plus `language` = the selected chat language, e.g. `ar`). The reply is `{\"text\": \"…\"}`.\r\n3. Put `text` in the input (or send it straight away in voice-chat mode) → `POST /api/chatbot/message` as usual. If `text` is `\"\"` nothing was heard — show \"Didn't catch that\" and don't send.\r\n4. Voice chat (optional): read the `reply` aloud with the device's own text-to-speech in the chat language, then start recording the next turn.\r\n5. `503` → speech service unavailable: disable the mic and let the user type. Limits: 15 recordings/min and 300/day per IP (`429`).\r\n\r\nNo chat API changed for voice — `message`, `start`, `session` and `reset` work exactly as before; voice only adds the transcribe step in front of `message`.\r\n\r\n**What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place (\"the Ranches area\") falls back to its meaningful words, so it still finds Arabian Ranches.\r\n\r\n**Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default), `grok` or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`), `GROK_API_KEY` / `GROK_MODEL` (also used for voice input) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default \"Noor\"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.\r\n\r\n**Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`)."
       subgroup: Chat
       subgroupDescription: ''
       title: 'Share contact details'
@@ -351,21 +281,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'AI chat & property matching'
-      groupDescription: |-
-        **Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words ("a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.
-
-        **Flow**
-
-        1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as "Choose your language".
-        2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.
-        3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.
-        4. "Clear chat" → `POST /api/chatbot/reset`.
-
-        **What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place ("the Ranches area") falls back to its meaningful words, so it still finds Arabian Ranches.
-
-        **Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default) or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default "Noor"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.
-
-        **Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`).
+      groupDescription: "**Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words (\"a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute\"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.\r\n\r\n**Flow**\r\n\r\n1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as \"Choose your language\".\r\n2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.\r\n3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.\r\n4. \"Clear chat\" → `POST /api/chatbot/reset`.\r\n\r\n**Voice chat (new)** — the mic button in the chat input, and hands-free voice chat:\r\n\r\n1. Tap the mic → record one spoken turn on the device (stop on tap, or after ~1.5 s of silence). On iOS / Android record AAC (.m4a); webm / ogg / wav / mp3 also work. Max 5 MB.\r\n2. Upload it → `POST /api/chatbot/transcribe` (`multipart/form-data`: `audio`, plus `language` = the selected chat language, e.g. `ar`). The reply is `{\"text\": \"…\"}`.\r\n3. Put `text` in the input (or send it straight away in voice-chat mode) → `POST /api/chatbot/message` as usual. If `text` is `\"\"` nothing was heard — show \"Didn't catch that\" and don't send.\r\n4. Voice chat (optional): read the `reply` aloud with the device's own text-to-speech in the chat language, then start recording the next turn.\r\n5. `503` → speech service unavailable: disable the mic and let the user type. Limits: 15 recordings/min and 300/day per IP (`429`).\r\n\r\nNo chat API changed for voice — `message`, `start`, `session` and `reset` work exactly as before; voice only adds the transcribe step in front of `message`.\r\n\r\n**What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place (\"the Ranches area\") falls back to its meaningful words, so it still finds Arabian Ranches.\r\n\r\n**Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default), `grok` or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`), `GROK_API_KEY` / `GROK_MODEL` (also used for voice input) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default \"Noor\"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.\r\n\r\n**Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`)."
       subgroup: Chat
       subgroupDescription: ''
       title: 'New conversation'
@@ -403,21 +319,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'AI chat & property matching'
-      groupDescription: |-
-        **Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words ("a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.
-
-        **Flow**
-
-        1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as "Choose your language".
-        2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.
-        3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.
-        4. "Clear chat" → `POST /api/chatbot/reset`.
-
-        **What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place ("the Ranches area") falls back to its meaningful words, so it still finds Arabian Ranches.
-
-        **Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default) or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default "Noor"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.
-
-        **Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`).
+      groupDescription: "**Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words (\"a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute\"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.\r\n\r\n**Flow**\r\n\r\n1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as \"Choose your language\".\r\n2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.\r\n3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.\r\n4. \"Clear chat\" → `POST /api/chatbot/reset`.\r\n\r\n**Voice chat (new)** — the mic button in the chat input, and hands-free voice chat:\r\n\r\n1. Tap the mic → record one spoken turn on the device (stop on tap, or after ~1.5 s of silence). On iOS / Android record AAC (.m4a); webm / ogg / wav / mp3 also work. Max 5 MB.\r\n2. Upload it → `POST /api/chatbot/transcribe` (`multipart/form-data`: `audio`, plus `language` = the selected chat language, e.g. `ar`). The reply is `{\"text\": \"…\"}`.\r\n3. Put `text` in the input (or send it straight away in voice-chat mode) → `POST /api/chatbot/message` as usual. If `text` is `\"\"` nothing was heard — show \"Didn't catch that\" and don't send.\r\n4. Voice chat (optional): read the `reply` aloud with the device's own text-to-speech in the chat language, then start recording the next turn.\r\n5. `503` → speech service unavailable: disable the mic and let the user type. Limits: 15 recordings/min and 300/day per IP (`429`).\r\n\r\nNo chat API changed for voice — `message`, `start`, `session` and `reset` work exactly as before; voice only adds the transcribe step in front of `message`.\r\n\r\n**What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place (\"the Ranches area\") falls back to its meaningful words, so it still finds Arabian Ranches.\r\n\r\n**Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default), `grok` or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`), `GROK_API_KEY` / `GROK_MODEL` (also used for voice input) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default \"Noor\"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.\r\n\r\n**Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`)."
       subgroup: Chat
       subgroupDescription: ''
       title: 'Send a message'
@@ -509,6 +411,106 @@ endpoints:
         content: '{"details_required": true, "message": "Please share your details to keep chatting."}'
         headers: []
         description: 'Guest must share details first'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/chatbot/transcribe
+    metadata:
+      custom: []
+      groupName: 'AI chat & property matching'
+      groupDescription: "**Features 1 & 5 — AI property matching engine + conversational assistant.** The buyer describes what they want in their own words (\"a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute\"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0–100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.\r\n\r\n**Flow**\r\n\r\n1. Chat screen opens → `GET /api/chatbot/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as \"Choose your language\".\r\n2. Each message → `POST /api/chatbot/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.\r\n3. When a reply (or a `422`) has `details_required: true`, show the details form → `POST /api/chatbot/start`, then resend the message.\r\n4. \"Clear chat\" → `POST /api/chatbot/reset`.\r\n\r\n**Voice chat (new)** — the mic button in the chat input, and hands-free voice chat:\r\n\r\n1. Tap the mic → record one spoken turn on the device (stop on tap, or after ~1.5 s of silence). On iOS / Android record AAC (.m4a); webm / ogg / wav / mp3 also work. Max 5 MB.\r\n2. Upload it → `POST /api/chatbot/transcribe` (`multipart/form-data`: `audio`, plus `language` = the selected chat language, e.g. `ar`). The reply is `{\"text\": \"…\"}`.\r\n3. Put `text` in the input (or send it straight away in voice-chat mode) → `POST /api/chatbot/message` as usual. If `text` is `\"\"` nothing was heard — show \"Didn't catch that\" and don't send.\r\n4. Voice chat (optional): read the `reply` aloud with the device's own text-to-speech in the chat language, then start recording the next turn.\r\n5. `503` → speech service unavailable: disable the mic and let the user type. Limits: 15 recordings/min and 300/day per IP (`429`).\r\n\r\nNo chat API changed for voice — `message`, `start`, `session` and `reset` work exactly as before; voice only adds the transcribe step in front of `message`.\r\n\r\n**What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place (\"the Ranches area\") falls back to its meaningful words, so it still finds Arabian Ranches.\r\n\r\n**Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default), `grok` or `gemini`; `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`), `GROK_API_KEY` / `GROK_MODEL` (also used for voice input) or `GEMINI_API_KEY` / `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default \"Noor\"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config/chatbot.php`. Limits: 8 messages/min and 150/day per IP.\r\n\r\n**Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET /api/crm/website-leads/{id}/insights`)."
+      subgroup: 'Voice chat (mic)'
+      subgroupDescription: ''
+      title: 'Speech to text (voice chat)'
+      description: |-
+        The chat's mic button and voice chat. Record what the user says (one spoken turn), upload it
+        here as `multipart/form-data`, and you get the words back as text. Then send that text with
+        `POST /api/chatbot/message` exactly like a typed message (same `conversation_id`, `language`).
+        Nothing is saved here and no AI reply is produced — this only converts speech to text.
+
+        - `text` is `""` when no clear speech was heard (silence / background noise): show
+          "Didn't catch that" and do not send a message.
+        - `503` means no speech service is available right now: hide or disable the mic and let the
+          user type instead.
+        - Limits: 15 recordings per minute and 300 per day per IP (`429` above that). Max 5 MB per
+          recording — keep turns short (under ~60 seconds).
+
+        Server side it tries Grok (xAI) speech-to-text first, then Groq Whisper, then Gemini — whichever
+        key is set in `.env` (`GROK_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`).
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: multipart/form-data
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      audio:
+        custom: []
+        name: audio
+        description: 'The recording: webm, ogg, m4a/mp4, mp3, wav or aac, max 5 MB. On iOS / Android record AAC in an .m4a (mp4) container.'
+        required: true
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      language:
+        custom: []
+        name: language
+        description: 'ISO-639-1 code of the chat language (the selected chat language, e.g. "en" or "ar") — a hint that improves accuracy; longer codes like "ar-AE" are cut to "ar".'
+        required: false
+        example: en
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      language: en
+    fileParameters:
+      audio: null
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"text": "Show me two bedroom apartments in Dubai Marina"}'
+        headers: []
+        description: ''
+      -
+        custom: []
+        status: 200
+        content: '{"text": ""}'
+        headers: []
+        description: 'No speech heard'
+      -
+        custom: []
+        status: 422
+        content: '{"message": "The audio field is required.", "errors": {"audio": ["The audio field is required."]}}'
+        headers: []
+        description: 'Missing or unsupported file'
+      -
+        custom: []
+        status: 429
+        content: '{"message": "Too Many Attempts."}'
+        headers: []
+        description: 'Too many recordings'
+      -
+        custom: []
+        status: 503
+        content: '{"text": null, "message": "Voice input is unavailable right now."}'
+        headers: []
+        description: 'Transcription unavailable'
     responseFields: []
     auth: []
     controller: null

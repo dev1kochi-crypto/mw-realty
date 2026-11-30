@@ -34,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ChatbotProvider::class, function () {
             return match (config('chatbot.provider')) {
                 'gemini' => new GeminiChatbotProvider(config('services.gemini.api_key') ?? '', config('services.gemini.model')),
+                // Grok (xAI) — OpenAI-compatible, so the same client with xAI's endpoint. 'xai' kept as an alias.
+                'grok', 'xai' => new GroqChatbotProvider(config('services.grok.api_key') ?? '', config('services.grok.model'), GroqChatbotProvider::GROK_ENDPOINT, 'Grok'),
                 default => new GroqChatbotProvider(config('services.groq.api_key') ?? '', config('services.groq.model')),
             };
         });
@@ -67,6 +69,11 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\RateLimiter::for('ai-chatbot', fn ($request) => [
             \Illuminate\Cache\RateLimiting\Limit::perMinute(8)->by($request->ip()),
             \Illuminate\Cache\RateLimiting\Limit::perDay(150)->by($request->ip()),
+        ]);
+        // Chat widget mic / voice chat: one call per spoken turn (speech → text).
+        \Illuminate\Support\Facades\RateLimiter::for('ai-voice', fn ($request) => [
+            \Illuminate\Cache\RateLimiting\Limit::perMinute(15)->by($request->ip()),
+            \Illuminate\Cache\RateLimiting\Limit::perDay(300)->by($request->ip()),
         ]);
         // /compare summaries — repeats of the same listings + currency come from cache, so this only
         // limits fresh AI calls in practice.

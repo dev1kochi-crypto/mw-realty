@@ -10,14 +10,14 @@
     ],
     "info": {
         "name": "MW Realty \u2014 Latest API Updates",
-        "_postman_id": "d974f553-3dc8-4ed2-a43f-762c11d77864",
-        "description": "Only the endpoints added or changed in the latest updates: AI chat & matching, Property Details sections, calculators, cross-border compare, trust engine, listing automation, market demand.",
+        "_postman_id": "4ed9b438-33df-468e-838a-a8efb0ab7cc4",
+        "description": "Only the endpoints added or changed in the latest updates: AI chat & matching, voice chat, Property Details sections, calculators, cross-border compare, trust engine, listing automation, market demand.",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
     "item": [
         {
             "name": "AI chat & property matching",
-            "description": "**Features 1 & 5 \u2014 AI property matching engine + conversational assistant.** The buyer describes what they want in their own words (\"a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute\"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0\u2013100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.\n\n**Flow**\n\n1. Chat screen opens \u2192 `GET \/api\/chatbot\/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as \"Choose your language\".\n2. Each message \u2192 `POST \/api\/chatbot\/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.\n3. When a reply (or a `422`) has `details_required: true`, show the details form \u2192 `POST \/api\/chatbot\/start`, then resend the message.\n4. \"Clear chat\" \u2192 `POST \/api\/chatbot\/reset`.\n\n**What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, \u2026 \u2014 the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place (\"the Ranches area\") falls back to its meaningful words, so it still finds Arabian Ranches.\n\n**Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default) or `gemini`; `GROQ_API_KEY` \/ `GROQ_MODEL` (default `openai\/gpt-oss-120b`) or `GEMINI_API_KEY` \/ `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default \"Noor\"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config\/chatbot.php`. Limits: 8 messages\/min and 150\/day per IP.\n\n**Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET \/api\/crm\/website-leads\/{id}\/insights`).",
+            "description": "**Features 1 & 5 \u2014 AI property matching engine + conversational assistant.** The buyer describes what they want in their own words (\"a two-bedroom apartment in Abu Dhabi, near schools, with rental income potential, a manageable service charge and a 20-minute commute\"); the assistant turns it into a brief (`requirements`) and returns real listings **ranked** against it, each card with a `match` (`score` 0\u2013100, `reasons`, `misses`). Near misses (one bedroom more, a little over budget) still show, lower down, with the reason.\r\n\r\n**Flow**\r\n\r\n1. Chat screen opens \u2192 `GET \/api\/chatbot\/session` (send `X-Device-Id`; a customer token identifies the user). Show `languages` as \"Choose your language\".\r\n2. Each message \u2192 `POST \/api\/chatbot\/message` with `message`, `conversation_id`, `lang` (listing text) and `language` (chat language). Render `reply`, then `properties` as cards with their `match`.\r\n3. When a reply (or a `422`) has `details_required: true`, show the details form \u2192 `POST \/api\/chatbot\/start`, then resend the message.\r\n4. \"Clear chat\" \u2192 `POST \/api\/chatbot\/reset`.\r\n\r\n**Voice chat (new)** \u2014 the mic button in the chat input, and hands-free voice chat:\r\n\r\n1. Tap the mic \u2192 record one spoken turn on the device (stop on tap, or after ~1.5 s of silence). On iOS \/ Android record AAC (.m4a); webm \/ ogg \/ wav \/ mp3 also work. Max 5 MB.\r\n2. Upload it \u2192 `POST \/api\/chatbot\/transcribe` (`multipart\/form-data`: `audio`, plus `language` = the selected chat language, e.g. `ar`). The reply is `{\"text\": \"\u2026\"}`.\r\n3. Put `text` in the input (or send it straight away in voice-chat mode) \u2192 `POST \/api\/chatbot\/message` as usual. If `text` is `\"\"` nothing was heard \u2014 show \"Didn't catch that\" and don't send.\r\n4. Voice chat (optional): read the `reply` aloud with the device's own text-to-speech in the chat language, then start recording the next turn.\r\n5. `503` \u2192 speech service unavailable: disable the mic and let the user type. Limits: 15 recordings\/min and 300\/day per IP (`429`).\r\n\r\nNo chat API changed for voice \u2014 `message`, `start`, `session` and `reset` work exactly as before; voice only adds the transcribe step in front of `message`.\r\n\r\n**What is scored:** budget, bedrooms, nearby places (school, metro, mall, beach, \u2026 \u2014 the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in `requirements` for the agent but are not in the listing data, so they are not scored. A loosely-worded place (\"the Ranches area\") falls back to its meaningful words, so it still finds Arabian Ranches.\r\n\r\n**Server setup (backend, `.env`):** `CHATBOT_PROVIDER=groq` (default), `grok` or `gemini`; `GROQ_API_KEY` \/ `GROQ_MODEL` (default `openai\/gpt-oss-120b`), `GROK_API_KEY` \/ `GROK_MODEL` (also used for voice input) or `GEMINI_API_KEY` \/ `GEMINI_MODEL`; optional `CHATBOT_NAME` (persona, default \"Noor\"). Without a key the chat answers with the `unavailable` text instead of failing. The chat languages and their fixed strings are in `config\/chatbot.php`. Limits: 8 messages\/min and 150\/day per IP.\r\n\r\n**Agent side:** the captured brief and the transcript appear on the website lead in the CRM (`GET \/api\/crm\/website-leads\/{id}\/insights`).",
             "item": [
                 {
                     "name": "Buyer brief for the agent (CRM)",
@@ -291,12 +291,96 @@
                             ]
                         }
                     ]
+                },
+                {
+                    "name": "Voice chat (mic)",
+                    "description": "",
+                    "item": [
+                        {
+                            "name": "Speech to text (voice chat)",
+                            "request": {
+                                "url": {
+                                    "host": "{{baseUrl}}",
+                                    "path": "api\/chatbot\/transcribe",
+                                    "query": [],
+                                    "raw": "{{baseUrl}}\/api\/chatbot\/transcribe"
+                                },
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "multipart\/form-data"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "X-Device-Id",
+                                        "value": "{DEVICE_ID}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "formdata",
+                                    "formdata": [
+                                        {
+                                            "key": "language",
+                                            "value": "en",
+                                            "type": "text",
+                                            "description": "ISO-639-1 code of the chat language (the selected chat language, e.g. \"en\" or \"ar\") \u2014 a hint that improves accuracy; longer codes like \"ar-AE\" are cut to \"ar\"."
+                                        },
+                                        {
+                                            "key": "audio",
+                                            "src": [],
+                                            "type": "file"
+                                        }
+                                    ]
+                                },
+                                "description": "The chat's mic button and voice chat. Record what the user says (one spoken turn), upload it\nhere as `multipart\/form-data`, and you get the words back as text. Then send that text with\n`POST \/api\/chatbot\/message` exactly like a typed message (same `conversation_id`, `language`).\nNothing is saved here and no AI reply is produced \u2014 this only converts speech to text.\n\n- `text` is `\"\"` when no clear speech was heard (silence \/ background noise): show\n  \"Didn't catch that\" and do not send a message.\n- `503` means no speech service is available right now: hide or disable the mic and let the\n  user type instead.\n- Limits: 15 recordings per minute and 300 per day per IP (`429` above that). Max 5 MB per\n  recording \u2014 keep turns short (under ~60 seconds).\n\nServer side it tries Grok (xAI) speech-to-text first, then Groq Whisper, then Gemini \u2014 whichever\nkey is set in `.env` (`GROK_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`).",
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": [
+                                {
+                                    "header": [],
+                                    "code": 200,
+                                    "body": "{\"text\": \"Show me two bedroom apartments in Dubai Marina\"}",
+                                    "name": ""
+                                },
+                                {
+                                    "header": [],
+                                    "code": 200,
+                                    "body": "{\"text\": \"\"}",
+                                    "name": "No speech heard"
+                                },
+                                {
+                                    "header": [],
+                                    "code": 422,
+                                    "body": "{\"message\": \"The audio field is required.\", \"errors\": {\"audio\": [\"The audio field is required.\"]}}",
+                                    "name": "Missing or unsupported file"
+                                },
+                                {
+                                    "header": [],
+                                    "code": 429,
+                                    "body": "{\"message\": \"Too Many Attempts.\"}",
+                                    "name": "Too many recordings"
+                                },
+                                {
+                                    "header": [],
+                                    "code": 503,
+                                    "body": "{\"text\": null, \"message\": \"Voice input is unavailable right now.\"}",
+                                    "name": "Transcription unavailable"
+                                }
+                            ]
+                        }
+                    ]
                 }
             ]
         },
         {
             "name": "Property Details \u2014 new sections",
-            "description": "The new sections of the Property Details page and the endpoint behind each one. Load the page with `GET \/api\/properties\/{slug}`, then the sections **separately** (they are slower and can show a loading state):\n\n| Section | Endpoint | Shown for |\n|---|---|---|\n| Mortgage \/ Investment calculator (two tabs) | none \u2014 calculated on the device, see **Calculators**; the Investment tab is seeded from `insights` | sale listings |\n| Rental costs (move-in costs) | none \u2014 calculated on the device, see **Calculators** | rent listings |\n| Market & investment insights (price vs area, estimated rent, gross \/ net yield, growth, trend chart) | `GET \/api\/properties\/{slug}\/insights` | all |\n| Buyer demand (+ AI written overview) | `GET \/api\/properties\/{slug}\/demand`, `GET \/api\/properties\/{slug}\/demand\/summary` | all |\n| Nearby places map | `nearby` and `map` in `GET \/api\/properties\/{slug}` | when set |\n| Add to compare | see **Cross-border compare** | all |\n\nThe market figures in `insights` carry a `source` \u2014 `verified` (from recorded transactions, label \"Verified \u00b7 n deals\") or `asking` (from listing prices, label \"Estimate \u00b7 n listings\") \u2014 and a `count`. Show it, so estimates are never presented as verified data.\n\n**Also uses (connected):**\n\n* `GET \/api\/compare` \u2014 see **Cross-border compare**\n* `GET \/api\/currencies` \u2014 see **Cross-border compare**",
+            "description": "The new sections of the Property Details page and the endpoint behind each one. Load the page with `GET \/api\/properties\/{slug}`, then the sections **separately** (they are slower and can show a loading state):\r\n\r\n| Section | Endpoint | Shown for |\r\n|---|---|---|\r\n| Mortgage \/ Investment calculator (two tabs) | none \u2014 calculated on the device, see **Calculators**; the Investment tab is seeded from `insights` | sale listings |\r\n| Rental costs (move-in costs) | none \u2014 calculated on the device, see **Calculators** | rent listings |\r\n| Market & investment insights (price vs area, estimated rent, gross \/ net yield, growth, trend chart) | `GET \/api\/properties\/{slug}\/insights` | all |\r\n| Buyer demand (+ AI written overview) | `GET \/api\/properties\/{slug}\/demand`, `GET \/api\/properties\/{slug}\/demand\/summary` | all |\r\n| Nearby places map | `nearby` and `map` in `GET \/api\/properties\/{slug}` | when set |\r\n| Add to compare | see **Cross-border compare** | all |\r\n\r\nThe market figures in `insights` carry a `source` \u2014 `verified` (from recorded transactions, label \"Verified \u00b7 n deals\") or `asking` (from listing prices, label \"Estimate \u00b7 n listings\") \u2014 and a `count`. Show it, so estimates are never presented as verified data.\n\n**Also uses (connected):**\n\n* `GET \/api\/compare` \u2014 see **Cross-border compare**\n* `GET \/api\/currencies` \u2014 see **Cross-border compare**",
             "item": [
                 {
                     "name": "Page",
@@ -528,7 +612,7 @@
         },
         {
             "name": "Calculators",
-            "description": "**Feature 3 \u2014 investment intelligence.** The calculators run **on the device**: the API gives only the page content (`GET \/api\/calculators`, `GET \/api\/calculators\/{key}`) and, on Property Details, the market figures that seed them (`GET \/api\/properties\/{slug}\/insights`). Calculate in AED and convert for display with `GET \/api\/currencies`. The website's code is in `resources\/js\/components\/calculators\/finance.js` and `resources\/js\/components\/insights\/investment.js` \u2014 port it as-is so the app shows the same numbers.\n\n### 1. Mortgage calculator (Property Details \"Mortgage\" tab, and `\/calculators\/mortgage`)\n\nInputs: price (from the listing), residency, down payment %, interest rate (1\u201310%), term (max 25 years).\n\n| Residency | Min. down payment \u2264 AED 5M | > AED 5M | Starting rate |\n|---|---|---|---|\n| UAE National | 15% | 25% | 4.24% |\n| UAE Resident | 20% | 30% | 3.75% |\n| Non-resident | 40% | 40% | 4.19% |\n\nDown payment max is 80%. Changing residency resets the down payment to its minimum and the rate to its starting rate.\n\n```\nloan     = price \u00d7 (1 \u2212 down% \/ 100)\nr        = rate% \/ 100 \/ 12          n = years \u00d7 12\nmonthly  = loan \u00d7 r \u00d7 (1+r)^n \/ ((1+r)^n \u2212 1)      (loan \/ n when r = 0)\ntotal    = monthly \u00d7 n               interest = total \u2212 loan\n```\n\nPurchase costs (Dubai), shown under it \u2014 mortgage items only when there is a loan:\n\n| Item | Amount |\n|---|---|\n| Land Department fee | 4% of price + AED 580 |\n| Registration trustee | AED 4,000 + 5% VAT |\n| Mortgage registration | 0.25% of loan + AED 10 |\n| Agency fee | 2% of price + 5% VAT |\n| Bank arrangement | 1% of loan + 5% VAT |\n| Valuation | AED 3,000 + 5% VAT |\n\n### 2. Investment calculator (Property Details \"Investment\" tab, sale listings)\n\nStarting values: **rent** = `insights.estimates.annual_rent.amount` (else 6% of the price); **service charges** = size (sq.ft) \u00d7 `insights.assumptions.service_charge_psf`; **maintenance %** and **vacancy %** from `insights.assumptions` (defaults 12 AED\/sq.ft, 1%, 5%). Every value can be changed; plus residency \/ down payment \/ rate \/ term as in the mortgage calculator, and holding period (default 5 years).\n\n```\nloan          = price \u00d7 (1 \u2212 down%\/100)        down = price \u2212 loan\nfees          = purchase costs above            upfront = down + fees\nmonthlyLoan   = monthly(loan, rate, years)\neffectiveRent = rent \u00d7 (1 \u2212 vacancy%\/100)\nmaintenance   = price \u00d7 maintenance%\/100\nrunningCosts  = serviceCharges + maintenance                (a year)\nNOI           = effectiveRent \u2212 runningCosts\ncashFlow\/yr   = NOI \u2212 monthlyLoan \u00d7 12                       (show \/12 as monthly)\ngrossYield    = rent \/ price \u00d7 100\nnetYield      = NOI \/ (price + fees) \u00d7 100\ncashOnCash    = cashFlow\/yr \/ upfront \u00d7 100\n-- over the holding period (hold years) --\nloanPaid      = monthlyLoan \u00d7 min(hold, years) \u00d7 12\nloanBalance   = balance after hold\u00d712 instalments\nloanInterest  = loanPaid \u2212 (loan \u2212 loanBalance)\ntotalCost     = upfront + loanPaid + runningCosts \u00d7 hold\nrentIncome    = effectiveRent \u00d7 hold        netCost = totalCost \u2212 rentIncome\n```\n\n**Financing scenarios** table: the same calculation for down payments of the minimum, 40%, 60%, 100% (cash) and the user's own choice.\n\n### Rental costs (rent listings)\n\nAnnual rent = price \u00d7 periods per year (yearly 1, monthly 12, weekly 52, daily 365). Security deposit = the listing's `pricing.security_deposit`, else 5% of the annual rent (10% furnished); agency fee 5% (editable) + VAT; Ejari \/ Tawtheeq AED 220; utility deposit AED 2,000 (apartment) \/ 4,000 (villa, townhouse); housing fee 5% of the rent in Dubai, 3% in Abu Dhabi. Refundable: the two deposits. Year one = rent + housing fee + move-in costs \u2212 refundable.\n\nThe other two calculator pages (`eligibility`, `rent-vs-buy`, `refinance`) use the same `finance.js` helpers; `settings` in `GET \/api\/calculators\/{key}` holds their admin-editable options (e.g. the refinance lender list).\n\n**Also uses (connected):**\n\n* `GET \/api\/properties\/{slug}\/insights` \u2014 see **Property Details \u2014 new sections**\n* `GET \/api\/currencies` \u2014 see **Cross-border compare**",
+            "description": "**Feature 3 \u2014 investment intelligence.** The calculators run **on the device**: the API gives only the page content (`GET \/api\/calculators`, `GET \/api\/calculators\/{key}`) and, on Property Details, the market figures that seed them (`GET \/api\/properties\/{slug}\/insights`). Calculate in AED and convert for display with `GET \/api\/currencies`. The website's code is in `resources\/js\/components\/calculators\/finance.js` and `resources\/js\/components\/insights\/investment.js` \u2014 port it as-is so the app shows the same numbers.\r\n\r\n### 1. Mortgage calculator (Property Details \"Mortgage\" tab, and `\/calculators\/mortgage`)\r\n\r\nInputs: price (from the listing), residency, down payment %, interest rate (1\u201310%), term (max 25 years).\r\n\r\n| Residency | Min. down payment \u2264 AED 5M | > AED 5M | Starting rate |\r\n|---|---|---|---|\r\n| UAE National | 15% | 25% | 4.24% |\r\n| UAE Resident | 20% | 30% | 3.75% |\r\n| Non-resident | 40% | 40% | 4.19% |\r\n\r\nDown payment max is 80%. Changing residency resets the down payment to its minimum and the rate to its starting rate.\r\n\r\n```\r\nloan     = price \u00d7 (1 \u2212 down% \/ 100)\r\nr        = rate% \/ 100 \/ 12          n = years \u00d7 12\r\nmonthly  = loan \u00d7 r \u00d7 (1+r)^n \/ ((1+r)^n \u2212 1)      (loan \/ n when r = 0)\r\ntotal    = monthly \u00d7 n               interest = total \u2212 loan\r\n```\r\n\r\nPurchase costs (Dubai), shown under it \u2014 mortgage items only when there is a loan:\r\n\r\n| Item | Amount |\r\n|---|---|\r\n| Land Department fee | 4% of price + AED 580 |\r\n| Registration trustee | AED 4,000 + 5% VAT |\r\n| Mortgage registration | 0.25% of loan + AED 10 |\r\n| Agency fee | 2% of price + 5% VAT |\r\n| Bank arrangement | 1% of loan + 5% VAT |\r\n| Valuation | AED 3,000 + 5% VAT |\r\n\r\n### 2. Investment calculator (Property Details \"Investment\" tab, sale listings)\r\n\r\nStarting values: **rent** = `insights.estimates.annual_rent.amount` (else 6% of the price); **service charges** = size (sq.ft) \u00d7 `insights.assumptions.service_charge_psf`; **maintenance %** and **vacancy %** from `insights.assumptions` (defaults 12 AED\/sq.ft, 1%, 5%). Every value can be changed; plus residency \/ down payment \/ rate \/ term as in the mortgage calculator, and holding period (default 5 years).\r\n\r\n```\r\nloan          = price \u00d7 (1 \u2212 down%\/100)        down = price \u2212 loan\r\nfees          = purchase costs above            upfront = down + fees\r\nmonthlyLoan   = monthly(loan, rate, years)\r\neffectiveRent = rent \u00d7 (1 \u2212 vacancy%\/100)\r\nmaintenance   = price \u00d7 maintenance%\/100\r\nrunningCosts  = serviceCharges + maintenance                (a year)\r\nNOI           = effectiveRent \u2212 runningCosts\r\ncashFlow\/yr   = NOI \u2212 monthlyLoan \u00d7 12                       (show \/12 as monthly)\r\ngrossYield    = rent \/ price \u00d7 100\r\nnetYield      = NOI \/ (price + fees) \u00d7 100\r\ncashOnCash    = cashFlow\/yr \/ upfront \u00d7 100\r\n-- over the holding period (hold years) --\r\nloanPaid      = monthlyLoan \u00d7 min(hold, years) \u00d7 12\r\nloanBalance   = balance after hold\u00d712 instalments\r\nloanInterest  = loanPaid \u2212 (loan \u2212 loanBalance)\r\ntotalCost     = upfront + loanPaid + runningCosts \u00d7 hold\r\nrentIncome    = effectiveRent \u00d7 hold        netCost = totalCost \u2212 rentIncome\r\n```\r\n\r\n**Financing scenarios** table: the same calculation for down payments of the minimum, 40%, 60%, 100% (cash) and the user's own choice.\r\n\r\n### Rental costs (rent listings)\r\n\r\nAnnual rent = price \u00d7 periods per year (yearly 1, monthly 12, weekly 52, daily 365). Security deposit = the listing's `pricing.security_deposit`, else 5% of the annual rent (10% furnished); agency fee 5% (editable) + VAT; Ejari \/ Tawtheeq AED 220; utility deposit AED 2,000 (apartment) \/ 4,000 (villa, townhouse); housing fee 5% of the rent in Dubai, 3% in Abu Dhabi. Refundable: the two deposits. Year one = rent + housing fee + move-in costs \u2212 refundable.\r\n\r\nThe other two calculator pages (`eligibility`, `rent-vs-buy`, `refinance`) use the same `finance.js` helpers; `settings` in `GET \/api\/calculators\/{key}` holds their admin-editable options (e.g. the refinance lender list).\n\n**Also uses (connected):**\n\n* `GET \/api\/properties\/{slug}\/insights` \u2014 see **Property Details \u2014 new sections**\n* `GET \/api\/currencies` \u2014 see **Cross-border compare**",
             "item": [
                 {
                     "name": "Calculator pages",
@@ -640,7 +724,7 @@
         },
         {
             "name": "Cross-border compare",
-            "description": "**Feature 4 \u2014 cross-border property intelligence.** Compare 2\u20135 listings in any UAE emirate side by side in one shape: price, size, price per sq.ft, buying costs under each emirate's fees (move-in costs for rentals), market estimates, ownership rules, Golden Visa \u2014 with a written AI summary in the buyer's currency.\n\nThe money and investment figures are **locked** until the visitor leaves contact details: `POST \/api\/contact` with `source=compare` returns a token; send it as `X-Compare-Unlock` on both compare endpoints. Amounts in `GET \/api\/compare` are AED \u2014 convert with `GET \/api\/currencies`; the summary takes `currency` itself.",
+            "description": "**Feature 4 \u2014 cross-border property intelligence.** Compare 2\u20135 listings in any UAE emirate side by side in one shape: price, size, price per sq.ft, buying costs under each emirate's fees (move-in costs for rentals), market estimates, ownership rules, Golden Visa \u2014 with a written AI summary in the buyer's currency.\r\n\r\nThe money and investment figures are **locked** until the visitor leaves contact details: `POST \/api\/contact` with `source=compare` returns a token; send it as `X-Compare-Unlock` on both compare endpoints. Amounts in `GET \/api\/compare` are AED \u2014 convert with `GET \/api\/currencies`; the summary takes `currency` itself.",
             "item": [
                 {
                     "name": "Currencies",
@@ -828,7 +912,7 @@
         },
         {
             "name": "Trust engine (CRM)",
-            "description": "**Feature 2 \u2014 property authenticity and trust engine.** Automated screening flags listings for a **human review** \u2014 it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST \/api\/crm\/properties\/permit\/validate`) and reviewed in the permit queue.\n\nCRM endpoints: sign in with `POST \/api\/crm\/auth\/login` and send `Authorization: Bearer {token}`.",
+            "description": "**Feature 2 \u2014 property authenticity and trust engine.** Automated screening flags listings for a **human review** \u2014 it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST \/api\/crm\/properties\/permit\/validate`) and reviewed in the permit queue.\r\n\r\nCRM endpoints: sign in with `POST \/api\/crm\/auth\/login` and send `Authorization: Bearer {token}`.",
             "item": [
                 {
                     "name": "Permits",
@@ -1229,7 +1313,7 @@
         },
         {
             "name": "Listing automation (CRM)",
-            "description": "**Feature 6 \u2014 agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload \u2192 the columns are matched to our fields \u2192 confirm \u2192 the import runs in the background (poll its progress) \u2192 download the file back with an Import Status \/ Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title \/ description from the details and **Auto-translate** fills the other languages.\n\nCRM endpoints: `Authorization: Bearer {token}` from `POST \/api\/crm\/auth\/login`.",
+            "description": "**Feature 6 \u2014 agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload \u2192 the columns are matched to our fields \u2192 confirm \u2192 the import runs in the background (poll its progress) \u2192 download the file back with an Import Status \/ Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title \/ description from the details and **Auto-translate** fills the other languages.\r\n\r\nCRM endpoints: `Authorization: Bearer {token}` from `POST \/api\/crm\/auth\/login`.",
             "item": [
                 {
                     "name": "Listing form helpers",

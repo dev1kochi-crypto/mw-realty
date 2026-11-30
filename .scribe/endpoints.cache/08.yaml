@@ -719,6 +719,133 @@ endpoints:
     custom: []
     httpMethods:
       - GET
+    uri: 'api/properties/{slug}/demand'
+    metadata:
+      custom: []
+      groupName: Properties
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Buyer demand'
+      description: |-
+        The listing's Buyer Demand block, from anonymised, aggregated activity on MW Realty (searches,
+        saved searches, listing views, favourites, enquiries — counted as different browsers per day):
+        demand level for its segment (same type + bedrooms) against its city, last 30 days vs the 30
+        before, price benchmark, demand vs supply by bedrooms and price band, monthly trend, most
+        wanted amenities and key findings (`insights`, as keys + values for the page to word).
+        `available: false` when the listing has no city / community. Counts below `fewer_than` are null.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters:
+      slug:
+        custom: []
+        name: slug
+        description: ''
+        required: true
+        example: virella-2
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      slug: virella-2
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 404
+        content: '{"message": "Not found"}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/properties/{slug}/demand/summary'
+    metadata:
+      custom: []
+      groupName: Properties
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Buyer demand summary'
+      description: |-
+        The AI-written overview of the Buyer Demand figures, in the requested language: `source: ai`
+        with `summary` and `highlights`, or `source: rules` when AI is unavailable (show the key
+        findings instead). Cached per segment and language.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters:
+      slug:
+        custom: []
+        name: slug
+        description: ''
+        required: true
+        example: virella-2
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      slug: virella-2
+    queryParameters:
+      lang:
+        custom: []
+        name: lang
+        description: ''
+        required: false
+        example: en
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      lang: en
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"source": "ai", "summary": "Demand for 2-bedroom apartments in Dubai Marina is high…", "highlights": ["Searches up 35% on the previous 30 days"]}'
+        headers: []
+        description: ''
+      -
+        custom: []
+        status: 404
+        content: '{"message": "Not found"}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
     uri: api/compare
     metadata:
       custom: []

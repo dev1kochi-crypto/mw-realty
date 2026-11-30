@@ -1580,6 +1580,12 @@ header .mw-nav {
   margin: 0;
   padding: 0;
 }
+/* Arabic: the page stays LTR (no dir="rtl", see initLanguageSwitch), so mirror just the primary
+   nav order — Home sits on the right, followed leftward by Buy and Rent. DOM/Tab order is unchanged
+   (Home → Buy → Rent), which matches the right-to-left reading order. */
+.is-rtl header .mw-nav {
+  flex-direction: row-reverse;
+}
 @media (max-width: 1199px) {
   header .mw-nav {
     display: none;

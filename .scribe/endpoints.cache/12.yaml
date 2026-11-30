@@ -306,3 +306,103 @@ endpoints:
     controller: null
     method: null
     route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/chatbot/transcribe
+    metadata:
+      custom: []
+      groupName: 'AI Chat'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Speech to text (voice chat)'
+      description: |-
+        The chat's mic button and voice chat. Record what the user says (one spoken turn), upload it
+        here as `multipart/form-data`, and you get the words back as text. Then send that text with
+        `POST /api/chatbot/message` exactly like a typed message (same `conversation_id`, `language`).
+        Nothing is saved here and no AI reply is produced — this only converts speech to text.
+
+        - `text` is `""` when no clear speech was heard (silence / background noise): show
+          "Didn't catch that" and do not send a message.
+        - `503` means no speech service is available right now: hide or disable the mic and let the
+          user type instead.
+        - Limits: 15 recordings per minute and 300 per day per IP (`429` above that). Max 5 MB per
+          recording — keep turns short (under ~60 seconds).
+
+        Server side it tries Grok (xAI) speech-to-text first, then Groq Whisper, then Gemini — whichever
+        key is set in `.env` (`GROK_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`).
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: multipart/form-data
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      audio:
+        custom: []
+        name: audio
+        description: 'The recording: webm, ogg, m4a/mp4, mp3, wav or aac, max 5 MB. On iOS / Android record AAC in an .m4a (mp4) container.'
+        required: true
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      language:
+        custom: []
+        name: language
+        description: 'ISO-639-1 code of the chat language (the selected chat language, e.g. "en" or "ar") — a hint that improves accuracy; longer codes like "ar-AE" are cut to "ar".'
+        required: false
+        example: en
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      language: en
+    fileParameters:
+      audio: null
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"text": "Show me two bedroom apartments in Dubai Marina"}'
+        headers: []
+        description: ''
+      -
+        custom: []
+        status: 200
+        content: '{"text": ""}'
+        headers: []
+        description: 'No speech heard'
+      -
+        custom: []
+        status: 422
+        content: '{"message": "The audio field is required.", "errors": {"audio": ["The audio field is required."]}}'
+        headers: []
+        description: 'Missing or unsupported file'
+      -
+        custom: []
+        status: 429
+        content: '{"message": "Too Many Attempts."}'
+        headers: []
+        description: 'Too many recordings'
+      -
+        custom: []
+        status: 503
+        content: '{"text": null, "message": "Voice input is unavailable right now."}'
+        headers: []
+        description: 'Transcription unavailable'
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null

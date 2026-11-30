@@ -1,8 +1,5 @@
 name: 'Trust engine (CRM)'
-description: |-
-  **Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.
-
-  CRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`.
+description: "**Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.\r\n\r\nCRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`."
 endpoints:
   -
     custom: []
@@ -12,10 +9,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Trust engine (CRM)'
-      groupDescription: |-
-        **Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.
-
-        CRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`.
+      groupDescription: "**Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.\r\n\r\nCRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`."
       subgroup: Permits
       subgroupDescription: ''
       title: 'Validate a permit'
@@ -109,10 +103,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Trust engine (CRM)'
-      groupDescription: |-
-        **Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.
-
-        CRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`.
+      groupDescription: "**Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.\r\n\r\nCRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`."
       subgroup: Permits
       subgroupDescription: ''
       title: 'List listings by permit status'
@@ -180,10 +171,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Trust engine (CRM)'
-      groupDescription: |-
-        **Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.
-
-        CRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`.
+      groupDescription: "**Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.\r\n\r\nCRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`."
       subgroup: Permits
       subgroupDescription: ''
       title: "A listing's permit review"
@@ -229,10 +217,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Trust engine (CRM)'
-      groupDescription: |-
-        **Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.
-
-        CRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`.
+      groupDescription: "**Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.\r\n\r\nCRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`."
       subgroup: Permits
       subgroupDescription: ''
       title: 'Approve & publish'
@@ -276,10 +261,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Trust engine (CRM)'
-      groupDescription: |-
-        **Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.
-
-        CRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`.
+      groupDescription: "**Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.\r\n\r\nCRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`."
       subgroup: Permits
       subgroupDescription: ''
       title: 'Take a listing down'
@@ -323,10 +305,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Trust engine (CRM)'
-      groupDescription: |-
-        **Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.
-
-        CRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`.
+      groupDescription: "**Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.\r\n\r\nCRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`."
       subgroup: 'Listing review queue (Super Admin)'
       subgroupDescription: ''
       title: 'List review cases'
@@ -394,10 +373,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Trust engine (CRM)'
-      groupDescription: |-
-        **Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.
-
-        CRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`.
+      groupDescription: "**Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.\r\n\r\nCRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`."
       subgroup: 'Listing review queue (Super Admin)'
       subgroupDescription: ''
       title: 'A review case'
@@ -443,10 +419,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Trust engine (CRM)'
-      groupDescription: |-
-        **Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.
-
-        CRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`.
+      groupDescription: "**Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.\r\n\r\nCRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`."
       subgroup: 'Listing review queue (Super Admin)'
       subgroupDescription: ''
       title: 'Approve one listing'
@@ -516,10 +489,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Trust engine (CRM)'
-      groupDescription: |-
-        **Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.
-
-        CRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`.
+      groupDescription: "**Feature 2 — property authenticity and trust engine.** Automated screening flags listings for a **human review** — it never claims a listing is verified by AI: the same unit already listed by another agency (duplicate photos via image hashing, shown side by side with the price spread; the first listing stays live, newer ones wait), price far off the area, advert details not matching the permit, resubmitted listings. Super Admin approves or rejects each one. Permits are checked when a listing is created (`POST /api/crm/properties/permit/validate`) and reviewed in the permit queue.\r\n\r\nCRM endpoints: sign in with `POST /api/crm/auth/login` and send `Authorization: Bearer {token}`."
       subgroup: 'Listing review queue (Super Admin)'
       subgroupDescription: ''
       title: 'Reject one listing'

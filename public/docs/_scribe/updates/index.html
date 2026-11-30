@@ -104,6 +104,14 @@
                                             <a href="#ai-chat-property-matching-POSTapi-chatbot-message">Send a message</a>
                                         </li>
                                                                     </ul>
+                                                                                <li class="tocify-item level-2" data-unique="ai-chat-property-matching-voice-chat-mic">
+                                <a href="#ai-chat-property-matching-voice-chat-mic">Voice chat (mic)</a>
+                            </li>
+                                                            <ul id="tocify-subheader-ai-chat-property-matching-voice-chat-mic" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="ai-chat-property-matching-POSTapi-chatbot-transcribe">
+                                            <a href="#ai-chat-property-matching-POSTapi-chatbot-transcribe">Speech to text (voice chat)</a>
+                                        </li>
+                                                                    </ul>
                                                                         </ul>
                             </ul>
                     <ul id="tocify-header-property-details-new-sections" class="tocify-header">
@@ -345,7 +353,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: November 17, 2026</li>
+        <li>Last updated: November 30, 2026</li>
     </ul>
 </div>
 
@@ -353,7 +361,7 @@
     <div class="dark-box"></div>
     <div class="content">
         <h1 id="introduction">Introduction</h1>
-<p>Only the endpoints added or changed in the latest updates: AI chat &amp; matching, Property Details sections, calculators, cross-border compare, trust engine, listing automation, market demand.</p>
+<p>Only the endpoints added or changed in the latest updates: AI chat &amp; matching, voice chat, Property Details sections, calculators, cross-border compare, trust engine, listing automation, market demand.</p>
 <aside>
     <strong>Base URL</strong>: <code>https://mw.realty.mightywarnersdemo.com/</code>
 </aside>
@@ -372,6 +380,10 @@ under another feature. Everything else is unchanged — the complete references 
 <tr>
 <td>1 &amp; 5 · AI property matching + conversational assistant</td>
 <td><strong>AI chat &amp; property matching</strong></td>
+</tr>
+<tr>
+<td>New · Voice chat (speech → text)</td>
+<td><strong>AI chat &amp; property matching</strong> › Voice chat (mic)</td>
 </tr>
 <tr>
 <td>2 · Authenticity and trust engine</td>
@@ -493,8 +505,17 @@ Image fields (`image`, `images`, `avatar_url`, `logo_url` …) are absolute URLs
 <li>When a reply (or a <code>422</code>) has <code>details_required: true</code>, show the details form → <code>POST /api/chatbot/start</code>, then resend the message.</li>
 <li>"Clear chat" → <code>POST /api/chatbot/reset</code>.</li>
 </ol>
+<p><strong>Voice chat (new)</strong> — the mic button in the chat input, and hands-free voice chat:</p>
+<ol>
+<li>Tap the mic → record one spoken turn on the device (stop on tap, or after ~1.5 s of silence). On iOS / Android record AAC (.m4a); webm / ogg / wav / mp3 also work. Max 5 MB.</li>
+<li>Upload it → <code>POST /api/chatbot/transcribe</code> (<code>multipart/form-data</code>: <code>audio</code>, plus <code>language</code> = the selected chat language, e.g. <code>ar</code>). The reply is <code>{"text": "…"}</code>.</li>
+<li>Put <code>text</code> in the input (or send it straight away in voice-chat mode) → <code>POST /api/chatbot/message</code> as usual. If <code>text</code> is <code>""</code> nothing was heard — show "Didn't catch that" and don't send.</li>
+<li>Voice chat (optional): read the <code>reply</code> aloud with the device's own text-to-speech in the chat language, then start recording the next turn.</li>
+<li><code>503</code> → speech service unavailable: disable the mic and let the user type. Limits: 15 recordings/min and 300/day per IP (<code>429</code>).</li>
+</ol>
+<p>No chat API changed for voice — <code>message</code>, <code>start</code>, <code>session</code> and <code>reset</code> work exactly as before; voice only adds the transcribe step in front of <code>message</code>.</p>
 <p><strong>What is scored:</strong> budget, bedrooms, nearby places (school, metro, mall, beach, … — the places tagged on the listing), investment purpose, size, bathrooms, furnishing. Service charge, financing and commute are captured in <code>requirements</code> for the agent but are not in the listing data, so they are not scored. A loosely-worded place ("the Ranches area") falls back to its meaningful words, so it still finds Arabian Ranches.</p>
-<p><strong>Server setup (backend, <code>.env</code>):</strong> <code>CHATBOT_PROVIDER=groq</code> (default) or <code>gemini</code>; <code>GROQ_API_KEY</code> / <code>GROQ_MODEL</code> (default <code>openai/gpt-oss-120b</code>) or <code>GEMINI_API_KEY</code> / <code>GEMINI_MODEL</code>; optional <code>CHATBOT_NAME</code> (persona, default "Noor"). Without a key the chat answers with the <code>unavailable</code> text instead of failing. The chat languages and their fixed strings are in <code>config/chatbot.php</code>. Limits: 8 messages/min and 150/day per IP.</p>
+<p><strong>Server setup (backend, <code>.env</code>):</strong> <code>CHATBOT_PROVIDER=groq</code> (default), <code>grok</code> or <code>gemini</code>; <code>GROQ_API_KEY</code> / <code>GROQ_MODEL</code> (default <code>openai/gpt-oss-120b</code>), <code>GROK_API_KEY</code> / <code>GROK_MODEL</code> (also used for voice input) or <code>GEMINI_API_KEY</code> / <code>GEMINI_MODEL</code>; optional <code>CHATBOT_NAME</code> (persona, default "Noor"). Without a key the chat answers with the <code>unavailable</code> text instead of failing. The chat languages and their fixed strings are in <code>config/chatbot.php</code>. Limits: 8 messages/min and 150/day per IP.</p>
 <p><strong>Agent side:</strong> the captured brief and the transcript appear on the website lead in the CRM (<code>GET /api/crm/website-leads/{id}/insights</code>).</p>
 
                         <h2 id="ai-chat-property-matching-buyer-brief-for-the-agent-crm">Buyer brief for the agent (CRM)</h2>
@@ -1574,6 +1595,227 @@ conversation, and the cards are ranked against it — each has `match` with a 0-
 rental income, commute, …): <code>requirements</code> is everything captured so far in this
 conversation, and the cards are ranked against it — each has <code>match</code> with a 0-100 <code>score</code>
 (null when there's nothing to score on), <code>reasons</code> and <code>misses</code>.`</p>
+        </div>
+        </form>
+
+                                <h2 id="ai-chat-property-matching-voice-chat-mic">Voice chat (mic)</h2>
+                                                    <h2 id="ai-chat-property-matching-POSTapi-chatbot-transcribe">Speech to text (voice chat)</h2>
+
+<p>
+</p>
+
+<p>The chat's mic button and voice chat. Record what the user says (one spoken turn), upload it
+here as <code>multipart/form-data</code>, and you get the words back as text. Then send that text with
+<code>POST /api/chatbot/message</code> exactly like a typed message (same <code>conversation_id</code>, <code>language</code>).
+Nothing is saved here and no AI reply is produced — this only converts speech to text.</p>
+<ul>
+<li><code>text</code> is <code>""</code> when no clear speech was heard (silence / background noise): show
+"Didn't catch that" and do not send a message.</li>
+<li><code>503</code> means no speech service is available right now: hide or disable the mic and let the
+user type instead.</li>
+<li>Limits: 15 recordings per minute and 300 per day per IP (<code>429</code> above that). Max 5 MB per
+recording — keep turns short (under ~60 seconds).</li>
+</ul>
+<p>Server side it tries Grok (xAI) speech-to-text first, then Groq Whisper, then Gemini — whichever
+key is set in <code>.env</code> (<code>GROK_API_KEY</code>, <code>GROQ_API_KEY</code>, <code>GEMINI_API_KEY</code>).</p>
+
+<span id="example-requests-POSTapi-chatbot-transcribe">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "https://mw.realty.mightywarnersdemo.com/api/chatbot/transcribe" \
+    --header "Content-Type: multipart/form-data" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}" \
+    --form "language=en"\
+    --form "audio=@C:\Users\User\AppData\Local\Temp\php6C65.tmp" </code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/chatbot/transcribe"
+);
+
+const headers = {
+    "Content-Type": "multipart/form-data",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+const body = new FormData();
+body.append('language', 'en');
+body.append('audio', document.querySelector('input[name="audio"]').files[0]);
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-chatbot-transcribe">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;text&quot;: &quot;Show me two bedroom apartments in Dubai Marina&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, No speech heard):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;text&quot;: &quot;&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Missing or unsupported file):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The audio field is required.&quot;,
+    &quot;errors&quot;: {
+        &quot;audio&quot;: [
+            &quot;The audio field is required.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (429, Too many recordings):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Too Many Attempts.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (503, Transcription unavailable):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;text&quot;: null,
+    &quot;message&quot;: &quot;Voice input is unavailable right now.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-chatbot-transcribe" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-chatbot-transcribe"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-chatbot-transcribe"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-chatbot-transcribe" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-chatbot-transcribe">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-chatbot-transcribe" data-method="POST"
+      data-path="api/chatbot/transcribe"
+      data-authed="0"
+      data-hasfiles="1"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-chatbot-transcribe', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-chatbot-transcribe"
+                    onclick="tryItOut('POSTapi-chatbot-transcribe');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-chatbot-transcribe"
+                    onclick="cancelTryOut('POSTapi-chatbot-transcribe');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-chatbot-transcribe"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/chatbot/transcribe</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-chatbot-transcribe"
+               value="multipart/form-data"
+               data-component="header">
+    <br>
+<p>Example: <code>multipart/form-data</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-chatbot-transcribe"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="POSTapi-chatbot-transcribe"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>audio</code></b>&nbsp;&nbsp;
+<small>file</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="file" style="display: none"
+                              name="audio"                data-endpoint="POSTapi-chatbot-transcribe"
+               value=""
+               data-component="body">
+    <br>
+<p>The recording: webm, ogg, m4a/mp4, mp3, wav or aac, max 5 MB. On iOS / Android record AAC in an .m4a (mp4) container. Example: <code>C:\Users\User\AppData\Local\Temp\php6C65.tmp</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>language</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="language"                data-endpoint="POSTapi-chatbot-transcribe"
+               value="en"
+               data-component="body">
+    <br>
+<p>ISO-639-1 code of the chat language (the selected chat language, e.g. "en" or "ar") — a hint that improves accuracy; longer codes like "ar-AE" are cut to "ar". Example: <code>en</code></p>
         </div>
         </form>
 
@@ -5524,7 +5766,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
     --form "segment=residential"\
-    --form "file=@C:\Users\User\AppData\Local\Temp\php177C.tmp" </code></pre></div>
+    --form "file=@C:\Users\User\AppData\Local\Temp\php6ADC.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -5682,7 +5924,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>.xlsx, .xls or .csv, max 10 MB. Example: <code>C:\Users\User\AppData\Local\Temp\php177C.tmp</code></p>
+<p>.xlsx, .xls or .csv, max 10 MB. Example: <code>C:\Users\User\AppData\Local\Temp\php6ADC.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>segment</code></b>&nbsp;&nbsp;

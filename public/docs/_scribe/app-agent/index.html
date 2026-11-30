@@ -26,7 +26,7 @@
             </style>
 
     <script>
-        var tryItOutBaseUrl = "http://127.0.0.1:8000";
+        var tryItOutBaseUrl = "https://mw.realty.mightywarnersdemo.com/";
         var useCsrf = Boolean();
         var csrfUrl = "/sanctum/csrf-cookie";
     </script>
@@ -448,7 +448,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: October 23, 2026</li>
+        <li>Last updated: November 30, 2026</li>
     </ul>
 </div>
 
@@ -458,7 +458,7 @@
         <h1 id="introduction">Introduction</h1>
 <p>The CRM endpoints the MW Realty agent app calls, by app tab: Entry, Home, Leads, Add listing, Listings, More.</p>
 <aside>
-    <strong>Base URL</strong>: <code>http://127.0.0.1:8000</code>
+    <strong>Base URL</strong>: <code>https://mw.realty.mightywarnersdemo.com/</code>
 </aside>
 <p>Only the CRM endpoints the <strong>agent app's first release</strong> calls, filed under the app's tabs:
 <strong>Entry → Home → Leads → Add listing → Listings → More</strong>, plus <strong>Featured &amp; ads</strong> (featured
@@ -559,7 +559,7 @@ Every response (success and error) has the same shape:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/auth/login" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/auth/login" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -574,7 +574,7 @@ Every response (success and error) has the same shape:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/auth/login"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/auth/login"
 );
 
 const headers = {
@@ -794,7 +794,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/auth/login/verify-email" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/auth/login/verify-email" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -807,7 +807,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/auth/login/verify-email"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/auth/login/verify-email"
 );
 
 const headers = {
@@ -973,7 +973,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/auth/login/resend-email" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/auth/login/resend-email" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -985,7 +985,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/auth/login/resend-email"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/auth/login/resend-email"
 );
 
 const headers = {
@@ -1128,7 +1128,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/auth/login/two-factor" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/auth/login/two-factor" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -1141,7 +1141,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/auth/login/two-factor"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/auth/login/two-factor"
 );
 
 const headers = {
@@ -1314,7 +1314,7 @@ means KYC is still pending: only profile screens work until Super Admin approves
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/auth/me" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/auth/me" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -1322,7 +1322,7 @@ means KYC is still pending: only profile screens work until Super Admin approves
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/auth/me"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/auth/me"
 );
 
 const headers = {
@@ -1455,7 +1455,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/auth/logout" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/auth/logout" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -1463,7 +1463,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/auth/logout"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/auth/logout"
 );
 
 const headers = {
@@ -1590,7 +1590,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/account/two-factor" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/account/two-factor" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -1598,7 +1598,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/account/two-factor"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/account/two-factor"
 );
 
 const headers = {
@@ -1626,7 +1626,6 @@ fetch(url, {
     &quot;required&quot;: false,
     &quot;setup_required&quot;: true,
     &quot;can_skip&quot;: true,
-    &quot;company_enforced&quot;: false,
     &quot;recovery_codes_left&quot;: 0,
     &quot;trusted_devices&quot;: []
 }</code>
@@ -1733,7 +1732,7 @@ until the new one is confirmed.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/account/two-factor/setup" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/account/two-factor/setup" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -1745,7 +1744,7 @@ until the new one is confirmed.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/account/two-factor/setup"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/account/two-factor/setup"
 );
 
 const headers = {
@@ -1883,8 +1882,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </p>
 
 <p>The first code the authenticator app shows. Switches 2FA on and returns the recovery
-codes — show them once and ask the user to keep them safe. A company can pass
-<code>enforce: true</code> to make 2FA mandatory for every agent right away.</p>
+codes — show them once and ask the user to keep them safe.</p>
 
 <span id="example-requests-POSTapi-crm-account-two-factor-confirm">
 <blockquote>Example request:</blockquote>
@@ -1892,20 +1890,19 @@ codes — show them once and ask the user to keep them safe. A company can pass
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/account/two-factor/confirm" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/account/two-factor/confirm" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
     --data "{
-    \"code\": \"123456\",
-    \"enforce\": false
+    \"code\": \"123456\"
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/account/two-factor/confirm"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/account/two-factor/confirm"
 );
 
 const headers = {
@@ -1915,8 +1912,7 @@ const headers = {
 };
 
 let body = {
-    "code": "123456",
-    "enforce": false
+    "code": "123456"
 };
 
 fetch(url, {
@@ -2047,28 +2043,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <br>
 <p>Example: <code>123456</code></p>
         </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>enforce</code></b>&nbsp;&nbsp;
-<small>boolean</small>&nbsp;
-<i>optional</i> &nbsp;
- &nbsp;
-                <label data-endpoint="POSTapi-crm-account-two-factor-confirm" style="display: none">
-            <input type="radio" name="enforce"
-                   value="true"
-                   data-endpoint="POSTapi-crm-account-two-factor-confirm"
-                   data-component="body"             >
-            <code>true</code>
-        </label>
-        <label data-endpoint="POSTapi-crm-account-two-factor-confirm" style="display: none">
-            <input type="radio" name="enforce"
-                   value="false"
-                   data-endpoint="POSTapi-crm-account-two-factor-confirm"
-                   data-component="body"             >
-            <code>false</code>
-        </label>
-    <br>
-<p>Company only. Example: <code>false</code></p>
-        </div>
         </form>
 
                     <h2 id="entry-POSTapi-crm-account-two-factor-skip">Skip for now</h2>
@@ -2076,7 +2050,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>
 </p>
 
-<p>After sign-up, when 2FA isn't required by the agency — it can be turned on later.</p>
+<p>After sign-up, when 2FA isn't required (TWO_FACTOR_REQUIRED=false) — it can be set up later.</p>
 
 <span id="example-requests-POSTapi-crm-account-two-factor-skip">
 <blockquote>Example request:</blockquote>
@@ -2084,7 +2058,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/account/two-factor/skip" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/account/two-factor/skip" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -2092,7 +2066,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/account/two-factor/skip"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/account/two-factor/skip"
 );
 
 const headers = {
@@ -2220,7 +2194,7 @@ documents, SEO metadata, what's still missing and the public page preview.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/profile" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/profile" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -2228,7 +2202,7 @@ documents, SEO metadata, what's still missing and the public page preview.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/profile"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile"
 );
 
 const headers = {
@@ -2346,7 +2320,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/profile" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -2355,10 +2329,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "secondary_phone=i"\
     --form "whatsapp_number=y"\
     --form "city=v"\
-    --form "orn_expiry=2026-10-23T06:12:59"\
-    --form "adrec_license_expiry=2026-10-23T06:12:59"\
+    --form "orn_expiry=2026-11-30T05:56:44"\
+    --form "adrec_license_expiry=2026-11-30T05:56:44"\
     --form "other_license=d"\
-    --form "other_license_expiry=2026-10-23T06:12:59"\
+    --form "other_license_expiry=2026-11-30T05:56:44"\
     --form "position=l"\
     --form "linkedin_url=http://www.dickens.com/deserunt-aut-ab-provident-perspiciatis-quo-omnis-nostrum"\
     --form "spoken_languages[]=architecto"\
@@ -2368,15 +2342,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "nationality=m"\
     --form "emirates_id_no=i"\
     --form "passport_no=y"\
-    --form "passport_expiry=2026-10-23T06:12:59"\
+    --form "passport_expiry=2026-11-30T05:56:44"\
     --form "brn_number=v"\
     --form "affiliated_brokerage=d"\
     --form "trade_license_no=l"\
-    --form "trade_license_expiry=2026-10-23T06:12:59"\
+    --form "trade_license_expiry=2026-11-30T05:56:44"\
     --form "orn_number=j"\
     --form "adrec_license_no=n"\
     --form "trn_number=i"\
-    --form "trn_expiry=2026-10-23T06:12:59"\
+    --form "trn_expiry=2026-11-30T05:56:44"\
     --form "authorized_signatory_name=k"\
     --form "landline=h"\
     --form "office_address=w"\
@@ -2391,13 +2365,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "metadata[og_title]=s"\
     --form "metadata[og_description]=i"\
     --form "metadata[other_meta_tags]=architecto"\
-    --form "remove_metadata_og_image="\
-    --form "metadata_og_image=@C:\Users\User\AppData\Local\Temp\phpFF72.tmp" </code></pre></div>
+    --form "remove_metadata_og_image=1"\
+    --form "metadata_og_image=@C:\Users\User\AppData\Local\Temp\phpE89D.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/profile"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile"
 );
 
 const headers = {
@@ -2412,10 +2386,10 @@ body.append('public_email', 'zbailey@example.net');
 body.append('secondary_phone', 'i');
 body.append('whatsapp_number', 'y');
 body.append('city', 'v');
-body.append('orn_expiry', '2026-10-23T06:12:59');
-body.append('adrec_license_expiry', '2026-10-23T06:12:59');
+body.append('orn_expiry', '2026-11-30T05:56:44');
+body.append('adrec_license_expiry', '2026-11-30T05:56:44');
 body.append('other_license', 'd');
-body.append('other_license_expiry', '2026-10-23T06:12:59');
+body.append('other_license_expiry', '2026-11-30T05:56:44');
 body.append('position', 'l');
 body.append('linkedin_url', 'http://www.dickens.com/deserunt-aut-ab-provident-perspiciatis-quo-omnis-nostrum');
 body.append('spoken_languages[]', 'architecto');
@@ -2425,15 +2399,15 @@ body.append('company_name', 'z');
 body.append('nationality', 'm');
 body.append('emirates_id_no', 'i');
 body.append('passport_no', 'y');
-body.append('passport_expiry', '2026-10-23T06:12:59');
+body.append('passport_expiry', '2026-11-30T05:56:44');
 body.append('brn_number', 'v');
 body.append('affiliated_brokerage', 'd');
 body.append('trade_license_no', 'l');
-body.append('trade_license_expiry', '2026-10-23T06:12:59');
+body.append('trade_license_expiry', '2026-11-30T05:56:44');
 body.append('orn_number', 'j');
 body.append('adrec_license_no', 'n');
 body.append('trn_number', 'i');
-body.append('trn_expiry', '2026-10-23T06:12:59');
+body.append('trn_expiry', '2026-11-30T05:56:44');
 body.append('authorized_signatory_name', 'k');
 body.append('landline', 'h');
 body.append('office_address', 'w');
@@ -2448,7 +2422,7 @@ body.append('metadata[canonical_url]', 'https://www.hirthe.com/commodi-incidunt-
 body.append('metadata[og_title]', 's');
 body.append('metadata[og_description]', 'i');
 body.append('metadata[other_meta_tags]', 'architecto');
-body.append('remove_metadata_og_image', '');
+body.append('remove_metadata_og_image', '1');
 body.append('metadata_og_image', document.querySelector('input[name="metadata_og_image"]').files[0]);
 
 fetch(url, {
@@ -2612,10 +2586,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="orn_expiry"                data-endpoint="POSTapi-crm-profile"
-               value="2026-10-23T06:12:59"
+               value="2026-11-30T05:56:44"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-10-23T06:12:59</code></p>
+<p>Must be a valid date. Example: <code>2026-11-30T05:56:44</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>adrec_license_expiry</code></b>&nbsp;&nbsp;
@@ -2624,10 +2598,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="adrec_license_expiry"                data-endpoint="POSTapi-crm-profile"
-               value="2026-10-23T06:12:59"
+               value="2026-11-30T05:56:44"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-10-23T06:12:59</code></p>
+<p>Must be a valid date. Example: <code>2026-11-30T05:56:44</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>other_license</code></b>&nbsp;&nbsp;
@@ -2648,10 +2622,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="other_license_expiry"                data-endpoint="POSTapi-crm-profile"
-               value="2026-10-23T06:12:59"
+               value="2026-11-30T05:56:44"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-10-23T06:12:59</code></p>
+<p>Must be a valid date. Example: <code>2026-11-30T05:56:44</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>position</code></b>&nbsp;&nbsp;
@@ -2806,10 +2780,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="passport_expiry"                data-endpoint="POSTapi-crm-profile"
-               value="2026-10-23T06:12:59"
+               value="2026-11-30T05:56:44"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-10-23T06:12:59</code></p>
+<p>Must be a valid date. Example: <code>2026-11-30T05:56:44</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>brn_number</code></b>&nbsp;&nbsp;
@@ -2854,10 +2828,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="trade_license_expiry"                data-endpoint="POSTapi-crm-profile"
-               value="2026-10-23T06:12:59"
+               value="2026-11-30T05:56:44"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-10-23T06:12:59</code></p>
+<p>Must be a valid date. Example: <code>2026-11-30T05:56:44</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>orn_number</code></b>&nbsp;&nbsp;
@@ -2902,10 +2876,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="trn_expiry"                data-endpoint="POSTapi-crm-profile"
-               value="2026-10-23T06:12:59"
+               value="2026-11-30T05:56:44"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-10-23T06:12:59</code></p>
+<p>Must be a valid date. Example: <code>2026-11-30T05:56:44</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>authorized_signatory_name</code></b>&nbsp;&nbsp;
@@ -3109,7 +3083,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpFF72.tmp</code></p>
+<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpE89D.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>remove_metadata_og_image</code></b>&nbsp;&nbsp;
@@ -3131,7 +3105,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
         </form>
 
@@ -3148,16 +3122,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/profile/avatar" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/avatar" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
-    --form "avatar=@C:\Users\User\AppData\Local\Temp\phpFF84.tmp" </code></pre></div>
+    --form "avatar=@C:\Users\User\AppData\Local\Temp\phpE8AF.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/profile/avatar"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/avatar"
 );
 
 const headers = {
@@ -3273,7 +3247,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Example: <code>C:\Users\User\AppData\Local\Temp\phpFF84.tmp</code></p>
+<p>Example: <code>C:\Users\User\AppData\Local\Temp\phpE8AF.tmp</code></p>
         </div>
         </form>
 
@@ -3290,7 +3264,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/crm/profile/avatar" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/avatar" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -3298,7 +3272,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/profile/avatar"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/avatar"
 );
 
 const headers = {
@@ -3416,7 +3390,7 @@ Picking one only fills the text; it never links the account to the agency.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/profile/brokerages?q=prime&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/profile/brokerages?q=prime&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -3424,7 +3398,7 @@ Picking one only fills the text; it never links the account to the agency.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/profile/brokerages"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/brokerages"
 );
 
 const params = {
@@ -3573,7 +3547,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/profile/documents/architecto" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/profile/documents/architecto" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -3581,7 +3555,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/profile/documents/architecto"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/documents/architecto"
 );
 
 const headers = {
@@ -3711,16 +3685,16 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/profile/documents/architecto" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/documents/architecto" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
-    --form "document=@C:\Users\User\AppData\Local\Temp\phpFF95.tmp" </code></pre></div>
+    --form "document=@C:\Users\User\AppData\Local\Temp\phpE8C1.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/profile/documents/architecto"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/documents/architecto"
 );
 
 const headers = {
@@ -3849,7 +3823,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Example: <code>C:\Users\User\AppData\Local\Temp\phpFF95.tmp</code></p>
+<p>Example: <code>C:\Users\User\AppData\Local\Temp\phpE8C1.tmp</code></p>
         </div>
         </form>
 
@@ -3866,7 +3840,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/crm/profile/documents/architecto" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/documents/architecto" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -3874,7 +3848,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/profile/documents/architecto"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/documents/architecto"
 );
 
 const headers = {
@@ -4004,7 +3978,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/profile/submit" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/submit" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -4012,7 +3986,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/profile/submit"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/submit"
 );
 
 const headers = {
@@ -4142,7 +4116,7 @@ Admin: top partners), alerts and shortcuts.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/dashboard" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/dashboard" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -4150,7 +4124,7 @@ Admin: top partners), alerts and shortcuts.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/dashboard"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/dashboard"
 );
 
 const headers = {
@@ -4272,7 +4246,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/leads?search=sara&amp;q=marina&amp;stage_id=3&amp;source_id=2&amp;tag_id=5&amp;status=active&amp;agent_id=14&amp;owner_id=12&amp;date_from=2026-01-01&amp;date_to=2026-01-31&amp;quick=last_7d&amp;sort=received&amp;dir=desc&amp;per_page=25&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/leads?search=sara&amp;q=marina&amp;stage_id=3&amp;source_id=2&amp;tag_id=5&amp;status=active&amp;agent_id=14&amp;owner_id=12&amp;date_from=2026-01-01&amp;date_to=2026-01-31&amp;quick=last_7d&amp;sort=received&amp;dir=desc&amp;per_page=25&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -4280,7 +4254,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/leads"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads"
 );
 
 const params = {
@@ -4601,7 +4575,7 @@ lead import still running. Owner / stage / source / tag filter options page thro
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/leads/meta" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/leads/meta" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -4609,7 +4583,7 @@ lead import still running. Owner / stage / source / tag filter options page thro
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/leads/meta"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/meta"
 );
 
 const headers = {
@@ -4727,7 +4701,7 @@ load the <code>next_page</code> on scroll).</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/leads/options/stages?search=view&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/leads/options/stages?id=23&amp;search=view&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -4735,10 +4709,11 @@ load the <code>next_page</code> on scroll).</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/leads/options/stages"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/options/stages"
 );
 
 const params = {
+    "id": "23",
     "search": "view",
     "page": "1",
 };
@@ -4877,6 +4852,18 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
                                     <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="GETapi-crm-leads-options--type-"
+               value="23"
+               data-component="query">
+    <br>
+<p>Only this item — resolves a preset filter's label. Example: <code>23</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
@@ -4919,7 +4906,7 @@ list. Website activity loads separately (<code>GET /leads/{id}/insights/summary<
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/leads/564" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -4927,7 +4914,7 @@ list. Website activity loads separately (<code>GET /leads/{id}/insights/summary<
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/leads/564"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5"
 );
 
 const headers = {
@@ -5032,15 +5019,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>integer</small>&nbsp;
  &nbsp;
  &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="GETapi-crm-leads--id-"
-               value="564"
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="GETapi-crm-leads--id-"
+               value="5"
                data-component="url">
     <br>
-<p>The ID of the lead. Example: <code>564</code></p>
+<p>The ID of the lead. Example: <code>5</code></p>
             </div>
                     </form>
 
@@ -5058,7 +5045,7 @@ to another account) is Super Admin only.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://127.0.0.1:8000/api/crm/leads/564" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -5075,7 +5062,7 @@ to another account) is Super Admin only.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/leads/564"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5"
 );
 
 const headers = {
@@ -5199,15 +5186,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>integer</small>&nbsp;
  &nbsp;
  &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="PATCHapi-crm-leads--id-"
-               value="564"
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="PATCHapi-crm-leads--id-"
+               value="5"
                data-component="url">
     <br>
-<p>The ID of the lead. Example: <code>564</code></p>
+<p>The ID of the lead. Example: <code>5</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -5297,7 +5284,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/crm/leads/564/stage" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5/stage" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -5309,7 +5296,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/leads/564/stage"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5/stage"
 );
 
 const headers = {
@@ -5433,15 +5420,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>integer</small>&nbsp;
  &nbsp;
  &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="PUTapi-crm-leads--id--stage"
-               value="564"
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="PUTapi-crm-leads--id--stage"
+               value="5"
                data-component="url">
     <br>
-<p>The ID of the lead. Example: <code>564</code></p>
+<p>The ID of the lead. Example: <code>5</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -5471,7 +5458,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/crm/leads/564/tags" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5/tags" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -5486,7 +5473,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/leads/564/tags"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5/tags"
 );
 
 const headers = {
@@ -5615,15 +5602,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>integer</small>&nbsp;
  &nbsp;
  &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="PUTapi-crm-leads--id--tags"
-               value="564"
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="PUTapi-crm-leads--id--tags"
+               value="5"
                data-component="url">
     <br>
-<p>The ID of the lead. Example: <code>564</code></p>
+<p>The ID of the lead. Example: <code>5</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -5656,7 +5643,7 @@ back to agency level. Options come from the lead's <code>assignment.agent_option
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/leads/564/assign" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5/assign" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -5669,7 +5656,7 @@ back to agency level. Options come from the lead's <code>assignment.agent_option
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/leads/564/assign"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5/assign"
 );
 
 const headers = {
@@ -5790,15 +5777,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>integer</small>&nbsp;
  &nbsp;
  &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="POSTapi-crm-leads--id--assign"
-               value="564"
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="POSTapi-crm-leads--id--assign"
+               value="5"
                data-component="url">
     <br>
-<p>The ID of the lead. Example: <code>564</code></p>
+<p>The ID of the lead. Example: <code>5</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -5840,7 +5827,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/leads/564/contacts" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5/contacts" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -5854,7 +5841,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/leads/564/contacts"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5/contacts"
 );
 
 const headers = {
@@ -5975,15 +5962,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>integer</small>&nbsp;
  &nbsp;
  &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="POSTapi-crm-leads--id--contacts"
-               value="564"
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="POSTapi-crm-leads--id--contacts"
+               value="5"
                data-component="url">
     <br>
-<p>The ID of the lead. Example: <code>564</code></p>
+<p>The ID of the lead. Example: <code>5</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -6037,7 +6024,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/crm/leads/564/contacts/564/primary" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5/contacts/564/primary" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -6045,7 +6032,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/leads/564/contacts/564/primary"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5/contacts/564/primary"
 );
 
 const headers = {
@@ -6160,15 +6147,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>integer</small>&nbsp;
  &nbsp;
  &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="PUTapi-crm-leads--id--contacts--contactId--primary"
-               value="564"
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="PUTapi-crm-leads--id--contacts--contactId--primary"
+               value="5"
                data-component="url">
     <br>
-<p>The ID of the lead. Example: <code>564</code></p>
+<p>The ID of the lead. Example: <code>5</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>contactId</code></b>&nbsp;&nbsp;
@@ -6197,7 +6184,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/leads/564/notes" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5/notes" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -6209,7 +6196,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/leads/564/notes"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/leads/5/notes"
 );
 
 const headers = {
@@ -6334,15 +6321,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>integer</small>&nbsp;
  &nbsp;
  &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="POSTapi-crm-leads--id--notes"
-               value="564"
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="POSTapi-crm-leads--id--notes"
+               value="5"
                data-component="url">
     <br>
-<p>The ID of the lead. Example: <code>564</code></p>
+<p>The ID of the lead. Example: <code>5</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -6378,7 +6365,7 @@ is approved; 422 once the plan's property limit is reached.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/properties/create?segment=residential" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/properties/create?segment=residential" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -6386,7 +6373,7 @@ is approved; 422 once the plan's property limit is reached.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/create"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/create"
 );
 
 const params = {
@@ -6523,7 +6510,7 @@ see App\Http\Requests\PropertyRequest. Plan limits are enforced here.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/properties" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -6538,7 +6525,7 @@ see App\Http\Requests\PropertyRequest. Plan limits are enforced here.</p>
     --form "reference_no=n"\
     --form "rera_id=g"\
     --form "permit_number=z"\
-    --form "permit_expires_at=2026-10-23"\
+    --form "permit_expires_at=2026-11-30"\
     --form "permit_verification_url=http://rempel.com/sunt-nihil-accusantium-harum-mollitia"\
     --form "postal_code=k"\
     --form "latitude=-89"\
@@ -6554,14 +6541,14 @@ see App\Http\Requests\PropertyRequest. Plan limits are enforced here.</p>
     --form "property_attributes[]=l"\
     --form "rental_period=v"\
     --form "permit_type=rera"\
-    --form "permit_city=al_ain"\
+    --form "permit_city=other"\
     --form "permit_token=q"\
     --form "availability=immediately"\
-    --form "available_dates[]=2026-10-23"\
+    --form "available_dates[]=2026-11-30"\
     --form "developer=w"\
     --form "unit_number=r"\
     --form "owner_name=s"\
-    --form "upgraded="\
+    --form "upgraded=1"\
     --form "video_tour_url=https://www.bauch.com/omnis-autem-et-consequatur"\
     --form "cheques=4"\
     --form "year_built=16"\
@@ -6573,7 +6560,7 @@ see App\Http\Requests\PropertyRequest. Plan limits are enforced here.</p>
     --form "virtual_tour_url=http://www.glover.biz/"\
     --form "view=v"\
     --form "nearby_places[]=16"\
-    --form "published_at=2026-10-23T06:13:00"\
+    --form "published_at=2026-11-30T05:56:45"\
     --form "order_index=39"\
     --form "metadata[meta_title]=g"\
     --form "metadata[meta_description]=z"\
@@ -6593,18 +6580,18 @@ see App\Http\Requests\PropertyRequest. Plan limits are enforced here.</p>
     --form "floor_plans[][size_to]=89"\
     --form "floor_plans[][existing_image]=architecto"\
     --form "segment=residential"\
-    --form "permit_qr=@C:\Users\User\AppData\Local\Temp\php14C.tmp" \
-    --form "image=@C:\Users\User\AppData\Local\Temp\php14D.tmp" \
-    --form "brochure=@C:\Users\User\AppData\Local\Temp\php14E.tmp" \
-    --form "images[]=@C:\Users\User\AppData\Local\Temp\php14F.tmp" \
-    --form "floor_plan_file=@C:\Users\User\AppData\Local\Temp\php150.tmp" \
-    --form "metadata_og_image=@C:\Users\User\AppData\Local\Temp\php151.tmp" \
-    --form "floor_plans[][image]=@C:\Users\User\AppData\Local\Temp\php152.tmp" </code></pre></div>
+    --form "permit_qr=@C:\Users\User\AppData\Local\Temp\phpE98D.tmp" \
+    --form "image=@C:\Users\User\AppData\Local\Temp\phpE98E.tmp" \
+    --form "brochure=@C:\Users\User\AppData\Local\Temp\phpE99E.tmp" \
+    --form "images[]=@C:\Users\User\AppData\Local\Temp\phpE99F.tmp" \
+    --form "floor_plan_file=@C:\Users\User\AppData\Local\Temp\phpE9A0.tmp" \
+    --form "metadata_og_image=@C:\Users\User\AppData\Local\Temp\phpE9A1.tmp" \
+    --form "floor_plans[][image]=@C:\Users\User\AppData\Local\Temp\phpE9A2.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties"
 );
 
 const headers = {
@@ -6625,7 +6612,7 @@ body.append('slug', 'b');
 body.append('reference_no', 'n');
 body.append('rera_id', 'g');
 body.append('permit_number', 'z');
-body.append('permit_expires_at', '2026-10-23');
+body.append('permit_expires_at', '2026-11-30');
 body.append('permit_verification_url', 'http://rempel.com/sunt-nihil-accusantium-harum-mollitia');
 body.append('postal_code', 'k');
 body.append('latitude', '-89');
@@ -6641,14 +6628,14 @@ body.append('easy_access[]', 'w');
 body.append('property_attributes[]', 'l');
 body.append('rental_period', 'v');
 body.append('permit_type', 'rera');
-body.append('permit_city', 'al_ain');
+body.append('permit_city', 'other');
 body.append('permit_token', 'q');
 body.append('availability', 'immediately');
-body.append('available_dates[]', '2026-10-23');
+body.append('available_dates[]', '2026-11-30');
 body.append('developer', 'w');
 body.append('unit_number', 'r');
 body.append('owner_name', 's');
-body.append('upgraded', '');
+body.append('upgraded', '1');
 body.append('video_tour_url', 'https://www.bauch.com/omnis-autem-et-consequatur');
 body.append('cheques', '4');
 body.append('year_built', '16');
@@ -6660,7 +6647,7 @@ body.append('security_deposit', '19');
 body.append('virtual_tour_url', 'http://www.glover.biz/');
 body.append('view', 'v');
 body.append('nearby_places[]', '16');
-body.append('published_at', '2026-10-23T06:13:00');
+body.append('published_at', '2026-11-30T05:56:45');
 body.append('order_index', '39');
 body.append('metadata[meta_title]', 'g');
 body.append('metadata[meta_description]', 'z');
@@ -6936,7 +6923,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="b"
                data-component="body">
     <br>
-<p>Must contain only letters, numbers, dashes and underscores. Must not be greater than 255 characters. Example: <code>b</code></p>
+<p>Must contain only letters, numbers, dashes and underscores. Must not be greater than 200 characters. Example: <code>b</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>reference_no</code></b>&nbsp;&nbsp;
@@ -6981,10 +6968,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="permit_expires_at"                data-endpoint="POSTapi-crm-properties"
-               value="2026-10-23"
+               value="2026-11-30"
                data-component="body">
     <br>
-<p>Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-10-23</code></p>
+<p>Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-11-30</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>permit_qr</code></b>&nbsp;&nbsp;
@@ -6996,7 +6983,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 2048 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\php14C.tmp</code></p>
+<p>Must be an image. Must not be greater than 2048 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpE98D.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>permit_verification_url</code></b>&nbsp;&nbsp;
@@ -7116,7 +7103,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\php14D.tmp</code></p>
+<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpE98E.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_alt</code></b>&nbsp;&nbsp;
@@ -7140,7 +7127,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 20480 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\php14E.tmp</code></p>
+<p>Must be a file. Must not be greater than 20480 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpE99E.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>images</code></b>&nbsp;&nbsp;
@@ -7231,10 +7218,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="permit_city"                data-endpoint="POSTapi-crm-properties"
-               value="al_ain"
+               value="other"
                data-component="body">
     <br>
-<p>Example: <code>al_ain</code></p>
+<p>Example: <code>other</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>al_ain</code></li> <li><code>other</code></li></ul>
         </div>
@@ -7334,7 +7321,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>video_tour_url</code></b>&nbsp;&nbsp;
@@ -7512,7 +7499,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\php152.tmp</code></p>
+<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpE9A2.tmp</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>existing_image</code></b>&nbsp;&nbsp;
@@ -7538,7 +7525,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\php150.tmp</code></p>
+<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpE9A0.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>nearby_places</code></b>&nbsp;&nbsp;
@@ -7561,10 +7548,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="published_at"                data-endpoint="POSTapi-crm-properties"
-               value="2026-10-23T06:13:00"
+               value="2026-11-30T05:56:45"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-10-23T06:13:00</code></p>
+<p>Must be a valid date. Example: <code>2026-11-30T05:56:45</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>order_index</code></b>&nbsp;&nbsp;
@@ -7684,7 +7671,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\php151.tmp</code></p>
+<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpE9A1.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>listing_type</code></b>&nbsp;&nbsp;
@@ -7785,7 +7772,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/properties/agent-options?search=sara&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/properties/agent-options?search=sara&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -7793,7 +7780,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/agent-options"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/agent-options"
 );
 
 const params = {
@@ -7942,7 +7929,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/properties/nearby-places?type=school" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/properties/nearby-places?type=school" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -7950,7 +7937,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/nearby-places"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/nearby-places"
 );
 
 const params = {
@@ -8087,7 +8074,7 @@ form posts back on save (<code>permit_token</code>, see PermitVerifier).</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/properties/permit/validate" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/permit/validate" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -8103,7 +8090,7 @@ form posts back on save (<code>permit_token</code>, see PermitVerifier).</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/permit/validate"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/permit/validate"
 );
 
 const headers = {
@@ -8302,7 +8289,7 @@ review counts, plan usage and premium quota.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/properties?segment=residential&amp;q=marina&amp;agent=12&amp;listing=rent&amp;status=active&amp;premium=&amp;review=pending&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/properties?segment=residential&amp;q=marina&amp;agent=12&amp;listing=rent&amp;status=active&amp;premium=&amp;review=pending&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -8310,7 +8297,7 @@ review counts, plan usage and premium quota.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties"
 );
 
 const params = {
@@ -8548,7 +8535,7 @@ and nearby places, agent, listing info and SEO.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/properties/82" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -8556,7 +8543,7 @@ and nearby places, agent, listing info and SEO.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/82"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82"
 );
 
 const headers = {
@@ -8686,7 +8673,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/properties/82/toggle-status" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/toggle-status" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -8694,7 +8681,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/82/toggle-status"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/toggle-status"
 );
 
 const headers = {
@@ -8825,7 +8812,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/properties/82/edit" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/edit" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -8833,7 +8820,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/82/edit"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/edit"
 );
 
 const headers = {
@@ -8964,7 +8951,7 @@ verified / approved permit keep their saved values, whatever is posted.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/crm/properties/82" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -8979,7 +8966,7 @@ verified / approved permit keep their saved values, whatever is posted.</p>
     --form "reference_no=n"\
     --form "rera_id=g"\
     --form "permit_number=z"\
-    --form "permit_expires_at=2026-10-23"\
+    --form "permit_expires_at=2026-11-30"\
     --form "permit_verification_url=http://rempel.com/sunt-nihil-accusantium-harum-mollitia"\
     --form "postal_code=k"\
     --form "latitude=-89"\
@@ -8995,14 +8982,14 @@ verified / approved permit keep their saved values, whatever is posted.</p>
     --form "property_attributes[]=l"\
     --form "rental_period=v"\
     --form "permit_type=dtcm"\
-    --form "permit_city=other"\
+    --form "permit_city=al_ain"\
     --form "permit_token=q"\
     --form "availability=from_date"\
-    --form "available_dates[]=2026-10-23"\
+    --form "available_dates[]=2026-11-30"\
     --form "developer=w"\
     --form "unit_number=r"\
     --form "owner_name=s"\
-    --form "upgraded="\
+    --form "upgraded=1"\
     --form "video_tour_url=https://www.bauch.com/omnis-autem-et-consequatur"\
     --form "cheques=4"\
     --form "year_built=16"\
@@ -9014,7 +9001,7 @@ verified / approved permit keep their saved values, whatever is posted.</p>
     --form "virtual_tour_url=http://www.glover.biz/"\
     --form "view=v"\
     --form "nearby_places[]=16"\
-    --form "published_at=2026-10-23T06:13:00"\
+    --form "published_at=2026-11-30T05:56:45"\
     --form "order_index=39"\
     --form "metadata[meta_title]=g"\
     --form "metadata[meta_description]=z"\
@@ -9033,18 +9020,18 @@ verified / approved permit keep their saved values, whatever is posted.</p>
     --form "floor_plans[][size_from]=61"\
     --form "floor_plans[][size_to]=89"\
     --form "floor_plans[][existing_image]=architecto"\
-    --form "permit_qr=@C:\Users\User\AppData\Local\Temp\php1D0.tmp" \
-    --form "image=@C:\Users\User\AppData\Local\Temp\php1D1.tmp" \
-    --form "brochure=@C:\Users\User\AppData\Local\Temp\php1D2.tmp" \
-    --form "images[]=@C:\Users\User\AppData\Local\Temp\php1D3.tmp" \
-    --form "floor_plan_file=@C:\Users\User\AppData\Local\Temp\php1D4.tmp" \
-    --form "metadata_og_image=@C:\Users\User\AppData\Local\Temp\php1D5.tmp" \
-    --form "floor_plans[][image]=@C:\Users\User\AppData\Local\Temp\php1D6.tmp" </code></pre></div>
+    --form "permit_qr=@C:\Users\User\AppData\Local\Temp\phpEA11.tmp" \
+    --form "image=@C:\Users\User\AppData\Local\Temp\phpEA12.tmp" \
+    --form "brochure=@C:\Users\User\AppData\Local\Temp\phpEA13.tmp" \
+    --form "images[]=@C:\Users\User\AppData\Local\Temp\phpEA14.tmp" \
+    --form "floor_plan_file=@C:\Users\User\AppData\Local\Temp\phpEA15.tmp" \
+    --form "metadata_og_image=@C:\Users\User\AppData\Local\Temp\phpEA16.tmp" \
+    --form "floor_plans[][image]=@C:\Users\User\AppData\Local\Temp\phpEA26.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/82"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82"
 );
 
 const headers = {
@@ -9065,7 +9052,7 @@ body.append('slug', 'b');
 body.append('reference_no', 'n');
 body.append('rera_id', 'g');
 body.append('permit_number', 'z');
-body.append('permit_expires_at', '2026-10-23');
+body.append('permit_expires_at', '2026-11-30');
 body.append('permit_verification_url', 'http://rempel.com/sunt-nihil-accusantium-harum-mollitia');
 body.append('postal_code', 'k');
 body.append('latitude', '-89');
@@ -9081,14 +9068,14 @@ body.append('easy_access[]', 'w');
 body.append('property_attributes[]', 'l');
 body.append('rental_period', 'v');
 body.append('permit_type', 'dtcm');
-body.append('permit_city', 'other');
+body.append('permit_city', 'al_ain');
 body.append('permit_token', 'q');
 body.append('availability', 'from_date');
-body.append('available_dates[]', '2026-10-23');
+body.append('available_dates[]', '2026-11-30');
 body.append('developer', 'w');
 body.append('unit_number', 'r');
 body.append('owner_name', 's');
-body.append('upgraded', '');
+body.append('upgraded', '1');
 body.append('video_tour_url', 'https://www.bauch.com/omnis-autem-et-consequatur');
 body.append('cheques', '4');
 body.append('year_built', '16');
@@ -9100,7 +9087,7 @@ body.append('security_deposit', '19');
 body.append('virtual_tour_url', 'http://www.glover.biz/');
 body.append('view', 'v');
 body.append('nearby_places[]', '16');
-body.append('published_at', '2026-10-23T06:13:00');
+body.append('published_at', '2026-11-30T05:56:45');
 body.append('order_index', '39');
 body.append('metadata[meta_title]', 'g');
 body.append('metadata[meta_description]', 'z');
@@ -9388,7 +9375,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="b"
                data-component="body">
     <br>
-<p>Must contain only letters, numbers, dashes and underscores. Must not be greater than 255 characters. Example: <code>b</code></p>
+<p>Must contain only letters, numbers, dashes and underscores. Must not be greater than 200 characters. Example: <code>b</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>reference_no</code></b>&nbsp;&nbsp;
@@ -9433,10 +9420,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="permit_expires_at"                data-endpoint="PUTapi-crm-properties--id-"
-               value="2026-10-23"
+               value="2026-11-30"
                data-component="body">
     <br>
-<p>Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-10-23</code></p>
+<p>Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-11-30</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>permit_qr</code></b>&nbsp;&nbsp;
@@ -9448,7 +9435,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 2048 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\php1D0.tmp</code></p>
+<p>Must be an image. Must not be greater than 2048 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpEA11.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>permit_verification_url</code></b>&nbsp;&nbsp;
@@ -9568,7 +9555,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\php1D1.tmp</code></p>
+<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpEA12.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_alt</code></b>&nbsp;&nbsp;
@@ -9592,7 +9579,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 20480 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\php1D2.tmp</code></p>
+<p>Must be a file. Must not be greater than 20480 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpEA13.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>images</code></b>&nbsp;&nbsp;
@@ -9683,10 +9670,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="permit_city"                data-endpoint="PUTapi-crm-properties--id-"
-               value="other"
+               value="al_ain"
                data-component="body">
     <br>
-<p>Example: <code>other</code></p>
+<p>Example: <code>al_ain</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>al_ain</code></li> <li><code>other</code></li></ul>
         </div>
@@ -9786,7 +9773,7 @@ Must be one of:
             <code>false</code>
         </label>
     <br>
-<p>Example: <code>false</code></p>
+<p>Example: <code>true</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>video_tour_url</code></b>&nbsp;&nbsp;
@@ -9964,7 +9951,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\php1D6.tmp</code></p>
+<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpEA26.tmp</code></p>
                     </div>
                                                                 <div style="margin-left: 14px; clear: unset;">
                         <b style="line-height: 2;"><code>existing_image</code></b>&nbsp;&nbsp;
@@ -9990,7 +9977,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\php1D4.tmp</code></p>
+<p>Must be a file. Must not be greater than 10240 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpEA15.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>nearby_places</code></b>&nbsp;&nbsp;
@@ -10013,10 +10000,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="published_at"                data-endpoint="PUTapi-crm-properties--id-"
-               value="2026-10-23T06:13:00"
+               value="2026-11-30T05:56:45"
                data-component="body">
     <br>
-<p>Must be a valid date. Example: <code>2026-10-23T06:13:00</code></p>
+<p>Must be a valid date. Example: <code>2026-11-30T05:56:45</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>order_index</code></b>&nbsp;&nbsp;
@@ -10136,7 +10123,7 @@ Must be one of:
                value=""
                data-component="body">
     <br>
-<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\php1D5.tmp</code></p>
+<p>Must be an image. Must not be greater than 4096 kilobytes. Example: <code>C:\Users\User\AppData\Local\Temp\phpEA16.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>listing_type</code></b>&nbsp;&nbsp;
@@ -10225,7 +10212,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/properties/82/images/reorder" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/images/reorder" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -10241,7 +10228,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/82/images/reorder"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/images/reorder"
 );
 
 const headers = {
@@ -10394,7 +10381,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/crm/properties/82/images/564" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/images/564" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -10402,7 +10389,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/82/images/564"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/images/564"
 );
 
 const headers = {
@@ -10545,7 +10532,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/properties/82/sale-leads?q=sara&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/sale-leads?q=sara&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -10553,7 +10540,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/82/sale-leads"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/sale-leads"
 );
 
 const params = {
@@ -10715,14 +10702,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/properties/82/mark-sold" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/mark-sold" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
     --form "type=sold"\
     --form "price=1850000"\
     --form "sold_at=2026-10-09"\
-    --form "rented_until=2052-11-15"\
+    --form "rented_until=2052-12-23"\
     --form "commission=22"\
     --form "notes=g"\
     --form "buyer_mode=existing"\
@@ -10732,13 +10719,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "buyer[phone]=v"\
     --form "buyer[phone_country_code]=dljnikhw"\
     --form "documents_password=a"\
-    --form "ownership_document=@C:\Users\User\AppData\Local\Temp\php237.tmp" \
-    --form "contract_document=@C:\Users\User\AppData\Local\Temp\php238.tmp" </code></pre></div>
+    --form "ownership_document=@C:\Users\User\AppData\Local\Temp\phpEA78.tmp" \
+    --form "contract_document=@C:\Users\User\AppData\Local\Temp\phpEA79.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/82/mark-sold"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/mark-sold"
 );
 
 const headers = {
@@ -10751,7 +10738,7 @@ const body = new FormData();
 body.append('type', 'sold');
 body.append('price', '1850000');
 body.append('sold_at', '2026-10-09');
-body.append('rented_until', '2052-11-15');
+body.append('rented_until', '2052-12-23');
 body.append('commission', '22');
 body.append('notes', 'g');
 body.append('buyer_mode', 'existing');
@@ -10914,10 +10901,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="rented_until"                data-endpoint="POSTapi-crm-properties--id--mark-sold"
-               value="2052-11-15"
+               value="2052-12-23"
                data-component="body">
     <br>
-<p>Must be a valid date. Must be a date after <code>sold_at</code>. Example: <code>2052-11-15</code></p>
+<p>Must be a valid date. Must be a date after <code>sold_at</code>. Example: <code>2052-12-23</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>commission</code></b>&nbsp;&nbsp;
@@ -11037,7 +11024,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Title deed (PDF / JPG / PNG). Example: <code>C:\Users\User\AppData\Local\Temp\php237.tmp</code></p>
+<p>Title deed (PDF / JPG / PNG). Example: <code>C:\Users\User\AppData\Local\Temp\phpEA78.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>contract_document</code></b>&nbsp;&nbsp;
@@ -11049,7 +11036,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Form F / MOU, or the Ejari for a rental. Example: <code>C:\Users\User\AppData\Local\Temp\php238.tmp</code></p>
+<p>Form F / MOU, or the Ejari for a rental. Example: <code>C:\Users\User\AppData\Local\Temp\phpEA79.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>documents_password</code></b>&nbsp;&nbsp;
@@ -11078,7 +11065,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/sold-listings?q=marina&amp;type=sold&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/sold-listings?q=marina&amp;type=sold&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -11086,7 +11073,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/sold-listings"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/sold-listings"
 );
 
 const params = {
@@ -11249,7 +11236,7 @@ storage, same access as the listing itself.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/sold-listings/564/documents/ownership|contract" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/sold-listings/564/documents/ownership|contract" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -11257,7 +11244,7 @@ storage, same access as the listing itself.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/sold-listings/564/documents/ownership|contract"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/sold-listings/564/documents/ownership|contract"
 );
 
 const headers = {
@@ -11409,7 +11396,7 @@ instead of using the plan's quota; no end date is sent.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/properties/82/feature" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/feature" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -11424,7 +11411,7 @@ instead of using the plan's quota; no end date is sent.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/82/feature"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/feature"
 );
 
 const headers = {
@@ -11610,7 +11597,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/crm/properties/82/feature" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/feature" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -11623,7 +11610,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/82/feature"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/feature"
 );
 
 const headers = {
@@ -11783,7 +11770,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/crm/properties/82/feature" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/feature" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -11791,7 +11778,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/properties/82/feature"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/feature"
 );
 
 const headers = {
@@ -11921,7 +11908,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/premium?status=live&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/premium?status=live&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -11929,7 +11916,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/premium"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/premium"
 );
 
 const params = {
@@ -12079,7 +12066,7 @@ With <code>pay_with=credits</code> each is bought with credits for <code>days</c
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/premium" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/premium" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -12098,7 +12085,7 @@ With <code>pay_with=credits</code> each is bought with credits for <code>days</c
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/premium"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/premium"
 );
 
 const headers = {
@@ -12290,7 +12277,7 @@ active listings that aren't premium or scheduled already.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/premium/eligible?q=marina&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/premium/eligible?q=marina&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -12303,7 +12290,7 @@ active listings that aren't premium or scheduled already.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/premium/eligible"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/premium/eligible"
 );
 
 const params = {
@@ -12485,7 +12472,7 @@ advertising (show the upgrade card).</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/ads?status=live&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/ads?status=live&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -12493,7 +12480,7 @@ advertising (show the upgrade card).</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/ads"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/ads"
 );
 
 const params = {
@@ -12644,7 +12631,7 @@ active languages for the banner text, and the earliest start.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/ads/form-options" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/ads/form-options" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -12652,7 +12639,7 @@ active languages for the banner text, and the earliest start.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/ads/form-options"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/ads/form-options"
 );
 
 const headers = {
@@ -12770,20 +12757,20 @@ slots are still free. <code>past</code> hours can't be booked any more.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/ads/availability?placement=home&amp;date=2026-10-14" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/ads/availability?placement=home&amp;date=2026-10-14" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
     --data "{
     \"placement\": \"architecto\",
-    \"date\": \"2026-10-23\"
+    \"date\": \"2026-11-30\"
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/ads/availability"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/ads/availability"
 );
 
 const params = {
@@ -12801,7 +12788,7 @@ const headers = {
 
 let body = {
     "placement": "architecto",
-    "date": "2026-10-23"
+    "date": "2026-11-30"
 };
 
 fetch(url, {
@@ -12942,10 +12929,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="date"                data-endpoint="GETapi-crm-ads-availability"
-               value="2026-10-23"
+               value="2026-11-30"
                data-component="body">
     <br>
-<p>Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-10-23</code></p>
+<p>Must be a valid date in the format <code>Y-m-d</code>. Example: <code>2026-11-30</code></p>
         </div>
         </form>
 
@@ -12963,7 +12950,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/ads/properties?q=marina&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/ads/properties?q=marina&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -12976,7 +12963,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/ads/properties"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/ads/properties"
 );
 
 const params = {
@@ -13157,7 +13144,7 @@ rejected or cancelled before it runs).</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/ads" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/ads" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -13169,13 +13156,13 @@ rejected or cancelled before it runs).</p>
     --form "link_type=property"\
     --form "property_id=111"\
     --form "image_alt=Marina Heights tower at sunset"\
-    --form "image=@C:\Users\User\AppData\Local\Temp\php296.tmp" \
-    --form "mobile_image=@C:\Users\User\AppData\Local\Temp\php2A7.tmp" </code></pre></div>
+    --form "image=@C:\Users\User\AppData\Local\Temp\phpEAB8.tmp" \
+    --form "mobile_image=@C:\Users\User\AppData\Local\Temp\phpEAB9.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/ads"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/ads"
 );
 
 const headers = {
@@ -13396,7 +13383,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The banner (wide image). Example: <code>C:\Users\User\AppData\Local\Temp\php296.tmp</code></p>
+<p>The banner (wide image). Example: <code>C:\Users\User\AppData\Local\Temp\phpEAB8.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>mobile_image</code></b>&nbsp;&nbsp;
@@ -13408,7 +13395,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Optional banner for phones. Example: <code>C:\Users\User\AppData\Local\Temp\php2A7.tmp</code></p>
+<p>Optional banner for phones. Example: <code>C:\Users\User\AppData\Local\Temp\phpEAB9.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>image_alt</code></b>&nbsp;&nbsp;
@@ -13450,7 +13437,7 @@ totals per day and its busiest hours.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/ads/12" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/ads/12" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -13458,7 +13445,7 @@ totals per day and its busiest hours.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/ads/12"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/ads/12"
 );
 
 const headers = {
@@ -13589,7 +13576,7 @@ The page, time and payment stay; it goes back to MW Realty's review.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/crm/ads/12" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/ads/12" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -13601,7 +13588,7 @@ The page, time and payment stay; it goes back to MW Realty's review.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/ads/12"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/ads/12"
 );
 
 const headers = {
@@ -13759,7 +13746,7 @@ Live: stops now — the time already used isn't refunded.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/crm/ads/12" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/ads/12" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -13767,7 +13754,7 @@ Live: stops now — the time already used isn't refunded.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/ads/12"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/ads/12"
 );
 
 const headers = {
@@ -13899,7 +13886,7 @@ Super Admin sees every account's.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/credits?q=RERA1024&amp;from=2026-09-12&amp;to=2026-10-12&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/credits?q=RERA1024&amp;from=2026-09-12&amp;to=2026-10-12&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -13907,7 +13894,7 @@ Super Admin sees every account's.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/credits"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/credits"
 );
 
 const params = {
@@ -14082,7 +14069,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/credits/quote?property_ids[]=12&amp;property_ids[]=14" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/credits/quote?property_ids[]=12&amp;property_ids[]=14" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -14096,7 +14083,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/credits/quote"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/credits/quote"
 );
 
 const params = {
@@ -14269,7 +14256,7 @@ one; otherwise open <code>url</code>.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/notifications?page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/notifications?page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -14277,7 +14264,7 @@ one; otherwise open <code>url</code>.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/notifications"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/notifications"
 );
 
 const params = {
@@ -14441,7 +14428,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/notifications/read-all" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/notifications/read-all" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -14449,7 +14436,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/notifications/read-all"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/notifications/read-all"
 );
 
 const headers = {
@@ -14575,7 +14562,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/notifications/architecto/read" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/notifications/architecto/read" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -14583,7 +14570,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/notifications/architecto/read"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/notifications/architecto/read"
 );
 
 const headers = {
@@ -14723,7 +14710,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/profile/email/request" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/email/request" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -14735,7 +14722,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/profile/email/request"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/email/request"
 );
 
 const headers = {
@@ -14870,7 +14857,7 @@ every app token) — they were all authenticated under the old identity.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/profile/email/verify" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/email/verify" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -14882,7 +14869,7 @@ every app token) — they were all authenticated under the old identity.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/profile/email/verify"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/profile/email/verify"
 );
 
 const headers = {
@@ -15018,7 +15005,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/agents?tab=active&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/agents?tab=active&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -15026,7 +15013,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/agents"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/agents"
 );
 
 const params = {
@@ -15175,7 +15162,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/agents/564?page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/agents/564?page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -15183,7 +15170,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/agents/564"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/agents/564"
 );
 
 const params = {
@@ -15333,7 +15320,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/support/meta" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/support/meta" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -15341,7 +15328,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/support/meta"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/support/meta"
 );
 
 const headers = {
@@ -15458,7 +15445,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/support/tickets?status=active&amp;category=billing&amp;search=invoice&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets?status=active&amp;category=billing&amp;search=invoice&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -15466,7 +15453,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/support/tickets"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets"
 );
 
 const params = {
@@ -15641,7 +15628,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/support/tickets" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -15649,12 +15636,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "priority=normal"\
     --form "subject=Invoice missing"\
     --form "message=I can't find last month's invoice."\
-    --form "attachment_document=@C:\Users\User\AppData\Local\Temp\php326.tmp" </code></pre></div>
+    --form "attachment_document=@C:\Users\User\AppData\Local\Temp\phpEB09.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/support/tickets"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets"
 );
 
 const headers = {
@@ -15822,7 +15809,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>JPG, PNG or PDF, max 4 MB. Example: <code>C:\Users\User\AppData\Local\Temp\php326.tmp</code></p>
+<p>JPG, PNG or PDF, max 4 MB. Example: <code>C:\Users\User\AppData\Local\Temp\phpEB09.tmp</code></p>
         </div>
         </form>
 
@@ -15839,7 +15826,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/support/tickets/564" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets/564" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -15847,7 +15834,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/support/tickets/564"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets/564"
 );
 
 const headers = {
@@ -15977,17 +15964,17 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/support/tickets/564/reply" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets/564/reply" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
     --form "message=Thanks, that fixed it."\
-    --form "attachment_document=@C:\Users\User\AppData\Local\Temp\php338.tmp" </code></pre></div>
+    --form "attachment_document=@C:\Users\User\AppData\Local\Temp\phpEB1B.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/support/tickets/564/reply"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets/564/reply"
 );
 
 const headers = {
@@ -16129,7 +16116,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>JPG, PNG or PDF, max 4 MB. Example: <code>C:\Users\User\AppData\Local\Temp\php338.tmp</code></p>
+<p>JPG, PNG or PDF, max 4 MB. Example: <code>C:\Users\User\AppData\Local\Temp\phpEB1B.tmp</code></p>
         </div>
         </form>
 
@@ -16146,7 +16133,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/support/tickets/564/resolve" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets/564/resolve" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -16154,7 +16141,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/support/tickets/564/resolve"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets/564/resolve"
 );
 
 const headers = {
@@ -16284,7 +16271,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/crm/support/tickets/564/reopen" \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets/564/reopen" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -16292,7 +16279,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/support/tickets/564/reopen"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets/564/reopen"
 );
 
 const headers = {
@@ -16422,7 +16409,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/crm/support/tickets/564/attachments/564" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets/564/attachments/564" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -16430,7 +16417,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/crm/support/tickets/564/attachments/564"
+    "https://mw.realty.mightywarnersdemo.com/api/crm/support/tickets/564/attachments/564"
 );
 
 const headers = {

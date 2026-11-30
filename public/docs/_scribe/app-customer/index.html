@@ -26,7 +26,7 @@
             </style>
 
     <script>
-        var tryItOutBaseUrl = "http://127.0.0.1:8000";
+        var tryItOutBaseUrl = "https://mw.realty.mightywarnersdemo.com/";
         var useCsrf = Boolean();
         var csrfUrl = "/sanctum/csrf-cookie";
     </script>
@@ -324,7 +324,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: October 23, 2026</li>
+        <li>Last updated: November 30, 2026</li>
     </ul>
 </div>
 
@@ -334,7 +334,7 @@
         <h1 id="introduction">Introduction</h1>
 <p>The endpoints the MW Realty customer app calls, by app tab: Entry, Home, Search, Saved, Activity, Account.</p>
 <aside>
-    <strong>Base URL</strong>: <code>http://127.0.0.1:8000</code>
+    <strong>Base URL</strong>: <code>https://mw.realty.mightywarnersdemo.com/</code>
 </aside>
 <p>Only the endpoints the <strong>customer app's first release</strong> calls, filed under the app's tabs:
 <strong>Entry → Home → Search → Saved → Activity → Account</strong>, plus <strong>Ads &amp; featured</strong> (ad slider and premium listings, shown on Home and Search) and <strong>Background tracking</strong>. Each tab's
@@ -453,7 +453,7 @@ Image fields (`image`, `images`, `avatar_url`, `logo_url` …) are absolute URLs
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/languages" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/languages" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -461,7 +461,7 @@ Image fields (`image`, `images`, `avatar_url`, `logo_url` …) are absolute URLs
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/languages"
+    "https://mw.realty.mightywarnersdemo.com/api/languages"
 );
 
 const headers = {
@@ -579,7 +579,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/currencies" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/currencies" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -587,7 +587,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/currencies"
+    "https://mw.realty.mightywarnersdemo.com/api/currencies"
 );
 
 const headers = {
@@ -705,7 +705,7 @@ device per language.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/static-translations?lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/static-translations?lang=en" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -713,7 +713,7 @@ device per language.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/static-translations"
+    "https://mw.realty.mightywarnersdemo.com/api/static-translations"
 );
 
 const params = {
@@ -852,7 +852,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/auth/register" \
+    "https://mw.realty.mightywarnersdemo.com/api/auth/register" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -869,7 +869,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/auth/register"
+    "https://mw.realty.mightywarnersdemo.com/api/auth/register"
 );
 
 const headers = {
@@ -1094,7 +1094,7 @@ email verified and returns a Bearer token.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/auth/verify-otp" \
+    "https://mw.realty.mightywarnersdemo.com/api/auth/verify-otp" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -1108,7 +1108,7 @@ email verified and returns a Bearer token.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/auth/verify-otp"
+    "https://mw.realty.mightywarnersdemo.com/api/auth/verify-otp"
 );
 
 const headers = {
@@ -1296,7 +1296,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/auth/resend-otp" \
+    "https://mw.realty.mightywarnersdemo.com/api/auth/resend-otp" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -1308,7 +1308,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/auth/resend-otp"
+    "https://mw.realty.mightywarnersdemo.com/api/auth/resend-otp"
 );
 
 const headers = {
@@ -1469,7 +1469,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/auth/login" \
+    "https://mw.realty.mightywarnersdemo.com/api/auth/login" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -1483,7 +1483,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/auth/login"
+    "https://mw.realty.mightywarnersdemo.com/api/auth/login"
 );
 
 const headers = {
@@ -1673,7 +1673,7 @@ agents and agencies don't have Google sign-in (show the button only on the User 
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/auth/google" \
+    "https://mw.realty.mightywarnersdemo.com/api/auth/google" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -1686,7 +1686,7 @@ agents and agencies don't have Google sign-in (show the button only on the User 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/auth/google"
+    "https://mw.realty.mightywarnersdemo.com/api/auth/google"
 );
 
 const headers = {
@@ -1862,7 +1862,7 @@ the email is registered.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/auth/forgot-password" \
+    "https://mw.realty.mightywarnersdemo.com/api/auth/forgot-password" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -1874,7 +1874,7 @@ the email is registered.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/auth/forgot-password"
+    "https://mw.realty.mightywarnersdemo.com/api/auth/forgot-password"
 );
 
 const headers = {
@@ -2018,7 +2018,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/auth/reset-password" \
+    "https://mw.realty.mightywarnersdemo.com/api/auth/reset-password" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -2033,7 +2033,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/auth/reset-password"
+    "https://mw.realty.mightywarnersdemo.com/api/auth/reset-password"
 );
 
 const headers = {
@@ -2225,7 +2225,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/auth/logout" \
+    "https://mw.realty.mightywarnersdemo.com/api/auth/logout" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -2234,7 +2234,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/auth/logout"
+    "https://mw.realty.mightywarnersdemo.com/api/auth/logout"
 );
 
 const headers = {
@@ -2375,7 +2375,7 @@ icons). Works without a token too — guests get <code>authenticated: false</cod
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/customer/session" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/customer/session" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -2383,7 +2383,7 @@ icons). Works without a token too — guests get <code>authenticated: false</cod
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/customer/session"
+    "https://mw.realty.mightywarnersdemo.com/api/customer/session"
 );
 
 const headers = {
@@ -2534,7 +2534,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <p>Every home section in one request: banner, brands, ad, developments, premium properties,
 luxury, why-choose-us, communities, popular places, testimonials, contact. Property lists
-inside are shuffled on each call.</p>
+inside are shuffled on each call — except Realty Property while it shows Super Admin's
+Marketing Properties list (<code>realty.curated</code>), which keeps that list's order.</p>
 <p><code>ad</code> is a single ad, kept for older clients. The home ad slider shows every running ad:
 load it from <strong>Ad slider</strong> (<code>/api/ads/slides?placement=home</code>).</p>
 
@@ -2544,7 +2545,7 @@ load it from <strong>Ad slider</strong> (<code>/api/ads/slides?placement=home</c
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/home?lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/home?lang=en" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -2552,7 +2553,7 @@ load it from <strong>Ad slider</strong> (<code>/api/ads/slides?placement=home</c
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/home"
+    "https://mw.realty.mightywarnersdemo.com/api/home"
 );
 
 const params = {
@@ -2688,7 +2689,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/home/new-projects?city=Dubai&amp;lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/home/new-projects?city=Dubai&amp;lang=en" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -2696,7 +2697,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/home/new-projects"
+    "https://mw.realty.mightywarnersdemo.com/api/home/new-projects"
 );
 
 const params = {
@@ -2857,7 +2858,7 @@ every running ad: use <strong>Ad slider</strong> (<code>/api/ads/slides</code>).
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/ads?placement=home&amp;lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/ads?placement=home&amp;lang=en" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -2865,7 +2866,7 @@ every running ad: use <strong>Ad slider</strong> (<code>/api/ads/slides</code>).
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/ads"
+    "https://mw.realty.mightywarnersdemo.com/api/ads"
 );
 
 const params = {
@@ -3017,7 +3018,7 @@ an empty list means hide the slot. Report each slide once it has been on screen
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/ads/slides?placement=home&amp;lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/ads/slides?placement=home&amp;lang=en" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -3025,7 +3026,7 @@ an empty list means hide the slot. Report each slide once it has been on screen
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/ads/slides"
+    "https://mw.realty.mightywarnersdemo.com/api/ads/slides"
 );
 
 const params = {
@@ -3199,7 +3200,7 @@ screen visit — not again every time the slider comes back round to it.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/track/ad-impressions" \
+    "https://mw.realty.mightywarnersdemo.com/api/track/ad-impressions" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -3214,7 +3215,7 @@ screen visit — not again every time the slider comes back round to it.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/track/ad-impressions"
+    "https://mw.realty.mightywarnersdemo.com/api/track/ad-impressions"
 );
 
 const headers = {
@@ -3359,7 +3360,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/track/ad-click" \
+    "https://mw.realty.mightywarnersdemo.com/api/track/ad-click" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -3371,7 +3372,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/track/ad-click"
+    "https://mw.realty.mightywarnersdemo.com/api/track/ad-click"
 );
 
 const headers = {
@@ -3524,21 +3525,21 @@ under each filter's <code>key</code>.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/property-filters?page=listing&amp;scope=residential&amp;lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/property-filters?page=listing&amp;scope=residential&amp;lang=en" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
     --data "{
-    \"page\": \"listing\",
+    \"page\": \"home\",
     \"lang\": \"bngzmi\",
-    \"scope\": \"marketing\"
+    \"scope\": \"residential\"
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/property-filters"
+    "https://mw.realty.mightywarnersdemo.com/api/property-filters"
 );
 
 const params = {
@@ -3556,9 +3557,9 @@ const headers = {
 };
 
 let body = {
-    "page": "listing",
+    "page": "home",
     "lang": "bngzmi",
-    "scope": "marketing"
+    "scope": "residential"
 };
 
 fetch(url, {
@@ -3699,10 +3700,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="page"                data-endpoint="GETapi-property-filters"
-               value="listing"
+               value="home"
                data-component="body">
     <br>
-<p>Example: <code>listing</code></p>
+<p>Example: <code>home</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>home</code></li> <li><code>listing</code></li></ul>
         </div>
@@ -3725,10 +3726,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="scope"                data-endpoint="GETapi-property-filters"
-               value="marketing"
+               value="residential"
                data-component="body">
     <br>
-<p>Example: <code>marketing</code></p>
+<p>Example: <code>residential</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>residential</code></li> <li><code>commercial</code></li> <li><code>premium</code></li> <li><code>marketing</code></li></ul>
         </div>
@@ -3750,7 +3751,7 @@ comma-separated. <code>order</code> / <code>options_order</code> give the admin'
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/search-filters/properties?lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/search-filters/properties?lang=en" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -3762,7 +3763,7 @@ comma-separated. <code>order</code> / <code>options_order</code> give the admin'
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/search-filters/properties"
+    "https://mw.realty.mightywarnersdemo.com/api/search-filters/properties"
 );
 
 const params = {
@@ -4012,21 +4013,21 @@ returns an empty list). Pass a picked suggestion back as <code>city=</code> / <c
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/location-suggestions?q=mar&amp;scope=all&amp;lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/location-suggestions?q=mar&amp;scope=all&amp;lang=en" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
     --data "{
     \"q\": \"b\",
     \"lang\": \"ngzmiy\",
-    \"scope\": \"commercial\"
+    \"scope\": \"all\"
 }"
 </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/location-suggestions"
+    "https://mw.realty.mightywarnersdemo.com/api/location-suggestions"
 );
 
 const params = {
@@ -4046,7 +4047,7 @@ const headers = {
 let body = {
     "q": "b",
     "lang": "ngzmiy",
-    "scope": "commercial"
+    "scope": "all"
 };
 
 fetch(url, {
@@ -4211,10 +4212,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="scope"                data-endpoint="GETapi-location-suggestions"
-               value="commercial"
+               value="all"
                data-component="body">
     <br>
-<p>Example: <code>commercial</code></p>
+<p>Example: <code>all</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>all</code></li> <li><code>commercial</code></li></ul>
         </div>
@@ -4233,7 +4234,7 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/commercial?lang=en&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/commercial?lang=en&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -4241,7 +4242,7 @@ Must be one of:
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/commercial"
+    "https://mw.realty.mightywarnersdemo.com/api/commercial"
 );
 
 const params = {
@@ -4562,7 +4563,7 @@ select filter whose key is a property column also works as <code>?{key}=value</c
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/properties?lang=en&amp;page=1" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/properties?lang=en&amp;page=1" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -4570,7 +4571,7 @@ select filter whose key is a property column also works as <code>?{key}=value</c
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/properties"
+    "https://mw.realty.mightywarnersdemo.com/api/properties"
 );
 
 const params = {
@@ -5003,7 +5004,7 @@ of the current viewport after each pan/zoom.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/properties/map?segment=residential&amp;lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/properties/map?segment=residential&amp;lang=en" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -5011,7 +5012,7 @@ of the current viewport after each pan/zoom.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/properties/map"
+    "https://mw.realty.mightywarnersdemo.com/api/properties/map"
 );
 
 const params = {
@@ -5211,7 +5212,7 @@ from here for wishlist and lead endpoints.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/properties/virella-2?lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/properties/virella-2?lang=en" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -5219,7 +5220,7 @@ from here for wishlist and lead endpoints.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/properties/virella-2"
+    "https://mw.realty.mightywarnersdemo.com/api/properties/virella-2"
 );
 
 const params = {
@@ -5377,7 +5378,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/calculators/refinance?lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/calculators/refinance?lang=en" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -5385,7 +5386,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/calculators/refinance"
+    "https://mw.realty.mightywarnersdemo.com/api/calculators/refinance"
 );
 
 const params = {
@@ -5544,7 +5545,7 @@ token is sent, the enquiry also appears under their account.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/leads/capture" \
+    "https://mw.realty.mightywarnersdemo.com/api/leads/capture" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -5564,7 +5565,7 @@ token is sent, the enquiry also appears under their account.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/leads/capture"
+    "https://mw.realty.mightywarnersdemo.com/api/leads/capture"
 );
 
 const headers = {
@@ -5825,7 +5826,7 @@ are accepted; otherwise any day from today up to 60 days ahead.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/leads/viewing" \
+    "https://mw.realty.mightywarnersdemo.com/api/leads/viewing" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -5844,7 +5845,7 @@ are accepted; otherwise any day from today up to 60 days ahead.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/leads/viewing"
+    "https://mw.realty.mightywarnersdemo.com/api/leads/viewing"
 );
 
 const headers = {
@@ -6105,7 +6106,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/track/lead-click" \
+    "https://mw.realty.mightywarnersdemo.com/api/track/lead-click" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -6118,7 +6119,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/track/lead-click"
+    "https://mw.realty.mightywarnersdemo.com/api/track/lead-click"
 );
 
 const headers = {
@@ -6282,7 +6283,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/customer/wishlist?page=1&amp;lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/customer/wishlist?page=1&amp;lang=en" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -6291,7 +6292,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/customer/wishlist"
+    "https://mw.realty.mightywarnersdemo.com/api/customer/wishlist"
 );
 
 const params = {
@@ -6477,7 +6478,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/customer/wishlist/82" \
+    "https://mw.realty.mightywarnersdemo.com/api/customer/wishlist/82" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -6486,7 +6487,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/customer/wishlist/82"
+    "https://mw.realty.mightywarnersdemo.com/api/customer/wishlist/82"
 );
 
 const headers = {
@@ -6653,7 +6654,7 @@ keys as the <code>GET /api/properties</code> query string.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/customer/saved-searches" \
+    "https://mw.realty.mightywarnersdemo.com/api/customer/saved-searches" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -6672,7 +6673,7 @@ keys as the <code>GET /api/properties</code> query string.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/customer/saved-searches"
+    "https://mw.realty.mightywarnersdemo.com/api/customer/saved-searches"
 );
 
 const headers = {
@@ -6855,7 +6856,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/customer/saved-searches/3" \
+    "https://mw.realty.mightywarnersdemo.com/api/customer/saved-searches/3" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -6864,7 +6865,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/customer/saved-searches/3"
+    "https://mw.realty.mightywarnersdemo.com/api/customer/saved-searches/3"
 );
 
 const headers = {
@@ -7045,7 +7046,7 @@ paginated <code>GET /api/customer/wishlist</code> instead.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/customer/me?lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/customer/me?lang=en" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -7054,7 +7055,7 @@ paginated <code>GET /api/customer/wishlist</code> instead.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/customer/me"
+    "https://mw.realty.mightywarnersdemo.com/api/customer/me"
 );
 
 const params = {
@@ -7270,7 +7271,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/site-information?lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/site-information?lang=en" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -7278,7 +7279,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/site-information"
+    "https://mw.realty.mightywarnersdemo.com/api/site-information"
 );
 
 const params = {
@@ -7414,7 +7415,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/legal/privacy?lang=en" \
+    --get "https://mw.realty.mightywarnersdemo.com/api/legal/privacy?lang=en" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
@@ -7422,7 +7423,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/legal/privacy"
+    "https://mw.realty.mightywarnersdemo.com/api/legal/privacy"
 );
 
 const params = {
@@ -7583,7 +7584,7 @@ not parse file uploads on <code>PUT</code> (the <code>PUT</code> route is kept f
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/customer/settings" \
+    "https://mw.realty.mightywarnersdemo.com/api/customer/settings" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
@@ -7594,12 +7595,12 @@ not parse file uploads on <code>PUT</code> (the <code>PUT</code> route is kept f
     --form "location=Dubai Marina"\
     --form "password=newSecret123"\
     --form "password_confirmation=newSecret123"\
-    --form "avatar=@C:\Users\User\AppData\Local\Temp\php2A44.tmp" </code></pre></div>
+    --form "avatar=@C:\Users\User\AppData\Local\Temp\phpDEC9.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/customer/settings"
+    "https://mw.realty.mightywarnersdemo.com/api/customer/settings"
 );
 
 const headers = {
@@ -7804,7 +7805,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Image, max 2 MB. Example: <code>C:\Users\User\AppData\Local\Temp\php2A44.tmp</code></p>
+<p>Image, max 2 MB. Example: <code>C:\Users\User\AppData\Local\Temp\phpDEC9.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>password_confirmation</code></b>&nbsp;&nbsp;
@@ -7837,7 +7838,7 @@ Google-only accounts send nothing.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/customer/account" \
+    "https://mw.realty.mightywarnersdemo.com/api/customer/account" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -7850,7 +7851,7 @@ Google-only accounts send nothing.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/customer/account"
+    "https://mw.realty.mightywarnersdemo.com/api/customer/account"
 );
 
 const headers = {
@@ -8029,7 +8030,7 @@ search, anything else = a page view. Keep the returned <code>id</code> to report
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/track/page" \
+    "https://mw.realty.mightywarnersdemo.com/api/track/page" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -8042,7 +8043,7 @@ search, anything else = a page view. Keep the returned <code>id</code> to report
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/track/page"
+    "https://mw.realty.mightywarnersdemo.com/api/track/page"
 );
 
 const headers = {
@@ -8211,7 +8212,7 @@ goes to the background; the largest value wins, so re-sending is safe.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/track/page/5821/time" \
+    "https://mw.realty.mightywarnersdemo.com/api/track/page/5821/time" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -8223,7 +8224,7 @@ goes to the background; the largest value wins, so re-sending is safe.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/track/page/5821/time"
+    "https://mw.realty.mightywarnersdemo.com/api/track/page/5821/time"
 );
 
 const headers = {
@@ -8378,7 +8379,7 @@ day per device.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/track/impressions" \
+    "https://mw.realty.mightywarnersdemo.com/api/track/impressions" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --header "X-Device-Id: {DEVICE_ID}" \
@@ -8394,7 +8395,7 @@ day per device.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/track/impressions"
+    "https://mw.realty.mightywarnersdemo.com/api/track/impressions"
 );
 
 const headers = {

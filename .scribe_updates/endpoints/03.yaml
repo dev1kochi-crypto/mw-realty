@@ -1,8 +1,5 @@
 name: 'Listing automation (CRM)'
-description: |-
-  **Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.
-
-  CRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`.
+description: "**Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.\r\n\r\nCRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`."
 endpoints:
   -
     custom: []
@@ -12,10 +9,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Listing automation (CRM)'
-      groupDescription: |-
-        **Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.
-
-        CRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`.
+      groupDescription: "**Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.\r\n\r\nCRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`."
       subgroup: 'Listing form helpers'
       subgroupDescription: ''
       title: Auto-translate
@@ -89,10 +83,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Listing automation (CRM)'
-      groupDescription: |-
-        **Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.
-
-        CRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`.
+      groupDescription: "**Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.\r\n\r\nCRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`."
       subgroup: 'Listing form helpers'
       subgroupDescription: ''
       title: 'Write with AI'
@@ -219,10 +210,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Listing automation (CRM)'
-      groupDescription: |-
-        **Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.
-
-        CRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`.
+      groupDescription: "**Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.\r\n\r\nCRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`."
       subgroup: 'Spreadsheet import'
       subgroupDescription: ''
       title: 'Import history'
@@ -272,10 +260,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Listing automation (CRM)'
-      groupDescription: |-
-        **Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.
-
-        CRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`.
+      groupDescription: "**Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.\r\n\r\nCRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`."
       subgroup: 'Spreadsheet import'
       subgroupDescription: ''
       title: 'Upload a listing file'
@@ -337,10 +322,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Listing automation (CRM)'
-      groupDescription: |-
-        **Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.
-
-        CRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`.
+      groupDescription: "**Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.\r\n\r\nCRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`."
       subgroup: 'Spreadsheet import'
       subgroupDescription: ''
       title: 'Import template'
@@ -372,10 +354,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Listing automation (CRM)'
-      groupDescription: |-
-        **Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.
-
-        CRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`.
+      groupDescription: "**Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.\r\n\r\nCRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`."
       subgroup: 'Spreadsheet import'
       subgroupDescription: ''
       title: 'Latest import'
@@ -409,10 +388,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Listing automation (CRM)'
-      groupDescription: |-
-        **Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.
-
-        CRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`.
+      groupDescription: "**Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.\r\n\r\nCRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`."
       subgroup: 'Spreadsheet import'
       subgroupDescription: ''
       title: 'Start the import'
@@ -502,10 +478,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Listing automation (CRM)'
-      groupDescription: |-
-        **Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.
-
-        CRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`.
+      groupDescription: "**Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.\r\n\r\nCRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`."
       subgroup: 'Spreadsheet import'
       subgroupDescription: ''
       title: 'Import progress'
@@ -549,10 +522,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Listing automation (CRM)'
-      groupDescription: |-
-        **Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.
-
-        CRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`.
+      groupDescription: "**Feature 6 — agency listing automation.** Agencies bulk-upload their inventory from a spreadsheet (or another CRM's export): upload → the columns are matched to our fields → confirm → the import runs in the background (poll its progress) → download the file back with an Import Status / Remarks column per row. Descriptions are standardised and missing information reported per row. In the listing form, **Write with AI** drafts the title / description from the details and **Auto-translate** fills the other languages.\r\n\r\nCRM endpoints: `Authorization: Bearer {token}` from `POST /api/crm/auth/login`."
       subgroup: 'Spreadsheet import'
       subgroupDescription: ''
       title: 'Import status file'

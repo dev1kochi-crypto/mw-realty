@@ -18,6 +18,9 @@ function fetchMenu(lang) {
 function fetchPage(key, lang) {
     return window.axios.get(`/api/calculators/${key}`, { params: lang ? { lang } : {} })
         .then((res) => {
+            // A response for a language that's no longer selected (the language switched while it
+            // was in flight) must not overwrite the new language's copy — e.g. English heading on /ar.
+            if (lang !== currentLang) return null;
             pages.value = { ...pages.value, [key]: res.data };
             return res.data;
         })
@@ -33,7 +36,8 @@ function init() {
     watch(selectedLanguage, (lang) => {
         if (!lang || lang.code === currentLang) return;
         currentLang = lang.code;
-        const loaded = Object.keys(pages.value);
+        // Include the page on screen even if its first request hadn't come back yet.
+        const loaded = [...new Set([...Object.keys(pages.value), ...(activeKey ? [activeKey] : [])])];
         pages.value = {};
         fetchMenu(currentLang);
         loaded.forEach((key) => fetchPage(key, currentLang).then((page) => {

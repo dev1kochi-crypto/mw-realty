@@ -5,12 +5,12 @@
             "key": "baseUrl",
             "type": "string",
             "name": "string",
-            "value": "http:\/\/127.0.0.1:8000"
+            "value": "https:\/\/mw.realty.mightywarnersdemo.com\/"
         }
     ],
     "info": {
         "name": "MW Realty \u2014 Customer App API",
-        "_postman_id": "508a2d99-32d0-4a74-8fbc-ce0124fd93fe",
+        "_postman_id": "a90d2461-cc5f-4f05-8b21-a8a0272f1eb8",
         "description": "The endpoints the MW Realty customer app calls, by app tab: Entry, Home, Search, Saved, Activity, Account.",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -593,7 +593,7 @@
                                     }
                                 ],
                                 "body": null,
-                                "description": "Every home section in one request: banner, brands, ad, developments, premium properties,\nluxury, why-choose-us, communities, popular places, testimonials, contact. Property lists\ninside are shuffled on each call.\n\n`ad` is a single ad, kept for older clients. The home ad slider shows every running ad:\nload it from **Ad slider** (`\/api\/ads\/slides?placement=home`).",
+                                "description": "Every home section in one request: banner, brands, ad, developments, premium properties,\nluxury, why-choose-us, communities, popular places, testimonials, contact. Property lists\ninside are shuffled on each call \u2014 except Realty Property while it shows Super Admin's\nMarketing Properties list (`realty.curated`), which keeps that list's order.\n\n`ad` is a single ad, kept for older clients. The home ad slider shows every running ad:\nload it from **Ad slider** (`\/api\/ads\/slides?placement=home`).",
                                 "auth": {
                                     "type": "noauth"
                                 }
@@ -901,7 +901,7 @@
                                 ],
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\"page\":\"listing\",\"lang\":\"bngzmi\",\"scope\":\"marketing\"}"
+                                    "raw": "{\"page\":\"home\",\"lang\":\"bngzmi\",\"scope\":\"residential\"}"
                                 },
                                 "description": "The filters to render (selects with their options and live listing counts, number sliders\nwith min\/max\/step), in admin order. Pass the chosen `value`s back to the listing endpoints\nunder each filter's `key`.",
                                 "auth": {
@@ -1012,7 +1012,7 @@
                                 ],
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\"q\":\"b\",\"lang\":\"ngzmiy\",\"scope\":\"commercial\"}"
+                                    "raw": "{\"q\":\"b\",\"lang\":\"ngzmiy\",\"scope\":\"all\"}"
                                 },
                                 "description": "Cities, communities and addresses matching what the user typed (2+ characters; fewer\nreturns an empty list). Pass a picked suggestion back as `city=` \/ `community=` \/\n`location=` on the listing endpoints. Debounce on the client \u2014 limited to 120 calls\/minute.",
                                 "auth": {

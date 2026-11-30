@@ -58,7 +58,7 @@ const openMenu = ref(null);
 const menuEls = {};
 const setMenuEl = (key) => (el) => { menuEls[key] = el; };
 
-watch(() => route.fullPath, () => { openMenu.value = null; });
+watch(() => route.fullPath, () => { openMenu.value = null; closeAccountMenu(); });
 
 function toggleMenu(key) {
     openMenu.value = openMenu.value === key ? null : key;
@@ -133,8 +133,14 @@ const firstName = computed(() => (user.value?.name || '').trim().split(/\s+/)[0]
 // `.is-selected` and only closes via that same click), Profile/Logout need their own explicit
 // close, or the menu would just stay open (Profile, an in-app SPA nav) or hang open during the
 // logout request's round-trip.
+// Also resets the trigger's aria-expanded — script.js's own close() never runs for these links,
+// so without this screen readers keep announcing the closed menu as expanded.
+const accountMenuEl = ref(null);
 function closeAccountMenu(e) {
-    e.currentTarget.closest('[data-dropdown]')?.classList.remove('is-open');
+    const dd = e?.currentTarget?.closest?.('[data-dropdown]') || accountMenuEl.value;
+    if (!dd) return;
+    dd.classList.remove('is-open');
+    dd.querySelector('[data-dropdown-trigger]')?.setAttribute('aria-expanded', 'false');
 }
 
 function logout(e) {
@@ -191,7 +197,7 @@ function logout(e) {
                 </nav>
 
                 <div class="mw-header__actions">
-                    <div v-if="authenticated" class="mw-dropdown" data-dropdown>
+                    <div v-if="authenticated" ref="accountMenuEl" class="mw-dropdown" data-dropdown>
                         <button type="button" class="mw-header__login mw-header__account" data-dropdown-trigger>
                             <img v-if="user?.avatar_url" :src="user.avatar_url" alt="" class="mw-header__account-avatar" width="22" height="22">
                             <img v-else src="/frontend/assets/images/icons/user.svg" alt="" width="18" height="18">

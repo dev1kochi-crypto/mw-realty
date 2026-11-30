@@ -5,7 +5,7 @@ info:
   version: 1.0.0
 servers:
   -
-    url: 'http://127.0.0.1:8000'
+    url: 'https://mw.realty.mightywarnersdemo.com'
 tags:
   -
     name: Entry
@@ -782,7 +782,7 @@ paths:
     get:
       summary: 'Home screen'
       operationId: homeScreen
-      description: "Every home section in one request: banner, brands, ad, developments, premium properties,\nluxury, why-choose-us, communities, popular places, testimonials, contact. Property lists\ninside are shuffled on each call.\n\n`ad` is a single ad, kept for older clients. The home ad slider shows every running ad:\nload it from **Ad slider** (`/api/ads/slides?placement=home`)."
+      description: "Every home section in one request: banner, brands, ad, developments, premium properties,\nluxury, why-choose-us, communities, popular places, testimonials, contact. Property lists\ninside are shuffled on each call — except Realty Property while it shows Super Admin's\nMarketing Properties list (`realty.curated`), which keeps that list's order.\n\n`ad` is a single ad, kept for older clients. The home ad slider shows every running ad:\nload it from **Ad slider** (`/api/ads/slides?placement=home`)."
       parameters:
         -
           in: query
@@ -1125,7 +1125,7 @@ paths:
                 page:
                   type: string
                   description: ''
-                  example: listing
+                  example: home
                   enum:
                     - home
                     - listing
@@ -1136,7 +1136,7 @@ paths:
                 scope:
                   type: string
                   description: ''
-                  example: marketing
+                  example: residential
                   enum:
                     - residential
                     - commercial
@@ -1503,7 +1503,7 @@ paths:
                 scope:
                   type: string
                   description: ''
-                  example: commercial
+                  example: all
                   enum:
                     - all
                     - commercial

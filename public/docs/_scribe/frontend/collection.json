@@ -10,7 +10,7 @@
     ],
     "info": {
         "name": "MW Realty \u2014 Frontend API",
-        "_postman_id": "38b5502a-e0d5-4c4e-848f-6de5e2a4ce8d",
+        "_postman_id": "b25b0e78-9dbc-46e8-a1c1-b86f860d0233",
         "description": "REST API for the MW Realty mobile app: property search, listings, agents, content, customer accounts, enquiries and the AI assistant.",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -302,7 +302,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"page\":\"listing\",\"lang\":\"bngzmi\",\"scope\":\"marketing\"}"
+                            "raw": "{\"page\":\"listing\",\"lang\":\"bngzmi\",\"scope\":\"residential\"}"
                         },
                         "description": "The filters to render (selects with their options and live listing counts, number sliders\nwith min\/max\/step), in admin order. Pass the chosen `value`s back to the listing endpoints\nunder each filter's `key`.",
                         "auth": {
@@ -413,7 +413,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"q\":\"b\",\"lang\":\"ngzmiy\",\"scope\":\"commercial\"}"
+                            "raw": "{\"q\":\"b\",\"lang\":\"ngzmiy\",\"scope\":\"all\"}"
                         },
                         "description": "Cities, communities and addresses matching what the user typed (2+ characters; fewer\nreturns an empty list). Pass a picked suggestion back as `city=` \/ `community=` \/\n`location=` on the listing endpoints. Debounce on the client \u2014 limited to 120 calls\/minute.",
                         "auth": {
@@ -884,6 +884,113 @@
                         }
                     },
                     "response": [
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\": \"Not found\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Buyer demand",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/properties\/:slug\/demand",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/properties\/:slug\/demand",
+                            "variable": [
+                                {
+                                    "id": "slug",
+                                    "key": "slug",
+                                    "value": "virella-2",
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The listing's Buyer Demand block, from anonymised, aggregated activity on MW Realty (searches,\nsaved searches, listing views, favourites, enquiries \u2014 counted as different browsers per day):\ndemand level for its segment (same type + bedrooms) against its city, last 30 days vs the 30\nbefore, price benchmark, demand vs supply by bedrooms and price band, monthly trend, most\nwanted amenities and key findings (`insights`, as keys + values for the page to word).\n`available: false` when the listing has no city \/ community. Counts below `fewer_than` are null.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\": \"Not found\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Buyer demand summary",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/properties\/:slug\/demand\/summary",
+                            "query": [
+                                {
+                                    "key": "lang",
+                                    "value": "en",
+                                    "description": "",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/properties\/:slug\/demand\/summary?lang=en",
+                            "variable": [
+                                {
+                                    "id": "slug",
+                                    "key": "slug",
+                                    "value": "virella-2",
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The AI-written overview of the Buyer Demand figures, in the requested language: `source: ai`\nwith `summary` and `highlights`, or `source: rules` when AI is unavailable (show the key\nfindings instead). Cached per segment and language.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"source\": \"ai\", \"summary\": \"Demand for 2-bedroom apartments in Dubai Marina is high\u2026\", \"highlights\": [\"Searches up 35% on the previous 30 days\"]}",
+                            "name": ""
+                        },
                         {
                             "header": [],
                             "code": 404,
@@ -2618,6 +2725,84 @@
                             "code": 422,
                             "body": "{\"details_required\": true, \"message\": \"Please share your details to keep chatting.\"}",
                             "name": "Guest must share details first"
+                        }
+                    ]
+                },
+                {
+                    "name": "Speech to text (voice chat)",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/chatbot\/transcribe",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/chatbot\/transcribe"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "multipart\/form-data"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "X-Device-Id",
+                                "value": "{DEVICE_ID}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "language",
+                                    "value": "en",
+                                    "type": "text",
+                                    "description": "ISO-639-1 code of the chat language (the selected chat language, e.g. \"en\" or \"ar\") \u2014 a hint that improves accuracy; longer codes like \"ar-AE\" are cut to \"ar\"."
+                                },
+                                {
+                                    "key": "audio",
+                                    "src": [],
+                                    "type": "file"
+                                }
+                            ]
+                        },
+                        "description": "The chat's mic button and voice chat. Record what the user says (one spoken turn), upload it\nhere as `multipart\/form-data`, and you get the words back as text. Then send that text with\n`POST \/api\/chatbot\/message` exactly like a typed message (same `conversation_id`, `language`).\nNothing is saved here and no AI reply is produced \u2014 this only converts speech to text.\n\n- `text` is `\"\"` when no clear speech was heard (silence \/ background noise): show\n  \"Didn't catch that\" and do not send a message.\n- `503` means no speech service is available right now: hide or disable the mic and let the\n  user type instead.\n- Limits: 15 recordings per minute and 300 per day per IP (`429` above that). Max 5 MB per\n  recording \u2014 keep turns short (under ~60 seconds).\n\nServer side it tries Grok (xAI) speech-to-text first, then Groq Whisper, then Gemini \u2014 whichever\nkey is set in `.env` (`GROK_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`).",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"text\": \"Show me two bedroom apartments in Dubai Marina\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"text\": \"\"}",
+                            "name": "No speech heard"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\": \"The audio field is required.\", \"errors\": {\"audio\": [\"The audio field is required.\"]}}",
+                            "name": "Missing or unsupported file"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"message\": \"Too Many Attempts.\"}",
+                            "name": "Too many recordings"
+                        },
+                        {
+                            "header": [],
+                            "code": 503,
+                            "body": "{\"text\": null, \"message\": \"Voice input is unavailable right now.\"}",
+                            "name": "Transcription unavailable"
                         }
                     ]
                 }

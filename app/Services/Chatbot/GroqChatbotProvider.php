@@ -10,13 +10,21 @@ use Illuminate\Support\Facades\Log;
  * fast inference. Tool calling here follows the OpenAI convention (messages[] with an
  * assistant `tool_calls` entry, answered by a `role: 'tool'` message), which is a different
  * shape from GeminiChatbotProvider's native contents[]/functionCall format, not a variant of it.
+ *
+ * Any other OpenAI-compatible API works through the same class by passing its endpoint — xAI's
+ * Grok is bound this way (CHATBOT_PROVIDER=grok, see AppServiceProvider).
  */
 class GroqChatbotProvider implements ChatbotProvider
 {
-    private const ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
+    public const ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
+    public const GROK_ENDPOINT = 'https://api.x.ai/v1/chat/completions';
 
-    public function __construct(private readonly string $apiKey, private readonly string $model)
-    {
+    public function __construct(
+        private readonly string $apiKey,
+        private readonly string $model,
+        private readonly string $endpoint = self::ENDPOINT,
+        private readonly string $label = 'Groq', // for the error log
+    ) {
     }
 
     public function isConfigured(): bool
@@ -96,7 +104,7 @@ class GroqChatbotProvider implements ChatbotProvider
         try {
             $send = fn () => Http::timeout(20)
                 ->withToken($this->apiKey)
-                ->post(self::ENDPOINT, array_merge([
+                ->post($this->endpoint, array_merge([
                     'model' => $this->model,
                     'messages' => $messages,
                     'temperature' => 0.3,
@@ -121,13 +129,13 @@ class GroqChatbotProvider implements ChatbotProvider
             }
 
             if (!$response->successful()) {
-                Log::error('Groq API error: ' . $response->status() . ' ' . $response->body());
+                Log::error("{$this->label} API error: " . $response->status() . ' ' . $response->body());
                 return null;
             }
 
             return $response->json();
         } catch (\Throwable $e) {
-            Log::error('Groq API request failed: ' . $e->getMessage());
+            Log::error("{$this->label} API request failed: " . $e->getMessage());
             return null;
         }
     }

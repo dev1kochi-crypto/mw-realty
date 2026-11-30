@@ -5,7 +5,7 @@ info:
   version: 1.0.0
 servers:
   -
-    url: 'http://127.0.0.1:8000'
+    url: 'https://mw.realty.mightywarnersdemo.com'
 tags:
   -
     name: Entry
@@ -459,7 +459,6 @@ paths:
                   required: false
                   setup_required: true
                   can_skip: true
-                  company_enforced: false
                   recovery_codes_left: 0
                   trusted_devices: []
                 properties:
@@ -475,9 +474,6 @@ paths:
                   can_skip:
                     type: boolean
                     example: true
-                  company_enforced:
-                    type: boolean
-                    example: false
                   recovery_codes_left:
                     type: integer
                     example: 0
@@ -539,7 +535,7 @@ paths:
     post:
       summary: 'Confirm set-up'
       operationId: confirmSetUp
-      description: "The first code the authenticator app shows. Switches 2FA on and returns the recovery\ncodes — show them once and ask the user to keep them safe. A company can pass\n`enforce: true` to make 2FA mandatory for every agent right away."
+      description: "The first code the authenticator app shows. Switches 2FA on and returns the recovery\ncodes — show them once and ask the user to keep them safe."
       parameters:
         -
           in: header
@@ -598,11 +594,6 @@ paths:
                   type: string
                   description: ''
                   example: '123456'
-                enforce:
-                  type: boolean
-                  description: 'Company only.'
-                  example: false
-                  nullable: true
               required:
                 - code
       security: []
@@ -610,7 +601,7 @@ paths:
     post:
       summary: 'Skip for now'
       operationId: skipForNow
-      description: "After sign-up, when 2FA isn't required by the agency — it can be turned on later."
+      description: "After sign-up, when 2FA isn't required (TWO_FACTOR_REQUIRED=false) — it can be set up later."
       parameters:
         -
           in: header
@@ -701,12 +692,12 @@ paths:
                 orn_expiry:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-10-23T06:12:59'
+                  example: '2026-11-30T05:56:44'
                   nullable: true
                 adrec_license_expiry:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-10-23T06:12:59'
+                  example: '2026-11-30T05:56:44'
                   nullable: true
                 other_license:
                   type: string
@@ -716,7 +707,7 @@ paths:
                 other_license_expiry:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-10-23T06:12:59'
+                  example: '2026-11-30T05:56:44'
                   nullable: true
                 position:
                   type: string
@@ -779,7 +770,7 @@ paths:
                 passport_expiry:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-10-23T06:12:59'
+                  example: '2026-11-30T05:56:44'
                   nullable: true
                 brn_number:
                   type: string
@@ -799,7 +790,7 @@ paths:
                 trade_license_expiry:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-10-23T06:12:59'
+                  example: '2026-11-30T05:56:44'
                   nullable: true
                 orn_number:
                   type: string
@@ -819,7 +810,7 @@ paths:
                 trn_expiry:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-10-23T06:12:59'
+                  example: '2026-11-30T05:56:44'
                   nullable: true
                 authorized_signatory_name:
                   type: string
@@ -909,7 +900,7 @@ paths:
                 remove_metadata_og_image:
                   type: boolean
                   description: ''
-                  example: false
+                  example: true
                   nullable: true
               required:
                 - section
@@ -1294,6 +1285,16 @@ paths:
       parameters:
         -
           in: query
+          name: id
+          description: "Only this item — resolves a preset filter's label."
+          example: 23
+          required: false
+          schema:
+            type: integer
+            description: "Only this item — resolves a preset filter's label."
+            example: 23
+        -
+          in: query
           name: search
           description: ''
           example: view
@@ -1463,10 +1464,10 @@ paths:
         in: path
         name: id
         description: 'The ID of the lead.'
-        example: '564'
+        example: 5
         required: true
         schema:
-          type: string
+          type: integer
   '/api/crm/leads/{id}/stage':
     put:
       summary: 'Change stage'
@@ -1533,10 +1534,10 @@ paths:
         in: path
         name: id
         description: 'The ID of the lead.'
-        example: '564'
+        example: 5
         required: true
         schema:
-          type: string
+          type: integer
   '/api/crm/leads/{id}/tags':
     put:
       summary: 'Replace tags'
@@ -1614,10 +1615,10 @@ paths:
         in: path
         name: id
         description: 'The ID of the lead.'
-        example: '564'
+        example: 5
         required: true
         schema:
-          type: string
+          type: integer
   '/api/crm/leads/{id}/assign':
     post:
       summary: 'Assign to an agent'
@@ -1677,10 +1678,10 @@ paths:
         in: path
         name: id
         description: 'The ID of the lead.'
-        example: '564'
+        example: 5
         required: true
         schema:
-          type: string
+          type: integer
   '/api/crm/leads/{id}/contacts':
     post:
       summary: 'Add an email / phone'
@@ -1741,10 +1742,10 @@ paths:
         in: path
         name: id
         description: 'The ID of the lead.'
-        example: '564'
+        example: 5
         required: true
         schema:
-          type: string
+          type: integer
   '/api/crm/leads/{id}/contacts/{contactId}/primary':
     put:
       summary: 'Make an email / phone primary'
@@ -1783,10 +1784,10 @@ paths:
         in: path
         name: id
         description: 'The ID of the lead.'
-        example: '564'
+        example: 5
         required: true
         schema:
-          type: string
+          type: integer
       -
         in: path
         name: contactId
@@ -1866,10 +1867,10 @@ paths:
         in: path
         name: id
         description: 'The ID of the lead.'
-        example: '564'
+        example: 5
         required: true
         schema:
-          type: string
+          type: integer
   /api/crm/properties/create:
     get:
       summary: 'Form options for a new listing'
@@ -1988,7 +1989,7 @@ paths:
                       - country
                 slug:
                   type: string
-                  description: 'Must contain only letters, numbers, dashes and underscores. Must not be greater than 255 characters.'
+                  description: 'Must contain only letters, numbers, dashes and underscores. Must not be greater than 200 characters.'
                   example: b
                 reference_no:
                   type: string
@@ -2008,7 +2009,7 @@ paths:
                 permit_expires_at:
                   type: string
                   description: 'Must be a valid date in the format <code>Y-m-d</code>.'
-                  example: '2026-10-23'
+                  example: '2026-11-30'
                   nullable: true
                 permit_qr:
                   type: string
@@ -2118,7 +2119,7 @@ paths:
                 permit_city:
                   type: string
                   description: ''
-                  example: al_ain
+                  example: other
                   enum:
                     - al_ain
                     - other
@@ -2140,7 +2141,7 @@ paths:
                   type: array
                   description: 'Must be a valid date in the format <code>Y-m-d</code>.'
                   example:
-                    - '2026-10-23'
+                    - '2026-11-30'
                   items:
                     type: string
                 developer:
@@ -2161,7 +2162,7 @@ paths:
                 upgraded:
                   type: boolean
                   description: ''
-                  example: false
+                  example: true
                   nullable: true
                 video_tour_url:
                   type: string
@@ -2261,7 +2262,7 @@ paths:
                 published_at:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-10-23T06:13:00'
+                  example: '2026-11-30T05:56:45'
                   nullable: true
                 order_index:
                   type: integer
@@ -2673,7 +2674,7 @@ paths:
                       - country
                 slug:
                   type: string
-                  description: 'Must contain only letters, numbers, dashes and underscores. Must not be greater than 255 characters.'
+                  description: 'Must contain only letters, numbers, dashes and underscores. Must not be greater than 200 characters.'
                   example: b
                 reference_no:
                   type: string
@@ -2693,7 +2694,7 @@ paths:
                 permit_expires_at:
                   type: string
                   description: 'Must be a valid date in the format <code>Y-m-d</code>.'
-                  example: '2026-10-23'
+                  example: '2026-11-30'
                   nullable: true
                 permit_qr:
                   type: string
@@ -2803,7 +2804,7 @@ paths:
                 permit_city:
                   type: string
                   description: ''
-                  example: other
+                  example: al_ain
                   enum:
                     - al_ain
                     - other
@@ -2825,7 +2826,7 @@ paths:
                   type: array
                   description: 'Must be a valid date in the format <code>Y-m-d</code>.'
                   example:
-                    - '2026-10-23'
+                    - '2026-11-30'
                   items:
                     type: string
                 developer:
@@ -2846,7 +2847,7 @@ paths:
                 upgraded:
                   type: boolean
                   description: ''
-                  example: false
+                  example: true
                   nullable: true
                 video_tour_url:
                   type: string
@@ -2946,7 +2947,7 @@ paths:
                 published_at:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-10-23T06:13:00'
+                  example: '2026-11-30T05:56:45'
                   nullable: true
                 order_index:
                   type: integer
@@ -3260,7 +3261,7 @@ paths:
                 rented_until:
                   type: string
                   description: 'Must be a valid date. Must be a date after <code>sold_at</code>.'
-                  example: '2052-11-15'
+                  example: '2052-12-23'
                   nullable: true
                 commission:
                   type: number
@@ -3841,7 +3842,7 @@ paths:
                 date:
                   type: string
                   description: 'Must be a valid date in the format <code>Y-m-d</code>.'
-                  example: '2026-10-23'
+                  example: '2026-11-30'
               required:
                 - placement
                 - date

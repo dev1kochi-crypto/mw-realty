@@ -134,6 +134,12 @@
                                                                                 <li class="tocify-item level-2" data-unique="properties-GETapi-properties--slug--insights">
                                 <a href="#properties-GETapi-properties--slug--insights">Market & investment insights</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="properties-GETapi-properties--slug--demand">
+                                <a href="#properties-GETapi-properties--slug--demand">Buyer demand</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="properties-GETapi-properties--slug--demand-summary">
+                                <a href="#properties-GETapi-properties--slug--demand-summary">Buyer demand summary</a>
+                            </li>
                                                                                 <li class="tocify-item level-2" data-unique="properties-GETapi-compare">
                                 <a href="#properties-GETapi-compare">Compare properties</a>
                             </li>
@@ -284,6 +290,9 @@
                                                                                 <li class="tocify-item level-2" data-unique="ai-chat-POSTapi-chatbot-message">
                                 <a href="#ai-chat-POSTapi-chatbot-message">Send a message</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="ai-chat-POSTapi-chatbot-transcribe">
+                                <a href="#ai-chat-POSTapi-chatbot-transcribe">Speech to text (voice chat)</a>
+                            </li>
                                                                         </ul>
                             </ul>
                     <ul id="tocify-header-contact-newsletter" class="tocify-header">
@@ -390,7 +399,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: November 6, 2026</li>
+        <li>Last updated: November 30, 2026</li>
     </ul>
 </div>
 
@@ -1349,7 +1358,7 @@ under each filter's <code>key</code>.</p>
     --data "{
     \"page\": \"listing\",
     \"lang\": \"bngzmi\",
-    \"scope\": \"marketing\"
+    \"scope\": \"residential\"
 }"
 </code></pre></div>
 
@@ -1376,7 +1385,7 @@ const headers = {
 let body = {
     "page": "listing",
     "lang": "bngzmi",
-    "scope": "marketing"
+    "scope": "residential"
 };
 
 fetch(url, {
@@ -1543,10 +1552,10 @@ Must be one of:
  &nbsp;
                 <input type="text" style="display: none"
                               name="scope"                data-endpoint="GETapi-property-filters"
-               value="marketing"
+               value="residential"
                data-component="body">
     <br>
-<p>Example: <code>marketing</code></p>
+<p>Example: <code>residential</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>residential</code></li> <li><code>commercial</code></li> <li><code>premium</code></li> <li><code>marketing</code></li></ul>
         </div>
@@ -1837,7 +1846,7 @@ returns an empty list). Pass a picked suggestion back as <code>city=</code> / <c
     --data "{
     \"q\": \"b\",
     \"lang\": \"ngzmiy\",
-    \"scope\": \"commercial\"
+    \"scope\": \"all\"
 }"
 </code></pre></div>
 
@@ -1864,7 +1873,7 @@ const headers = {
 let body = {
     "q": "b",
     "lang": "ngzmiy",
-    "scope": "commercial"
+    "scope": "all"
 };
 
 fetch(url, {
@@ -2029,10 +2038,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="scope"                data-endpoint="GETapi-location-suggestions"
-               value="commercial"
+               value="all"
                data-component="body">
     <br>
-<p>Example: <code>commercial</code></p>
+<p>Example: <code>all</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>all</code></li> <li><code>commercial</code></li></ul>
         </div>
@@ -3335,6 +3344,339 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Example: <code>virella-2</code></p>
             </div>
                     </form>
+
+                    <h2 id="properties-GETapi-properties--slug--demand">Buyer demand</h2>
+
+<p>
+</p>
+
+<p>The listing's Buyer Demand block, from anonymised, aggregated activity on MW Realty (searches,
+saved searches, listing views, favourites, enquiries — counted as different browsers per day):
+demand level for its segment (same type + bedrooms) against its city, last 30 days vs the 30
+before, price benchmark, demand vs supply by bedrooms and price band, monthly trend, most
+wanted amenities and key findings (<code>insights</code>, as keys + values for the page to word).
+<code>available: false</code> when the listing has no city / community. Counts below <code>fewer_than</code> are null.</p>
+
+<span id="example-requests-GETapi-properties--slug--demand">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "https://mw.realty.mightywarnersdemo.com/api/properties/virella-2/demand" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/properties/virella-2/demand"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-properties--slug--demand">
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-properties--slug--demand" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-properties--slug--demand"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-properties--slug--demand"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-properties--slug--demand" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-properties--slug--demand">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-properties--slug--demand" data-method="GET"
+      data-path="api/properties/{slug}/demand"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-properties--slug--demand', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-properties--slug--demand"
+                    onclick="tryItOut('GETapi-properties--slug--demand');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-properties--slug--demand"
+                    onclick="cancelTryOut('GETapi-properties--slug--demand');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-properties--slug--demand"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/properties/{slug}/demand</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-properties--slug--demand"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-properties--slug--demand"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="GETapi-properties--slug--demand"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>slug</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="slug"                data-endpoint="GETapi-properties--slug--demand"
+               value="virella-2"
+               data-component="url">
+    <br>
+<p>Example: <code>virella-2</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="properties-GETapi-properties--slug--demand-summary">Buyer demand summary</h2>
+
+<p>
+</p>
+
+<p>The AI-written overview of the Buyer Demand figures, in the requested language: <code>source: ai</code>
+with <code>summary</code> and <code>highlights</code>, or <code>source: rules</code> when AI is unavailable (show the key
+findings instead). Cached per segment and language.</p>
+
+<span id="example-requests-GETapi-properties--slug--demand-summary">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "https://mw.realty.mightywarnersdemo.com/api/properties/virella-2/demand/summary?lang=en" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/properties/virella-2/demand/summary"
+);
+
+const params = {
+    "lang": "en",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-properties--slug--demand-summary">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;source&quot;: &quot;ai&quot;,
+    &quot;summary&quot;: &quot;Demand for 2-bedroom apartments in Dubai Marina is high&hellip;&quot;,
+    &quot;highlights&quot;: [
+        &quot;Searches up 35% on the previous 30 days&quot;
+    ]
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-properties--slug--demand-summary" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-properties--slug--demand-summary"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-properties--slug--demand-summary"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-properties--slug--demand-summary" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-properties--slug--demand-summary">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-properties--slug--demand-summary" data-method="GET"
+      data-path="api/properties/{slug}/demand/summary"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-properties--slug--demand-summary', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-properties--slug--demand-summary"
+                    onclick="tryItOut('GETapi-properties--slug--demand-summary');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-properties--slug--demand-summary"
+                    onclick="cancelTryOut('GETapi-properties--slug--demand-summary');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-properties--slug--demand-summary"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/properties/{slug}/demand/summary</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-properties--slug--demand-summary"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-properties--slug--demand-summary"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="GETapi-properties--slug--demand-summary"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>slug</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="slug"                data-endpoint="GETapi-properties--slug--demand-summary"
+               value="virella-2"
+               data-component="url">
+    <br>
+<p>Example: <code>virella-2</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>lang</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="lang"                data-endpoint="GETapi-properties--slug--demand-summary"
+               value="en"
+               data-component="query">
+    <br>
+<p>Example: <code>en</code></p>
+            </div>
+                </form>
 
                     <h2 id="properties-GETapi-compare">Compare properties</h2>
 
@@ -6947,7 +7289,7 @@ not parse file uploads on <code>PUT</code> (the <code>PUT</code> route is kept f
     --form "location=Dubai Marina"\
     --form "password=newSecret123"\
     --form "password_confirmation=newSecret123"\
-    --form "avatar=@C:\Users\User\AppData\Local\Temp\phpA0D3.tmp" </code></pre></div>
+    --form "avatar=@C:\Users\User\AppData\Local\Temp\php8783.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -7157,7 +7499,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Image, max 2 MB. Example: <code>C:\Users\User\AppData\Local\Temp\phpA0D3.tmp</code></p>
+<p>Image, max 2 MB. Example: <code>C:\Users\User\AppData\Local\Temp\php8783.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>password_confirmation</code></b>&nbsp;&nbsp;
@@ -10609,6 +10951,226 @@ conversation, and the cards are ranked against it — each has <code>match</code
         </div>
         </form>
 
+                    <h2 id="ai-chat-POSTapi-chatbot-transcribe">Speech to text (voice chat)</h2>
+
+<p>
+</p>
+
+<p>The chat's mic button and voice chat. Record what the user says (one spoken turn), upload it
+here as <code>multipart/form-data</code>, and you get the words back as text. Then send that text with
+<code>POST /api/chatbot/message</code> exactly like a typed message (same <code>conversation_id</code>, <code>language</code>).
+Nothing is saved here and no AI reply is produced — this only converts speech to text.</p>
+<ul>
+<li><code>text</code> is <code>""</code> when no clear speech was heard (silence / background noise): show
+"Didn't catch that" and do not send a message.</li>
+<li><code>503</code> means no speech service is available right now: hide or disable the mic and let the
+user type instead.</li>
+<li>Limits: 15 recordings per minute and 300 per day per IP (<code>429</code> above that). Max 5 MB per
+recording — keep turns short (under ~60 seconds).</li>
+</ul>
+<p>Server side it tries Grok (xAI) speech-to-text first, then Groq Whisper, then Gemini — whichever
+key is set in <code>.env</code> (<code>GROK_API_KEY</code>, <code>GROQ_API_KEY</code>, <code>GEMINI_API_KEY</code>).</p>
+
+<span id="example-requests-POSTapi-chatbot-transcribe">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "https://mw.realty.mightywarnersdemo.com/api/chatbot/transcribe" \
+    --header "Content-Type: multipart/form-data" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}" \
+    --form "language=en"\
+    --form "audio=@C:\Users\User\AppData\Local\Temp\php8850.tmp" </code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/chatbot/transcribe"
+);
+
+const headers = {
+    "Content-Type": "multipart/form-data",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+const body = new FormData();
+body.append('language', 'en');
+body.append('audio', document.querySelector('input[name="audio"]').files[0]);
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-chatbot-transcribe">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;text&quot;: &quot;Show me two bedroom apartments in Dubai Marina&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, No speech heard):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;text&quot;: &quot;&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Missing or unsupported file):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The audio field is required.&quot;,
+    &quot;errors&quot;: {
+        &quot;audio&quot;: [
+            &quot;The audio field is required.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (429, Too many recordings):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Too Many Attempts.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (503, Transcription unavailable):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;text&quot;: null,
+    &quot;message&quot;: &quot;Voice input is unavailable right now.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-chatbot-transcribe" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-chatbot-transcribe"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-chatbot-transcribe"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-chatbot-transcribe" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-chatbot-transcribe">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-chatbot-transcribe" data-method="POST"
+      data-path="api/chatbot/transcribe"
+      data-authed="0"
+      data-hasfiles="1"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-chatbot-transcribe', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-chatbot-transcribe"
+                    onclick="tryItOut('POSTapi-chatbot-transcribe');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-chatbot-transcribe"
+                    onclick="cancelTryOut('POSTapi-chatbot-transcribe');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-chatbot-transcribe"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/chatbot/transcribe</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-chatbot-transcribe"
+               value="multipart/form-data"
+               data-component="header">
+    <br>
+<p>Example: <code>multipart/form-data</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-chatbot-transcribe"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="POSTapi-chatbot-transcribe"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>audio</code></b>&nbsp;&nbsp;
+<small>file</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="file" style="display: none"
+                              name="audio"                data-endpoint="POSTapi-chatbot-transcribe"
+               value=""
+               data-component="body">
+    <br>
+<p>The recording: webm, ogg, m4a/mp4, mp3, wav or aac, max 5 MB. On iOS / Android record AAC in an .m4a (mp4) container. Example: <code>C:\Users\User\AppData\Local\Temp\php8850.tmp</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>language</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="language"                data-endpoint="POSTapi-chatbot-transcribe"
+               value="en"
+               data-component="body">
+    <br>
+<p>ISO-639-1 code of the chat language (the selected chat language, e.g. "en" or "ar") — a hint that improves accuracy; longer codes like "ar-AE" are cut to "ar". Example: <code>en</code></p>
+        </div>
+        </form>
+
                 <h1 id="contact-newsletter">Contact & Newsletter</h1>
 
     
@@ -12854,7 +13416,7 @@ Saves to Careers &gt; Candidates and emails admin.</p>
     --form "designation=j"\
     --form "additional_information=n"\
     --form "privacy=1"\
-    --form "attachment=@C:\Users\User\AppData\Local\Temp\php9C9A.tmp" </code></pre></div>
+    --form "attachment=@C:\Users\User\AppData\Local\Temp\php8426.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -13089,7 +13651,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>The CV: PDF, DOC or DOCX, max 5 MB. Example: <code>C:\Users\User\AppData\Local\Temp\php9C9A.tmp</code></p>
+<p>The CV: PDF, DOC or DOCX, max 5 MB. Example: <code>C:\Users\User\AppData\Local\Temp\php8426.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>privacy</code></b>&nbsp;&nbsp;

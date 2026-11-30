@@ -1,6 +1,6 @@
 # Introduction
 
-Only the endpoints added or changed in the latest updates: AI chat & matching, Property Details sections, calculators, cross-border compare, trust engine, listing automation, market demand.
+Only the endpoints added or changed in the latest updates: AI chat & matching, voice chat, Property Details sections, calculators, cross-border compare, trust engine, listing automation, market demand.
 
 <aside>
     <strong>Base URL</strong>: <code>https://mw.realty.mightywarnersdemo.com/</code>
@@ -14,6 +14,7 @@ under another feature. Everything else is unchanged — the complete references 
 | Feature | Where |
 |---|---|
 | 1 & 5 · AI property matching + conversational assistant | **AI chat & property matching** |
+| New · Voice chat (speech → text) | **AI chat & property matching** › Voice chat (mic) |
 | 2 · Authenticity and trust engine | **Trust engine (CRM)** |
 | 3 · Investment intelligence | **Property Details — new sections**, **Calculators** |
 | 4 · Cross-border property intelligence | **Cross-border compare** |

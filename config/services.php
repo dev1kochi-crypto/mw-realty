@@ -81,6 +81,13 @@ return [
     'groq' => [
         'api_key' => env('GROQ_API_KEY'),
         'model' => env('GROQ_MODEL', 'openai/gpt-oss-120b'),
+        // Speech → text for the chat widget's mic / voice chat (App\Services\Chatbot\SpeechTranscriber).
+        'transcribe_model' => env('GROQ_TRANSCRIBE_MODEL', 'whisper-large-v3-turbo'),
+    ],
+    // Grok (xAI) — chat when CHATBOT_PROVIDER=grok, and speech → text (its /v1/stt) whenever the key is set.
+    'grok' => [
+        'api_key' => env('GROK_API_KEY'),
+        'model' => env('GROK_MODEL', 'grok-4.20-0309-non-reasoning'),
     ],
 
     // Live rates for the website currency switcher (`currencies:sync-rates`). Off by default so the

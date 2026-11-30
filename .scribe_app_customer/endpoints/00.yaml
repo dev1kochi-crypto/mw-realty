@@ -83,7 +83,7 @@ endpoints:
         name: page
         description: ''
         required: false
-        example: listing
+        example: home
         type: string
         enumValues:
           - home
@@ -107,7 +107,7 @@ endpoints:
         name: scope
         description: ''
         required: false
-        example: marketing
+        example: residential
         type: string
         enumValues:
           - residential
@@ -118,9 +118,9 @@ endpoints:
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      page: listing
+      page: home
       lang: bngzmi
-      scope: marketing
+      scope: residential
     fileParameters: []
     responses: []
     responseFields: []
@@ -324,7 +324,7 @@ endpoints:
         name: scope
         description: ''
         required: false
-        example: commercial
+        example: all
         type: string
         enumValues:
           - all
@@ -335,7 +335,7 @@ endpoints:
     cleanBodyParameters:
       q: b
       lang: ngzmiy
-      scope: commercial
+      scope: all
     fileParameters: []
     responses: []
     responseFields: []

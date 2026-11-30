@@ -130,14 +130,14 @@ endpoints:
         name: id
         description: 'The ID of the notification.'
         required: true
-        example: consequatur
+        example: architecto
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: consequatur
+      id: architecto
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -191,7 +191,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"enabled": false, "required": false, "setup_required": true, "can_skip": true, "company_enforced": false, "recovery_codes_left": 0, "trusted_devices": []}'
+        content: '{"enabled": false, "required": false, "setup_required": true, "can_skip": true, "recovery_codes_left": 0, "trusted_devices": []}'
         headers: []
         description: ''
     responseFields: []
@@ -279,8 +279,7 @@ endpoints:
       title: 'Confirm set-up'
       description: |-
         The first code the authenticator app shows. Switches 2FA on and returns the recovery
-        codes — show them once and ask the user to keep them safe. A company can pass
-        `enforce: true` to make 2FA mandatory for every agent right away.
+        codes — show them once and ask the user to keep them safe.
       authenticated: false
       deprecated: false
     headers:
@@ -303,20 +302,8 @@ endpoints:
         exampleWasSpecified: true
         nullable: false
         deprecated: false
-      enforce:
-        custom: []
-        name: enforce
-        description: 'Company only.'
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: true
-        deprecated: false
     cleanBodyParameters:
       code: '123456'
-      enforce: false
     fileParameters: []
     responses:
       -
@@ -354,7 +341,7 @@ endpoints:
       subgroup: ''
       subgroupDescription: ''
       title: 'Skip for now'
-      description: "After sign-up, when 2FA isn't required by the agency — it can be turned on later."
+      description: "After sign-up, when 2FA isn't required (TWO_FACTOR_REQUIRED=false) — it can be set up later."
       authenticated: false
       deprecated: false
     headers:
@@ -429,120 +416,6 @@ endpoints:
         custom: []
         status: 200
         content: '{"success": true, "recovery_codes": ["A1B2C-D3E4F"]}'
-        headers: []
-        description: ''
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: api/crm/account/two-factor/disable
-    metadata:
-      custom: []
-      groupName: 'CRM Account'
-      groupDescription: |-
-
-        Authenticator-app two-factor authentication (Google Authenticator, Authy…) for the signed-in
-        agent / company — the app's version of the portal's Security screen. Reachable before 2FA is
-        set up, so an account that `/auth/me` reports as `two_factor.setup_required` can finish it here.
-
-        Set-up: `POST /setup` (shows the secret / QR) → scan it → `POST /confirm` with the first code.
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Turn off'
-      description: 'Not possible while the agency (or, for a company, its own "mandatory" switch) requires it.'
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-      X-Device-Id: '{DEVICE_ID}'
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      password:
-        custom: []
-        name: password
-        description: ''
-        required: true
-        example: secret123
-        type: string
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      password: secret123
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 200
-        content: '{"success": true, "message": "Two-factor authentication has been turned off."}'
-        headers: []
-        description: ''
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: api/crm/account/two-factor/enforce
-    metadata:
-      custom: []
-      groupName: 'CRM Account'
-      groupDescription: |-
-
-        Authenticator-app two-factor authentication (Google Authenticator, Authy…) for the signed-in
-        agent / company — the app's version of the portal's Security screen. Reachable before 2FA is
-        set up, so an account that `/auth/me` reports as `two_factor.setup_required` can finish it here.
-
-        Set-up: `POST /setup` (shows the secret / QR) → scan it → `POST /confirm` with the first code.
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Mandatory for my company'
-      description: |-
-        Company only. The company account needs 2FA itself first — set it up with `enforce: true`
-        on Confirm set-up instead.
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-      X-Device-Id: '{DEVICE_ID}'
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      enforce:
-        custom: []
-        name: enforce
-        description: ''
-        required: true
-        example: true
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      enforce: true
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 200
-        content: '{"success": true, "message": "Two-factor authentication is now mandatory for all agents in your company."}'
         headers: []
         description: ''
     responseFields: []
@@ -688,7 +561,7 @@ endpoints:
         name: public_email
         description: 'Must be a valid email address. Must not be greater than 255 characters.'
         required: false
-        example: carolyne.luettgen@example.org
+        example: zbailey@example.net
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -699,7 +572,7 @@ endpoints:
         name: secondary_phone
         description: 'Must match the regex /^\+?[0-9 ()\-]{6,30}$/. Must not be greater than 30 characters.'
         required: false
-        example: fuudtdsufvyvddqamniih
+        example: i
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -710,7 +583,7 @@ endpoints:
         name: whatsapp_number
         description: 'Must match the regex /^\+?[0-9 ()\-]{6,30}$/. Must not be greater than 30 characters.'
         required: false
-        example: fqcoynlazghdtqtqxbajw
+        example: 'y'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -721,7 +594,7 @@ endpoints:
         name: city
         description: 'Must not be greater than 100 characters.'
         required: false
-        example: bpilpmufinllwloauydls
+        example: v
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -732,7 +605,7 @@ endpoints:
         name: orn_expiry
         description: 'Must be a valid date.'
         required: false
-        example: '2026-10-14T04:41:12'
+        example: '2026-11-30T05:56:28'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -743,7 +616,7 @@ endpoints:
         name: adrec_license_expiry
         description: 'Must be a valid date.'
         required: false
-        example: '2026-10-14T04:41:12'
+        example: '2026-11-30T05:56:28'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -754,7 +627,7 @@ endpoints:
         name: other_license
         description: 'Must not be greater than 100 characters.'
         required: false
-        example: msjuryvojcybzvrbyickz
+        example: d
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -765,7 +638,7 @@ endpoints:
         name: other_license_expiry
         description: 'Must be a valid date.'
         required: false
-        example: '2026-10-14T04:41:12'
+        example: '2026-11-30T05:56:28'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -776,7 +649,7 @@ endpoints:
         name: position
         description: 'Must not be greater than 150 characters.'
         required: false
-        example: nkygloigmkwxphlvazjrc
+        example: l
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -787,7 +660,7 @@ endpoints:
         name: linkedin_url
         description: 'Must be a valid URL. Must not be greater than 255 characters.'
         required: false
-        example: 'http://www.dubuque.com/fuga-a-debitis-autem.html'
+        example: 'http://www.dickens.com/deserunt-aut-ab-provident-perspiciatis-quo-omnis-nostrum'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -799,7 +672,7 @@ endpoints:
         description: ''
         required: false
         example:
-          - consequatur
+          - architecto
         type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
@@ -821,7 +694,7 @@ endpoints:
         name: bio_ar
         description: 'Must not be greater than 2000 characters.'
         required: false
-        example: mqeopfuudtdsufvyvddqa
+        example: 'n'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -832,7 +705,7 @@ endpoints:
         name: name
         description: 'Must not be greater than 255 characters.'
         required: false
-        example: mniihfqcoynlazghdtqtq
+        example: g
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -843,7 +716,7 @@ endpoints:
         name: company_name
         description: 'Must not be greater than 255 characters.'
         required: false
-        example: xbajwbpilpmufinllwloa
+        example: z
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -876,7 +749,7 @@ endpoints:
         name: nationality
         description: 'Must not be greater than 100 characters.'
         required: false
-        example: uydlsmsjuryvojcybzvrb
+        example: m
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -887,7 +760,7 @@ endpoints:
         name: emirates_id_no
         description: 'Must not be greater than 50 characters.'
         required: false
-        example: yickznkygloigmkwxphlv
+        example: i
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -898,7 +771,7 @@ endpoints:
         name: passport_no
         description: 'Must not be greater than 50 characters.'
         required: false
-        example: azjrcnfbaqywuxhgjjmzu
+        example: 'y'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -909,7 +782,7 @@ endpoints:
         name: passport_expiry
         description: 'Must be a valid date.'
         required: false
-        example: '2026-10-14T04:41:12'
+        example: '2026-11-30T05:56:28'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -920,7 +793,7 @@ endpoints:
         name: brn_number
         description: 'Must not be greater than 50 characters.'
         required: false
-        example: xjubqouzswiwxtrkimfca
+        example: v
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -931,7 +804,7 @@ endpoints:
         name: affiliated_brokerage
         description: 'Must not be greater than 255 characters.'
         required: false
-        example: tbxspzmrazsroyjpxmqes
+        example: d
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -942,7 +815,7 @@ endpoints:
         name: trade_license_no
         description: 'Must not be greater than 50 characters.'
         required: false
-        example: edyghenqcopwvownkbaml
+        example: l
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -953,7 +826,7 @@ endpoints:
         name: trade_license_expiry
         description: 'Must be a valid date.'
         required: false
-        example: '2026-10-14T04:41:12'
+        example: '2026-11-30T05:56:28'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -964,7 +837,7 @@ endpoints:
         name: orn_number
         description: 'Must not be greater than 50 characters.'
         required: false
-        example: nfngefbeilfzsyuxoezbd
+        example: j
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -975,7 +848,7 @@ endpoints:
         name: adrec_license_no
         description: 'Must not be greater than 50 characters.'
         required: false
-        example: tabptcyyerevrljcbwkth
+        example: 'n'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -986,7 +859,7 @@ endpoints:
         name: trn_number
         description: 'Must not be greater than 50 characters.'
         required: false
-        example: jnescwsestcouxpqsydki
+        example: i
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -997,7 +870,7 @@ endpoints:
         name: trn_expiry
         description: 'Must be a valid date.'
         required: false
-        example: '2026-10-14T04:41:12'
+        example: '2026-11-30T05:56:28'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1008,7 +881,7 @@ endpoints:
         name: authorized_signatory_name
         description: 'Must not be greater than 255 characters.'
         required: false
-        example: gioyoyprjkfdjsneawgaa
+        example: k
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1019,7 +892,7 @@ endpoints:
         name: landline
         description: 'Must not be greater than 50 characters.'
         required: false
-        example: vuiwlezlcraoooxrrjhbd
+        example: h
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1030,7 +903,7 @@ endpoints:
         name: office_address
         description: 'Must not be greater than 255 characters.'
         required: false
-        example: uowtbaqrrtgxiuvujtzci
+        example: w
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1041,7 +914,7 @@ endpoints:
         name: bio
         description: 'Must not be greater than 2000 characters.'
         required: false
-        example: rplnfqsaymxpayeblqozc
+        example: a
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1052,7 +925,7 @@ endpoints:
         name: years_of_experience
         description: 'Must be at least 0. Must not be greater than 80.'
         required: false
-        example: 11
+        example: 24
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -1063,7 +936,7 @@ endpoints:
         name: preferred_areas
         description: 'Must not be greater than 500 characters.'
         required: false
-        example: azplqjijwkuzgpjfumffs
+        example: k
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1074,7 +947,7 @@ endpoints:
         name: website
         description: 'Must be a valid URL. Must not be greater than 255 characters.'
         required: false
-        example: mqnmbekhsobzoqisjmbiu
+        example: c
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1107,7 +980,7 @@ endpoints:
         name: metadata.meta_title
         description: 'Must not be greater than 255 characters.'
         required: false
-        example: qxdnvttnwpjqkxxmutyza
+        example: m
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1118,7 +991,7 @@ endpoints:
         name: metadata.meta_description
         description: 'Must not be greater than 500 characters.'
         required: false
-        example: adbjkbosusobdoqhlrecw
+        example: 'y'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1129,7 +1002,7 @@ endpoints:
         name: metadata.meta_keywords
         description: 'Must not be greater than 500 characters.'
         required: false
-        example: gwnfrnqkqzoekemczcjka
+        example: u
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1140,7 +1013,7 @@ endpoints:
         name: metadata.canonical_url
         description: 'Must be a valid URL. Must not be greater than 2048 characters.'
         required: false
-        example: 'http://www.walker.com/'
+        example: 'https://www.hirthe.com/commodi-incidunt-iure-odit'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1151,7 +1024,7 @@ endpoints:
         name: metadata.og_title
         description: 'Must not be greater than 255 characters.'
         required: false
-        example: wxjfjhqnumftkwbfqsgay
+        example: s
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1162,7 +1035,7 @@ endpoints:
         name: metadata.og_description
         description: 'Must not be greater than 500 characters.'
         required: false
-        example: wjxhjqovkxzlvalyuwppf
+        example: i
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1173,7 +1046,7 @@ endpoints:
         name: metadata.other_meta_tags
         description: ''
         required: false
-        example: consequatur
+        example: architecto
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1195,7 +1068,7 @@ endpoints:
         name: remove_metadata_og_image
         description: ''
         required: false
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -1203,49 +1076,49 @@ endpoints:
         deprecated: false
     cleanBodyParameters:
       section: about
-      public_email: carolyne.luettgen@example.org
-      secondary_phone: fuudtdsufvyvddqamniih
-      whatsapp_number: fqcoynlazghdtqtqxbajw
-      city: bpilpmufinllwloauydls
-      orn_expiry: '2026-10-14T04:41:12'
-      adrec_license_expiry: '2026-10-14T04:41:12'
-      other_license: msjuryvojcybzvrbyickz
-      other_license_expiry: '2026-10-14T04:41:12'
-      position: nkygloigmkwxphlvazjrc
-      linkedin_url: 'http://www.dubuque.com/fuga-a-debitis-autem.html'
+      public_email: zbailey@example.net
+      secondary_phone: i
+      whatsapp_number: 'y'
+      city: v
+      orn_expiry: '2026-11-30T05:56:28'
+      adrec_license_expiry: '2026-11-30T05:56:28'
+      other_license: d
+      other_license_expiry: '2026-11-30T05:56:28'
+      position: l
+      linkedin_url: 'http://www.dickens.com/deserunt-aut-ab-provident-perspiciatis-quo-omnis-nostrum'
       spoken_languages:
-        - consequatur
-      bio_ar: mqeopfuudtdsufvyvddqa
-      name: mniihfqcoynlazghdtqtq
-      company_name: xbajwbpilpmufinllwloa
-      nationality: uydlsmsjuryvojcybzvrb
-      emirates_id_no: yickznkygloigmkwxphlv
-      passport_no: azjrcnfbaqywuxhgjjmzu
-      passport_expiry: '2026-10-14T04:41:12'
-      brn_number: xjubqouzswiwxtrkimfca
-      affiliated_brokerage: tbxspzmrazsroyjpxmqes
-      trade_license_no: edyghenqcopwvownkbaml
-      trade_license_expiry: '2026-10-14T04:41:12'
-      orn_number: nfngefbeilfzsyuxoezbd
-      adrec_license_no: tabptcyyerevrljcbwkth
-      trn_number: jnescwsestcouxpqsydki
-      trn_expiry: '2026-10-14T04:41:12'
-      authorized_signatory_name: gioyoyprjkfdjsneawgaa
-      landline: vuiwlezlcraoooxrrjhbd
-      office_address: uowtbaqrrtgxiuvujtzci
-      bio: rplnfqsaymxpayeblqozc
-      years_of_experience: 11
-      preferred_areas: azplqjijwkuzgpjfumffs
-      website: mqnmbekhsobzoqisjmbiu
+        - architecto
+      bio_ar: 'n'
+      name: g
+      company_name: z
+      nationality: m
+      emirates_id_no: i
+      passport_no: 'y'
+      passport_expiry: '2026-11-30T05:56:28'
+      brn_number: v
+      affiliated_brokerage: d
+      trade_license_no: l
+      trade_license_expiry: '2026-11-30T05:56:28'
+      orn_number: j
+      adrec_license_no: 'n'
+      trn_number: i
+      trn_expiry: '2026-11-30T05:56:28'
+      authorized_signatory_name: k
+      landline: h
+      office_address: w
+      bio: a
+      years_of_experience: 24
+      preferred_areas: k
+      website: c
       metadata:
-        meta_title: qxdnvttnwpjqkxxmutyza
-        meta_description: adbjkbosusobdoqhlrecw
-        meta_keywords: gwnfrnqkqzoekemczcjka
-        canonical_url: 'http://www.walker.com/'
-        og_title: wxjfjhqnumftkwbfqsgay
-        og_description: wjxhjqovkxzlvalyuwppf
-        other_meta_tags: consequatur
-      remove_metadata_og_image: false
+        meta_title: m
+        meta_description: 'y'
+        meta_keywords: u
+        canonical_url: 'https://www.hirthe.com/commodi-incidunt-iure-odit'
+        og_title: s
+        og_description: i
+        other_meta_tags: architecto
+      remove_metadata_og_image: true
     fileParameters:
       metadata_og_image: null
     responses: []
@@ -1445,14 +1318,14 @@ endpoints:
         name: field
         description: ''
         required: true
-        example: consequatur
+        example: architecto
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      field: consequatur
+      field: architecto
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -1497,14 +1370,14 @@ endpoints:
         name: field
         description: ''
         required: true
-        example: consequatur
+        example: architecto
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      field: consequatur
+      field: architecto
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
@@ -1561,14 +1434,14 @@ endpoints:
         name: field
         description: ''
         required: true
-        example: consequatur
+        example: architecto
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      field: consequatur
+      field: architecto
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []

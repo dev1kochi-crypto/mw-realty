@@ -1,0 +1,280 @@
+name: 'CRM Listing Review'
+description: |-
+
+  Super Admin only: listings the automated screening flagged (ListingReviewService) — a unit another
+  agency already lists (shown side by side with the price spread; the first listing stays live, newer
+  ones wait) and listings with risk signals (price far off the area, ad ≠ permit, resubmitted). Each
+  waiting listing is approved (goes on the website) or rejected (stays off until the agency fixes it).
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/crm/listing-review
+    metadata:
+      custom: []
+      groupName: 'CRM Listing Review'
+      groupDescription: |-
+
+        Super Admin only: listings the automated screening flagged (ListingReviewService) — a unit another
+        agency already lists (shown side by side with the price spread; the first listing stays live, newer
+        ones wait) and listings with risk signals (price far off the area, ad ≠ permit, resubmitted). Each
+        waiting listing is approved (goes on the website) or rejected (stays off until the agency fixes it).
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List review cases'
+      description: '20 per page, newest first, with the count per tab and the screening measures.'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      tab:
+        custom: []
+        name: tab
+        description: 'duplicate | risk | resolved.'
+        required: false
+        example: duplicate
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      q:
+        custom: []
+        name: q
+        description: 'Title, ref, agency or agent of any listing in the case.'
+        required: false
+        example: marina
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: ''
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      tab: duplicate
+      q: marina
+      page: 1
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/crm/listing-review/{id}'
+    metadata:
+      custom: []
+      groupName: 'CRM Listing Review'
+      groupDescription: |-
+
+        Super Admin only: listings the automated screening flagged (ListingReviewService) — a unit another
+        agency already lists (shown side by side with the price spread; the first listing stays live, newer
+        ones wait) and listings with risk signals (price far off the area, ad ≠ permit, resubmitted). Each
+        waiting listing is approved (goes on the website) or rejected (stays off until the agency fixes it).
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'A review case'
+      description: |-
+        Every listing in the case side by side (what differs is marked), why each was matched, the
+        price spread, the risk signals, and the case's outcome once resolved.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the listing review.'
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/crm/listing-review/{id}/approve'
+    metadata:
+      custom: []
+      groupName: 'CRM Listing Review'
+      groupDescription: |-
+
+        Super Admin only: listings the automated screening flagged (ListingReviewService) — a unit another
+        agency already lists (shown side by side with the price spread; the first listing stays live, newer
+        ones wait) and listings with risk signals (price far off the area, ad ≠ permit, resubmitted). Each
+        waiting listing is approved (goes on the website) or rejected (stays off until the agency fixes it).
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Approve one listing'
+      description: |-
+        It may be on the website. In a duplicate case both agencies then advertise the unit, each
+        with its own permit, and the two are never flagged against each other again.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the listing review.'
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      property_id:
+        custom: []
+        name: property_id
+        description: ''
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      note:
+        custom: []
+        name: note
+        description: 'Must not be greater than 1000 characters.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      property_id: 16
+      note: 'n'
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/crm/listing-review/{id}/reject'
+    metadata:
+      custom: []
+      groupName: 'CRM Listing Review'
+      groupDescription: |-
+
+        Super Admin only: listings the automated screening flagged (ListingReviewService) — a unit another
+        agency already lists (shown side by side with the price spread; the first listing stays live, newer
+        ones wait) and listings with risk signals (price far off the area, ad ≠ permit, resubmitted). Each
+        waiting listing is approved (goes on the website) or rejected (stays off until the agency fixes it).
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Reject one listing'
+      description: 'Off the website with the reason; once the agency fixes it and saves, it comes back here.'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the listing review.'
+        required: true
+        example: '564'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: '564'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      property_id:
+        custom: []
+        name: property_id
+        description: ''
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      note:
+        custom: []
+        name: note
+        description: 'Must not be greater than 1000 characters.'
+        required: true
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      property_id: 16
+      note: 'n'
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null

@@ -1,42 +1,225 @@
-name: 'CRM Integrations — Facebook Lead Ads'
+name: 'CRM Listing Settings'
 description: |-
 
-  Facebook Pages whose Lead Ads leads arrive in an agency's / agent's CRM.
-
-  Connect (GET connect-url) → Facebook Login → the public callback (no CRM login needed — the
-  one-time state in the cache names who started it) lists the Pages the Facebook user manages →
-  the Super Admin links each Page to an agency or independent agent, or any agency / agent
-  connects Pages to their own account (an agency agent's become their personal leads) → each is
-  saved with its Page token and subscribed to the app's "leadgen" webhook (Api\FacebookWebhookController).
-  A Page belongs to one account only: the webhook names just the Page, so it must point to a single
-  CRM (never the admin's own). "Sync now" pulls recent leads directly (FacebookLeadImporter::sync).
+  Listings Settings → Watermark.
+   - Agency / independent agent: the logo / text stamped onto every listing photo they upload from
+     now on. An agency's agents use the agency's watermark (read-only for them). Without one of
+     their own, Super Admin's default watermark is used.
+   - Super Admin: the default watermark (its own listings + every account without one), and the
+     "Agency & agent watermarks" list — who has set their own, searched and paged on the server.
+  Watermark images are on a private disk: GET /listing-settings/watermark/image.
 endpoints:
   -
     custom: []
     httpMethods:
       - GET
-    uri: api/crm/integrations/facebook
+    uri: api/crm/listing-settings/watermark
     metadata:
       custom: []
-      groupName: 'CRM Integrations — Facebook Lead Ads'
+      groupName: 'CRM Listing Settings'
       groupDescription: |-
 
-        Facebook Pages whose Lead Ads leads arrive in an agency's / agent's CRM.
-
-        Connect (GET connect-url) → Facebook Login → the public callback (no CRM login needed — the
-        one-time state in the cache names who started it) lists the Pages the Facebook user manages →
-        the Super Admin links each Page to an agency or independent agent, or any agency / agent
-        connects Pages to their own account (an agency agent's become their personal leads) → each is
-        saved with its Page token and subscribed to the app's "leadgen" webhook (Api\FacebookWebhookController).
-        A Page belongs to one account only: the webhook names just the Page, so it must point to a single
-        CRM (never the admin's own). "Sync now" pulls recent leads directly (FacebookLeadImporter::sync).
+        Listings Settings → Watermark.
+         - Agency / independent agent: the logo / text stamped onto every listing photo they upload from
+           now on. An agency's agents use the agency's watermark (read-only for them). Without one of
+           their own, Super Admin's default watermark is used.
+         - Super Admin: the default watermark (its own listings + every account without one), and the
+           "Agency & agent watermarks" list — who has set their own, searched and paged on the server.
+        Watermark images are on a private disk: GET /listing-settings/watermark/image.
       subgroup: ''
       subgroupDescription: ''
-      title: 'Facebook Lead Ads screen'
+      title: 'The watermark settings'
       description: |-
-        Connected Pages (Super Admin: every Page, searched and paged 20 at a time; otherwise the
-        account's own), the Pages waiting to be picked after a Facebook Login, and — once — the
-        outcome of that login (`notice`).
+        Super Admin: the default watermark (+ how many accounts set their own). Anyone else: theirs —
+        an agency agent gets the agency's, `read_only`. `using_default` = theirs is off, so MW Realty's is stamped.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/crm/listing-settings/watermark
+    metadata:
+      custom: []
+      groupName: 'CRM Listing Settings'
+      groupDescription: |-
+
+        Listings Settings → Watermark.
+         - Agency / independent agent: the logo / text stamped onto every listing photo they upload from
+           now on. An agency's agents use the agency's watermark (read-only for them). Without one of
+           their own, Super Admin's default watermark is used.
+         - Super Admin: the default watermark (its own listings + every account without one), and the
+           "Agency & agent watermarks" list — who has set their own, searched and paged on the server.
+        Watermark images are on a private disk: GET /listing-settings/watermark/image.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Save the watermark'
+      description: "Multipart (for the logo). Super Admin saves the default one; an agency's agent can't (403)."
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: multipart/form-data
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      enabled:
+        custom: []
+        name: enabled
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      type:
+        custom: []
+        name: type
+        description: 'image | text.'
+        required: true
+        example: text
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      image:
+        custom: []
+        name: image
+        description: 'PNG / JPG / WebP, max 4 MB.'
+        required: false
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      remove_image:
+        custom: []
+        name: remove_image
+        description: ''
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      text:
+        custom: []
+        name: text
+        description: 'Max 60.'
+        required: false
+        example: 'MW Realty'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      color:
+        custom: []
+        name: color
+        description: '#rrggbb.'
+        required: false
+        example: '#ffffff'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      opacity:
+        custom: []
+        name: opacity
+        description: 5–100.
+        required: true
+        example: 60
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      size:
+        custom: []
+        name: size
+        description: '5–80 (% of the photo width).'
+        required: true
+        example: 25
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      position:
+        custom: []
+        name: position
+        description: 'tl tc tr ml mc mr bl bc br.'
+        required: true
+        example: br
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      enabled: true
+      type: text
+      remove_image: false
+      text: 'MW Realty'
+      color: '#ffffff'
+      opacity: 60
+      size: 25
+      position: br
+    fileParameters:
+      image: null
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/crm/listing-settings/watermark/accounts
+    metadata:
+      custom: []
+      groupName: 'CRM Listing Settings'
+      groupDescription: |-
+
+        Listings Settings → Watermark.
+         - Agency / independent agent: the logo / text stamped onto every listing photo they upload from
+           now on. An agency's agents use the agency's watermark (read-only for them). Without one of
+           their own, Super Admin's default watermark is used.
+         - Super Admin: the default watermark (its own listings + every account without one), and the
+           "Agency & agent watermarks" list — who has set their own, searched and paged on the server.
+        Watermark images are on a private disk: GET /listing-settings/watermark/image.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Agency & agent watermarks'
+      description: 'Super Admin only: accounts that set up their own, 20 per page, most recently changed first.'
       authenticated: false
       deprecated: false
     headers:
@@ -49,9 +232,20 @@ endpoints:
       q:
         custom: []
         name: q
-        description: 'Super Admin: Page or account name.'
+        description: 'Agency, agent or email.'
         required: false
         example: marina
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      status:
+        custom: []
+        name: status
+        description: 'on | off.'
+        required: false
+        example: 'on'
         type: string
         enumValues: []
         exampleWasSpecified: true
@@ -70,6 +264,7 @@ endpoints:
         deprecated: false
     cleanQueryParameters:
       q: marina
+      status: 'on'
       page: 1
     bodyParameters: []
     cleanBodyParameters: []
@@ -84,25 +279,25 @@ endpoints:
     custom: []
     httpMethods:
       - GET
-    uri: api/crm/integrations/facebook/accounts
+    uri: api/crm/listing-settings/watermark/image
     metadata:
       custom: []
-      groupName: 'CRM Integrations — Facebook Lead Ads'
+      groupName: 'CRM Listing Settings'
       groupDescription: |-
 
-        Facebook Pages whose Lead Ads leads arrive in an agency's / agent's CRM.
-
-        Connect (GET connect-url) → Facebook Login → the public callback (no CRM login needed — the
-        one-time state in the cache names who started it) lists the Pages the Facebook user manages →
-        the Super Admin links each Page to an agency or independent agent, or any agency / agent
-        connects Pages to their own account (an agency agent's become their personal leads) → each is
-        saved with its Page token and subscribed to the app's "leadgen" webhook (Api\FacebookWebhookController).
-        A Page belongs to one account only: the webhook names just the Page, so it must point to a single
-        CRM (never the admin's own). "Sync now" pulls recent leads directly (FacebookLeadImporter::sync).
+        Listings Settings → Watermark.
+         - Agency / independent agent: the logo / text stamped onto every listing photo they upload from
+           now on. An agency's agents use the agency's watermark (read-only for them). Without one of
+           their own, Super Admin's default watermark is used.
+         - Super Admin: the default watermark (its own listings + every account without one), and the
+           "Agency & agent watermarks" list — who has set their own, searched and paged on the server.
+        Watermark images are on a private disk: GET /listing-settings/watermark/image.
       subgroup: ''
       subgroupDescription: ''
-      title: 'Agencies + independent agents a Page can be linked to'
-      description: 'Super Admin only. Searched and paged on the server, 20 per request.'
+      title: 'Watermark image'
+      description: |-
+        The viewer's own (an agency agent's = the agency's); `source=default` → Super Admin's default;
+        Super Admin may pass `account`.
       authenticated: false
       deprecated: false
     headers:
@@ -112,460 +307,31 @@ endpoints:
     urlParameters: []
     cleanUrlParameters: []
     queryParameters:
-      search:
+      source:
         custom: []
-        name: search
-        description: ''
+        name: source
+        description: default.
         required: false
-        example: prime
+        example: default
         type: string
         enumValues: []
         exampleWasSpecified: true
         nullable: false
         deprecated: false
-      page:
+      account:
         custom: []
-        name: page
-        description: ''
+        name: account
+        description: 'Super Admin only.'
         required: false
-        example: 1
+        example: 12
         type: integer
         enumValues: []
         exampleWasSpecified: true
         nullable: false
         deprecated: false
     cleanQueryParameters:
-      search: prime
-      page: 1
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: api/crm/integrations/facebook/connect-url
-    metadata:
-      custom: []
-      groupName: 'CRM Integrations — Facebook Lead Ads'
-      groupDescription: |-
-
-        Facebook Pages whose Lead Ads leads arrive in an agency's / agent's CRM.
-
-        Connect (GET connect-url) → Facebook Login → the public callback (no CRM login needed — the
-        one-time state in the cache names who started it) lists the Pages the Facebook user manages →
-        the Super Admin links each Page to an agency or independent agent, or any agency / agent
-        connects Pages to their own account (an agency agent's become their personal leads) → each is
-        saved with its Page token and subscribed to the app's "leadgen" webhook (Api\FacebookWebhookController).
-        A Page belongs to one account only: the webhook names just the Page, so it must point to a single
-        CRM (never the admin's own). "Sync now" pulls recent leads directly (FacebookLeadImporter::sync).
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Start a Facebook Login'
-      description: |-
-        Returns the Facebook Login address to open — in a popup over the screen (`popup=1`: the
-        callback closes it and tells the screen to reload), or the whole window / an in-app browser.
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-      X-Device-Id: '{DEVICE_ID}'
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters:
-      popup:
-        custom: []
-        name: popup
-        description: ''
-        required: false
-        example: true
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-    cleanQueryParameters:
-      popup: true
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 200
-        content: '{"url": "https://www.facebook.com/v19.0/dialog/oauth?..."}'
-        headers: []
-        description: ''
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: api/crm/integrations/facebook/pages
-    metadata:
-      custom: []
-      groupName: 'CRM Integrations — Facebook Lead Ads'
-      groupDescription: |-
-
-        Facebook Pages whose Lead Ads leads arrive in an agency's / agent's CRM.
-
-        Connect (GET connect-url) → Facebook Login → the public callback (no CRM login needed — the
-        one-time state in the cache names who started it) lists the Pages the Facebook user manages →
-        the Super Admin links each Page to an agency or independent agent, or any agency / agent
-        connects Pages to their own account (an agency agent's become their personal leads) → each is
-        saved with its Page token and subscribed to the app's "leadgen" webhook (Api\FacebookWebhookController).
-        A Page belongs to one account only: the webhook names just the Page, so it must point to a single
-        CRM (never the admin's own). "Sync now" pulls recent leads directly (FacebookLeadImporter::sync).
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Connect the chosen Pages'
-      description: |-
-        Saves them and subscribes each to the leadgen webhook. Super Admin sends owners[pageId] =
-        account id; an agency / independent agent sends page_ids[] for their own account.
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-      X-Device-Id: '{DEVICE_ID}'
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      owners:
-        custom: []
-        name: owners
-        description: 'Super Admin: page id => account id.'
-        required: false
-        example:
-          1029384756: 12
-        type: object
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-      page_ids:
-        custom: []
-        name: page_ids
-        description: 'Agency / agent: the ticked Pages.'
-        required: false
-        example:
-          - '1029384756'
-        type: 'string[]'
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-      import_existing:
-        custom: []
-        name: import_existing
-        description: 'Also import the leads these Pages already have.'
-        required: false
-        example: true
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-      import_days:
-        custom: []
-        name: import_days
-        description: '7 | 30 | 90 | all.'
-        required: false
-        example: all
-        type: string
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      owners:
-        1029384756: 12
-      page_ids:
-        - '1029384756'
-      import_existing: true
-      import_days: all
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: api/crm/integrations/facebook/pages/cancel
-    metadata:
-      custom: []
-      groupName: 'CRM Integrations — Facebook Lead Ads'
-      groupDescription: |-
-
-        Facebook Pages whose Lead Ads leads arrive in an agency's / agent's CRM.
-
-        Connect (GET connect-url) → Facebook Login → the public callback (no CRM login needed — the
-        one-time state in the cache names who started it) lists the Pages the Facebook user manages →
-        the Super Admin links each Page to an agency or independent agent, or any agency / agent
-        connects Pages to their own account (an agency agent's become their personal leads) → each is
-        saved with its Page token and subscribed to the app's "leadgen" webhook (Api\FacebookWebhookController).
-        A Page belongs to one account only: the webhook names just the Page, so it must point to a single
-        CRM (never the admin's own). "Sync now" pulls recent leads directly (FacebookLeadImporter::sync).
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Cancel picking Pages'
-      description: 'Forgets the Pages from the last Facebook Login.'
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-      X-Device-Id: '{DEVICE_ID}'
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: api/crm/integrations/facebook/import-status
-    metadata:
-      custom: []
-      groupName: 'CRM Integrations — Facebook Lead Ads'
-      groupDescription: |-
-
-        Facebook Pages whose Lead Ads leads arrive in an agency's / agent's CRM.
-
-        Connect (GET connect-url) → Facebook Login → the public callback (no CRM login needed — the
-        one-time state in the cache names who started it) lists the Pages the Facebook user manages →
-        the Super Admin links each Page to an agency or independent agent, or any agency / agent
-        connects Pages to their own account (an agency agent's become their personal leads) → each is
-        saved with its Page token and subscribed to the app's "leadgen" webhook (Api\FacebookWebhookController).
-        A Page belongs to one account only: the webhook names just the Page, so it must point to a single
-        CRM (never the admin's own). "Sync now" pulls recent leads directly (FacebookLeadImporter::sync).
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Lead import progress'
-      description: 'Live progress of background lead imports, polled while any is running.'
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-      X-Device-Id: '{DEVICE_ID}'
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 200
-        content: '{"importing": [{"id": 3, "status": "running", "added": 40, "skipped": 2}]}'
-        headers: []
-        description: ''
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: api/crm/integrations/facebook/bulk-disconnect
-    metadata:
-      custom: []
-      groupName: 'CRM Integrations — Facebook Lead Ads'
-      groupDescription: |-
-
-        Facebook Pages whose Lead Ads leads arrive in an agency's / agent's CRM.
-
-        Connect (GET connect-url) → Facebook Login → the public callback (no CRM login needed — the
-        one-time state in the cache names who started it) lists the Pages the Facebook user manages →
-        the Super Admin links each Page to an agency or independent agent, or any agency / agent
-        connects Pages to their own account (an agency agent's become their personal leads) → each is
-        saved with its Page token and subscribed to the app's "leadgen" webhook (Api\FacebookWebhookController).
-        A Page belongs to one account only: the webhook names just the Page, so it must point to a single
-        CRM (never the admin's own). "Sync now" pulls recent leads directly (FacebookLeadImporter::sync).
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Disconnect several Pages'
-      description: 'Only ones this user may manage.'
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-      X-Device-Id: '{DEVICE_ID}'
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      ids:
-        custom: []
-        name: ids
-        description: ''
-        required: true
-        example:
-          - 3
-          - 4
-        type: 'integer[]'
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      ids:
-        - 3
-        - 4
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - POST
-    uri: 'api/crm/integrations/facebook/{id}/sync'
-    metadata:
-      custom: []
-      groupName: 'CRM Integrations — Facebook Lead Ads'
-      groupDescription: |-
-
-        Facebook Pages whose Lead Ads leads arrive in an agency's / agent's CRM.
-
-        Connect (GET connect-url) → Facebook Login → the public callback (no CRM login needed — the
-        one-time state in the cache names who started it) lists the Pages the Facebook user manages →
-        the Super Admin links each Page to an agency or independent agent, or any agency / agent
-        connects Pages to their own account (an agency agent's become their personal leads) → each is
-        saved with its Page token and subscribed to the app's "leadgen" webhook (Api\FacebookWebhookController).
-        A Page belongs to one account only: the webhook names just the Page, so it must point to a single
-        CRM (never the admin's own). "Sync now" pulls recent leads directly (FacebookLeadImporter::sync).
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Sync a Page'
-      description: |-
-        "Sync now": leads since the last sync (first time: all of them), right away. "All leads"
-        (all=1): every lead the Page's forms have, in the background with live progress. Both send
-        one summary email instead of an email per lead.
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-      X-Device-Id: '{DEVICE_ID}'
-    urlParameters:
-      id:
-        custom: []
-        name: id
-        description: 'The ID of the facebook.'
-        required: true
-        example: '1562'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      id: '1562'
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      all:
-        custom: []
-        name: all
-        description: ''
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: true
-        nullable: false
-        deprecated: false
-    cleanBodyParameters:
-      all: false
-    fileParameters: []
-    responses: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - DELETE
-    uri: 'api/crm/integrations/facebook/{id}'
-    metadata:
-      custom: []
-      groupName: 'CRM Integrations — Facebook Lead Ads'
-      groupDescription: |-
-
-        Facebook Pages whose Lead Ads leads arrive in an agency's / agent's CRM.
-
-        Connect (GET connect-url) → Facebook Login → the public callback (no CRM login needed — the
-        one-time state in the cache names who started it) lists the Pages the Facebook user manages →
-        the Super Admin links each Page to an agency or independent agent, or any agency / agent
-        connects Pages to their own account (an agency agent's become their personal leads) → each is
-        saved with its Page token and subscribed to the app's "leadgen" webhook (Api\FacebookWebhookController).
-        A Page belongs to one account only: the webhook names just the Page, so it must point to a single
-        CRM (never the admin's own). "Sync now" pulls recent leads directly (FacebookLeadImporter::sync).
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'Disconnect a Page'
-      description: 'Its leads already in the CRM stay.'
-      authenticated: false
-      deprecated: false
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-      X-Device-Id: '{DEVICE_ID}'
-    urlParameters:
-      id:
-        custom: []
-        name: id
-        description: 'The ID of the facebook.'
-        required: true
-        example: '1562'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        deprecated: false
-    cleanUrlParameters:
-      id: '1562'
-    queryParameters: []
-    cleanQueryParameters: []
+      source: default
+      account: 12
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []

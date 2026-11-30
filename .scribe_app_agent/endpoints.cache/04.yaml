@@ -316,7 +316,7 @@ endpoints:
       slug:
         custom: []
         name: slug
-        description: 'Must contain only letters, numbers, dashes and underscores. Must not be greater than 255 characters.'
+        description: 'Must contain only letters, numbers, dashes and underscores. Must not be greater than 200 characters.'
         required: true
         example: b
         type: string
@@ -362,7 +362,7 @@ endpoints:
         name: permit_expires_at
         description: 'Must be a valid date in the format <code>Y-m-d</code>.'
         required: false
-        example: '2026-10-23'
+        example: '2026-11-30'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -589,7 +589,7 @@ endpoints:
         name: permit_city
         description: ''
         required: false
-        example: other
+        example: al_ain
         type: string
         enumValues:
           - al_ain
@@ -627,7 +627,7 @@ endpoints:
         description: 'Must be a valid date in the format <code>Y-m-d</code>.'
         required: false
         example:
-          - '2026-10-23'
+          - '2026-11-30'
         type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
@@ -671,7 +671,7 @@ endpoints:
         name: upgraded
         description: ''
         required: false
-        example: false
+        example: true
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -826,7 +826,7 @@ endpoints:
         name: published_at
         description: 'Must be a valid date.'
         required: false
-        example: '2026-10-23T06:13:00'
+        example: '2026-11-30T05:56:45'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1202,7 +1202,7 @@ endpoints:
       reference_no: 'n'
       rera_id: g
       permit_number: z
-      permit_expires_at: '2026-10-23'
+      permit_expires_at: '2026-11-30'
       permit_verification_url: 'http://rempel.com/sunt-nihil-accusantium-harum-mollitia'
       postal_code: k
       latitude: -89
@@ -1221,15 +1221,15 @@ endpoints:
         - l
       rental_period: v
       permit_type: dtcm
-      permit_city: other
+      permit_city: al_ain
       permit_token: q
       availability: from_date
       available_dates:
-        - '2026-10-23'
+        - '2026-11-30'
       developer: w
       unit_number: r
       owner_name: s
-      upgraded: false
+      upgraded: true
       video_tour_url: 'https://www.bauch.com/omnis-autem-et-consequatur'
       cheques: 4
       year_built: 16
@@ -1242,7 +1242,7 @@ endpoints:
       view: v
       nearby_places:
         - 16
-      published_at: '2026-10-23T06:13:00'
+      published_at: '2026-11-30T05:56:45'
       order_index: 39
       metadata:
         meta_title: g
@@ -1625,7 +1625,7 @@ endpoints:
         name: rented_until
         description: 'Must be a valid date. Must be a date after <code>sold_at</code>.'
         required: false
-        example: '2052-11-15'
+        example: '2052-12-23'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1767,7 +1767,7 @@ endpoints:
       type: sold
       price: 1850000.0
       sold_at: '2026-10-09'
-      rented_until: '2052-11-15'
+      rented_until: '2052-12-23'
       commission: 22
       notes: g
       buyer_mode: existing

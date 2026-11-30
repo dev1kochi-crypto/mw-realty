@@ -1,8 +1,5 @@
 name: 'Cross-border compare'
-description: |-
-  **Feature 4 — cross-border property intelligence.** Compare 2–5 listings in any UAE emirate side by side in one shape: price, size, price per sq.ft, buying costs under each emirate's fees (move-in costs for rentals), market estimates, ownership rules, Golden Visa — with a written AI summary in the buyer's currency.
-
-  The money and investment figures are **locked** until the visitor leaves contact details: `POST /api/contact` with `source=compare` returns a token; send it as `X-Compare-Unlock` on both compare endpoints. Amounts in `GET /api/compare` are AED — convert with `GET /api/currencies`; the summary takes `currency` itself.
+description: "**Feature 4 — cross-border property intelligence.** Compare 2–5 listings in any UAE emirate side by side in one shape: price, size, price per sq.ft, buying costs under each emirate's fees (move-in costs for rentals), market estimates, ownership rules, Golden Visa — with a written AI summary in the buyer's currency.\r\n\r\nThe money and investment figures are **locked** until the visitor leaves contact details: `POST /api/contact` with `source=compare` returns a token; send it as `X-Compare-Unlock` on both compare endpoints. Amounts in `GET /api/compare` are AED — convert with `GET /api/currencies`; the summary takes `currency` itself."
 endpoints:
   -
     custom: []
@@ -12,10 +9,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Cross-border compare'
-      groupDescription: |-
-        **Feature 4 — cross-border property intelligence.** Compare 2–5 listings in any UAE emirate side by side in one shape: price, size, price per sq.ft, buying costs under each emirate's fees (move-in costs for rentals), market estimates, ownership rules, Golden Visa — with a written AI summary in the buyer's currency.
-
-        The money and investment figures are **locked** until the visitor leaves contact details: `POST /api/contact` with `source=compare` returns a token; send it as `X-Compare-Unlock` on both compare endpoints. Amounts in `GET /api/compare` are AED — convert with `GET /api/currencies`; the summary takes `currency` itself.
+      groupDescription: "**Feature 4 — cross-border property intelligence.** Compare 2–5 listings in any UAE emirate side by side in one shape: price, size, price per sq.ft, buying costs under each emirate's fees (move-in costs for rentals), market estimates, ownership rules, Golden Visa — with a written AI summary in the buyer's currency.\r\n\r\nThe money and investment figures are **locked** until the visitor leaves contact details: `POST /api/contact` with `source=compare` returns a token; send it as `X-Compare-Unlock` on both compare endpoints. Amounts in `GET /api/compare` are AED — convert with `GET /api/currencies`; the summary takes `currency` itself."
       subgroup: Currencies
       subgroupDescription: ''
       title: Currencies
@@ -49,10 +43,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Cross-border compare'
-      groupDescription: |-
-        **Feature 4 — cross-border property intelligence.** Compare 2–5 listings in any UAE emirate side by side in one shape: price, size, price per sq.ft, buying costs under each emirate's fees (move-in costs for rentals), market estimates, ownership rules, Golden Visa — with a written AI summary in the buyer's currency.
-
-        The money and investment figures are **locked** until the visitor leaves contact details: `POST /api/contact` with `source=compare` returns a token; send it as `X-Compare-Unlock` on both compare endpoints. Amounts in `GET /api/compare` are AED — convert with `GET /api/currencies`; the summary takes `currency` itself.
+      groupDescription: "**Feature 4 — cross-border property intelligence.** Compare 2–5 listings in any UAE emirate side by side in one shape: price, size, price per sq.ft, buying costs under each emirate's fees (move-in costs for rentals), market estimates, ownership rules, Golden Visa — with a written AI summary in the buyer's currency.\r\n\r\nThe money and investment figures are **locked** until the visitor leaves contact details: `POST /api/contact` with `source=compare` returns a token; send it as `X-Compare-Unlock` on both compare endpoints. Amounts in `GET /api/compare` are AED — convert with `GET /api/currencies`; the summary takes `currency` itself."
       subgroup: Compare
       subgroupDescription: ''
       title: 'Send a contact message'
@@ -201,10 +192,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Cross-border compare'
-      groupDescription: |-
-        **Feature 4 — cross-border property intelligence.** Compare 2–5 listings in any UAE emirate side by side in one shape: price, size, price per sq.ft, buying costs under each emirate's fees (move-in costs for rentals), market estimates, ownership rules, Golden Visa — with a written AI summary in the buyer's currency.
-
-        The money and investment figures are **locked** until the visitor leaves contact details: `POST /api/contact` with `source=compare` returns a token; send it as `X-Compare-Unlock` on both compare endpoints. Amounts in `GET /api/compare` are AED — convert with `GET /api/currencies`; the summary takes `currency` itself.
+      groupDescription: "**Feature 4 — cross-border property intelligence.** Compare 2–5 listings in any UAE emirate side by side in one shape: price, size, price per sq.ft, buying costs under each emirate's fees (move-in costs for rentals), market estimates, ownership rules, Golden Visa — with a written AI summary in the buyer's currency.\r\n\r\nThe money and investment figures are **locked** until the visitor leaves contact details: `POST /api/contact` with `source=compare` returns a token; send it as `X-Compare-Unlock` on both compare endpoints. Amounts in `GET /api/compare` are AED — convert with `GET /api/currencies`; the summary takes `currency` itself."
       subgroup: Compare
       subgroupDescription: ''
       title: 'Compare properties'
@@ -269,10 +257,7 @@ endpoints:
     metadata:
       custom: []
       groupName: 'Cross-border compare'
-      groupDescription: |-
-        **Feature 4 — cross-border property intelligence.** Compare 2–5 listings in any UAE emirate side by side in one shape: price, size, price per sq.ft, buying costs under each emirate's fees (move-in costs for rentals), market estimates, ownership rules, Golden Visa — with a written AI summary in the buyer's currency.
-
-        The money and investment figures are **locked** until the visitor leaves contact details: `POST /api/contact` with `source=compare` returns a token; send it as `X-Compare-Unlock` on both compare endpoints. Amounts in `GET /api/compare` are AED — convert with `GET /api/currencies`; the summary takes `currency` itself.
+      groupDescription: "**Feature 4 — cross-border property intelligence.** Compare 2–5 listings in any UAE emirate side by side in one shape: price, size, price per sq.ft, buying costs under each emirate's fees (move-in costs for rentals), market estimates, ownership rules, Golden Visa — with a written AI summary in the buyer's currency.\r\n\r\nThe money and investment figures are **locked** until the visitor leaves contact details: `POST /api/contact` with `source=compare` returns a token; send it as `X-Compare-Unlock` on both compare endpoints. Amounts in `GET /api/compare` are AED — convert with `GET /api/currencies`; the summary takes `currency` itself."
       subgroup: Compare
       subgroupDescription: ''
       title: 'Comparison summary'
