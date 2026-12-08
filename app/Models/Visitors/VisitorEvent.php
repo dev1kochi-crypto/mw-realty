@@ -15,6 +15,7 @@ class VisitorEvent extends Model
     public const FAVORITE_REMOVED = 'favorite_removed';
     public const SAVED_SEARCH = 'saved_search';
     public const CHAT_STARTED = 'chat_started';
+    public const AI_ASSIST = 'ai_assist';
     public const ENQUIRY = 'enquiry';
     public const CONTACT_CLICK = 'contact_click';
     public const IDENTIFIED = 'identified';
@@ -30,6 +31,7 @@ class VisitorEvent extends Model
         self::FAVORITE_REMOVED => ['Removed from favorites', 'fa-heart-crack'],
         self::SAVED_SEARCH => ['Saved a search', 'fa-bookmark'],
         self::CHAT_STARTED => ['Chatted with AI assistant', 'fa-robot'],
+        self::AI_ASSIST => ['AI assistant helped', 'fa-wand-magic-sparkles'],
         self::ENQUIRY => ['Submitted a form', 'fa-envelope-open-text'],
         self::CONTACT_CLICK => ['Clicked to contact', 'fa-hand-pointer'],
         self::IDENTIFIED => ['Identified', 'fa-id-card'],

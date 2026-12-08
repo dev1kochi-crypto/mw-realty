@@ -99,7 +99,7 @@ const routes = [
         meta: { title: 'Careers | MW Realty', bodyClass: 'agents-page career-details-page', activeNav: 'careers' },
     },
     // Calculators: one page (Calculator.vue), meta.calculator picks which — see useCalculatorLinks.
-    { path: '/mortgage-calculator', name: 'mortgage-calculator', component: () => import('../pages/Calculator.vue'), meta: { title: 'Mortgage Calculator | MW Realty', bodyClass: 'agents-page calculator-page', activeNav: 'calculators', calculator: 'mortgage' } },
+    { path: '/mortgage-calculator', name: 'mortgage-calculator', component: () => import('../pages/Calculator.vue'), meta: { assistantQuery: { price: 'number' }, title: 'Mortgage Calculator | MW Realty', bodyClass: 'agents-page calculator-page', activeNav: 'calculators', calculator: 'mortgage' } },
     { path: '/eligibility-calculator', name: 'eligibility-calculator', component: () => import('../pages/Calculator.vue'), meta: { title: 'Mortgage Eligibility Calculator | MW Realty', bodyClass: 'agents-page calculator-page', activeNav: 'calculators', calculator: 'eligibility' } },
     { path: '/rent-vs-buy-calculator', name: 'rent-vs-buy-calculator', component: () => import('../pages/Calculator.vue'), meta: { title: 'Rent vs Buy Calculator | MW Realty', bodyClass: 'agents-page calculator-page', activeNav: 'calculators', calculator: 'rent-vs-buy' } },
     { path: '/refinance-calculator', name: 'refinance-calculator', component: () => import('../pages/Calculator.vue'), meta: { title: 'Mortgage Refinance Calculator | MW Realty', bodyClass: 'agents-page calculator-page', activeNav: 'calculators', calculator: 'refinance' } },
@@ -113,19 +113,20 @@ const routes = [
         path: '/login',
         name: 'login',
         component: () => import('../pages/Login.vue'),
-        meta: { title: 'Login | MW Realty', bodyClass: 'agents-page login-page', activeBottom: 'login' },
+        // assistantQuery: URL options the AI assistant may open the page with (validated server-side, see PageContext).
+        meta: { title: 'Login | MW Realty', bodyClass: 'agents-page login-page', activeBottom: 'login', assistantQuery: { type: ['user', 'agent'] } },
     },
     {
         path: '/signup',
         name: 'signup',
         component: () => import('../pages/Signup.vue'),
-        meta: { title: 'Sign Up | MW Realty', bodyClass: 'agents-page signup-page' },
+        meta: { title: 'Sign Up | MW Realty', bodyClass: 'agents-page signup-page', assistantQuery: { type: ['user', 'agent', 'agency'] } },
     },
     {
         path: '/verify-email',
         name: 'verify-otp',
         component: () => import('../pages/VerifyOtp.vue'),
-        meta: { title: 'Verify Your Email | MW Realty', bodyClass: 'agents-page login-page' },
+        meta: { assistant: false, title: 'Verify Your Email | MW Realty', bodyClass: 'agents-page login-page' },
     },
     {
         path: '/forgot-password',
@@ -137,7 +138,7 @@ const routes = [
         path: '/reset-password',
         name: 'reset-password',
         component: () => import('../pages/ResetPassword.vue'),
-        meta: { title: 'Reset Password | MW Realty', bodyClass: 'agents-page login-page' },
+        meta: { assistant: false, title: 'Reset Password | MW Realty', bodyClass: 'agents-page login-page' },
     },
     {
         path: '/profile',
@@ -177,13 +178,13 @@ const routes = [
         path: '/marketing-properties/map',
         name: 'marketing-properties-map',
         component: () => import('../pages/PropertiesDubai.vue'),
-        meta: { title: 'Realty Properties on Map | MW Realty', bodyClass: 'agents-page properties-dubai-page premium-properties-page map-view-page', marketing: true, mapView: true },
+        meta: { assistant: false, title: 'Realty Properties on Map | MW Realty', bodyClass: 'agents-page properties-dubai-page premium-properties-page map-view-page', marketing: true, mapView: true },
     },
     {
         path: '/premium-properties/map',
         name: 'premium-properties-map',
         component: () => import('../pages/PropertiesDubai.vue'),
-        meta: { title: 'Premium Properties on Map | MW Realty', bodyClass: 'agents-page properties-dubai-page premium-properties-page map-view-page', premium: true, mapView: true },
+        meta: { assistant: false, title: 'Premium Properties on Map | MW Realty', bodyClass: 'agents-page properties-dubai-page premium-properties-page map-view-page', premium: true, mapView: true },
     },
     {
         path: '/property-details/:slug',
@@ -226,7 +227,7 @@ const routes = [
         path: '/thank-you',
         name: 'thank-you',
         component: () => import('../pages/ThankYou.vue'),
-        meta: { title: 'Thank You | MW Realty', bodyClass: 'agents-page thank-you-page' },
+        meta: { assistant: false, title: 'Thank You | MW Realty', bodyClass: 'agents-page thank-you-page' },
     },
     {
         path: '/:pathMatch(.*)*',

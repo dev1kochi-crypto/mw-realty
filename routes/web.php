@@ -68,6 +68,9 @@ Route::prefix('chatbot')->name('chatbot.')->controller(\App\Http\Controllers\Api
     Route::post('/reset', 'reset')->name('reset')->middleware('throttle:30,1');
     Route::post('/message', 'send')->name('message')->middleware('throttle:ai-chatbot');
     Route::post('/transcribe', 'transcribe')->name('transcribe')->middleware('throttle:ai-voice');
+    // The assistant on a property page — its "why this one" card; and what it did for the visitor (Lead Insights).
+    Route::get('/highlights/{slug}', 'highlights')->name('highlights')->middleware('throttle:60,1');
+    Route::post('/assist', 'assist')->name('assist')->middleware('throttle:30,1');
 });
 
 // Public — the site's page tracker (useVisitorTracking.js): page / property views and time spent.

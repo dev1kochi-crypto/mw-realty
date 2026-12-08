@@ -262,8 +262,11 @@ export function useVoiceRecorder() {
         level.value = 0;
     }
 
-    /** `lang`: the chat language's speech locale ("ar-AE") or code — sent as a hint. Throws on failure. */
-    async function transcribe(blob, lang = null) {
+    /**
+     * `lang`: the chat language's speech locale ("ar-AE") or code — sent as a hint. Throws on failure.
+     * `post`: how to send it (the CRM passes its own client; the site uses window.axios).
+     */
+    async function transcribe(blob, lang = null, post = (url, form) => window.axios.post(url, form)) {
         const form = new FormData();
         const wav = await toWav(blob);
         if (wav) {
@@ -273,7 +276,7 @@ export function useVoiceRecorder() {
             form.append('audio', blob, `speech.${ext}`);
         }
         if (lang) form.append('language', String(lang).slice(0, 2));
-        const { data } = await window.axios.post('/chatbot/transcribe', form);
+        const { data } = await post('/chatbot/transcribe', form);
         return (data?.text || '').trim();
     }
 

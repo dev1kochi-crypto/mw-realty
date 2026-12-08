@@ -1,6 +1,9 @@
 import { computed, ref } from 'vue';
 import { useStaticText } from './useStaticText';
 import { useLanguages } from './useLanguages';
+import { usePageContext } from './usePageContext';
+import { guideTargets, useGuide } from './useGuide';
+import router from '../router';
 
 // Module-level (not per-component ref()) so the conversation and open/closed state survive SPA
 // route navigation. The conversation itself lives on the server (Api\ChatbotController): a visitor
@@ -41,6 +44,8 @@ const currentLanguage = computed(() => languages.value.find((l) => l.code === la
 // avoids re-registering a language-change watcher every time welcomeText()/sendMessage() runs.
 const { t } = useStaticText();
 const { selectedLanguage } = useLanguages();
+const { isListing, pageContext, applyListingQuery, spotlight } = usePageContext();
+const guide = useGuide();
 
 // Bumped by clearMessages() so a reply still in flight when the visitor resets
 // doesn't land in the fresh conversation a moment later — sendMessage() captures the generation
@@ -72,7 +77,8 @@ function chooseLanguage(code) {
 }
 
 function freshConversation() {
-    messages.value = [{ role: 'model', text: welcomeText() }];
+    // `welcome`: the widget shows it as its welcome card (what the assistant can do, one tap each).
+    messages.value = [{ role: 'model', text: welcomeText(), welcome: true }];
 }
 
 /** GET /chatbot/session — who this browser is and the conversation to resume (once per page load). */
@@ -98,13 +104,16 @@ function loadSession() {
     return sessionRequest;
 }
 
+/** Opens the panel; resolves once the conversation is loaded (so a message added after it stays). */
 function open() {
     isOpen.value = true;
     if (identified.value === null) {
-        loadSession();
-    } else if (messages.value.length === 0) {
+        return loadSession();
+    }
+    if (messages.value.length === 0) {
         freshConversation();
     }
+    return sessionRequest || Promise.resolve();
 }
 
 /**
@@ -182,17 +191,27 @@ function post(trimmed) {
         conversation_id: conversationId.value,
         language: currentLanguage.value?.code,
         lang: selectedLanguage.value?.code,
+        // Where they are — "this property" questions, and the listing page's filters to refine.
+        page: pageContext(),
     })
         .then(({ data }) => {
             if (requestGeneration !== generation) return;
             conversationId.value = data.conversation_id || conversationId.value;
+            // The search goes onto the listing page: in place when they're on it, else when they asked.
+            const listingQuery = data.listing_query && Object.keys(data.listing_query).length ? data.listing_query : null;
+            const applied = !!listingQuery && (isListing.value || !!data.open_listing);
             messages.value.push({
                 role: 'model',
                 text: data.reply,
                 properties: data.properties || [],
                 pagination: data.pagination || null,
+                total: Number.isFinite(data.total) ? data.total : null, // all matches on the listing page
+                listingQuery,
+                applied,
             });
             detailsRequired.value = !!data.details_required;
+            if (applied) showOnListing(listingQuery);
+            if (data.navigate) followNavigate(data.navigate, data.reply);
         })
         .catch((error) => {
             if (requestGeneration !== generation) return;
@@ -210,10 +229,77 @@ function post(trimmed) {
         });
 }
 
+// How each filter reads in the activity log; any other key shows its value as it is.
+const aed = (v) => `AED ${Number(v).toLocaleString('en-US')}`;
+const SUMMARY = {
+    bedrooms: (v) => `${v} bed`,
+    bathrooms: (v) => `${v} bath`,
+    min_price: (v) => `from ${aed(v)}`,
+    max_price: (v) => `up to ${aed(v)}`,
+    min_sqft: (v) => `${v}+ sq.ft`,
+};
+
+/** A search's filters as one short line ("sale · Dubai Marina · 2 bed · up to AED 2,000,000") for the activity log. */
+function querySummary(query) {
+    return Object.entries(query).map(([key, value]) => (SUMMARY[key] ? SUMMARY[key](value) : value)).join(' · ');
+}
+
+/** Applies a reply's search to the listing page (in place there, else opens it) and logs it. */
+/**
+ * Puts the search on the listing page. `reveal` (a tap on "See all" / "Open the listing page"): also
+ * close the chat and scroll to the results, glowing for a moment — even when those filters are
+ * already applied (then only the scrolling happens).
+ */
+function showOnListing(listingQuery, { reveal = false } = {}) {
+    trackAssist('filters_applied', { title: querySummary(listingQuery) });
+    Promise.resolve(applyListingQuery(listingQuery)).then(() => {
+        if (!reveal) return;
+        guide.afterPageSettles(() => spotlight('[data-properties-grid]'));
+    });
+    // The panel covers the page — step aside so they see the results (always on small screens).
+    if (reveal || window.innerWidth < 768) isOpen.value = false;
+}
+
+/**
+ * The assistant's open_page: go to the page (or stay), then fly over and point at the part they need —
+ * the named section, or the new page's main part (page content before the header's own targets).
+ */
+function followNavigate({ path, section, query }, text) {
+    if (section) {
+        guide.pointAt(section, text);
+        trackAssist('section_opened', { title: section });
+        return;
+    }
+    if (!path) return;
+    trackAssist('page_opened', { title: path });
+    const pointAtMain = () => {
+        const main = guideTargets().filter((target) => target.order < 80).sort((x, y) => x.order - y.order)[0];
+        if (main) guide.pointAt(main.key, text);
+    };
+    const to = { path, query: query || {} };
+    if (router.currentRoute.value.path === path) {
+        // Same page in another state (e.g. sign up → the agent tab): the page follows its query.
+        if (query) router.replace(to).then(() => guide.afterPageSettles(pointAtMain));
+        else pointAtMain();
+        return;
+    }
+    router.push(to).then(() => guide.afterPageSettles(pointAtMain));
+}
+
+/** Something the assistant did for them, on their website activity (Lead Insights). Fire and forget. */
+function trackAssist(action, extra = {}) {
+    window.axios.post('/chatbot/assist', { action, url: window.location.href, ...extra }).catch(() => {});
+}
+
+/** A message the widget adds itself (e.g. the property highlights card) — not sent to the AI. */
+function pushLocal(message) {
+    messages.value.push({ role: 'model', ...message });
+}
+
 /** /chatbot/* -> Api\ChatbotController (messages -> ChatbotService::reply). */
 export function useChatbot() {
     return {
         messages, loading, isOpen, identified, detailsRequired, detailsPrompt, open, startChat, dismissDetails, sendMessage, clearMessages,
-        languages, language, currentLanguage, chooseLanguage,
+        languages, language, currentLanguage, chooseLanguage, showOnListing, trackAssist, pushLocal,
     };
 }

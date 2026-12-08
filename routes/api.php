@@ -191,6 +191,9 @@ Route::prefix('chatbot')->controller(\App\Http\Controllers\Api\ChatbotController
     Route::post('/message', 'send')->middleware('throttle:ai-chatbot');
     // Voice input / voice chat: a recording → text, then sent with /message as usual.
     Route::post('/transcribe', 'transcribe')->middleware('throttle:ai-voice');
+    // The assistant on a property page — its "why this one" card; and what it did for the visitor (Lead Insights).
+    Route::get('/highlights/{slug}', 'highlights')->middleware('throttle:60,1');
+    Route::post('/assist', 'assist')->middleware('throttle:30,1');
 });
 
 Route::prefix('track')->controller(\App\Http\Controllers\VisitorTrackingController::class)->group(function () {

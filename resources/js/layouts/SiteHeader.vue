@@ -166,12 +166,13 @@ function logout(e) {
                     <img v-else src="/frontend/assets/images/logo-dark.png" alt="MW Realty" class="mw-header__logo-img">
                 </router-link>
 
-                <nav :aria-label="t('nav.primary_aria')">
+                <nav :aria-label="t('nav.primary_aria')" v-ai-guide="{ key: 'menu', order: 82, label: t('assistant_guide.targets.menu', 'The main menu: Buy, Rent and Commercial listings, plus Agents, Agencies and Market Insights.') }">
                     <ul class="mw-nav">
                         <li v-for="link in primaryLinks" :key="link.key">
                             <router-link :to="link.to" :class="{ 'is-active': activeNav === link.key }">{{ link.label }}</router-link>
                         </li>
                         <li v-for="menu in subMenus" :key="menu.key" :ref="setMenuEl(menu.key)" class="mw-nav__item--has-sub"
+                            v-ai-guide="menu.key === 'calculators' ? { key: 'calculators', order: 84, label: t('assistant_guide.targets.calculators', 'Calculators: work out your mortgage, how much you can borrow, rent vs buy and refinancing.') } : { key: `menu-${menu.key}`, order: 85, label: t('assistant_guide.targets.explore', 'Explore: guides, blogs, careers and more about MW Realty.') }"
                             :class="{ 'is-open': openMenu === menu.key, 'is-suppressed': suppressedMenu === menu.key }"
                             @mouseenter="onMenuEnter(menu.key)"
                             @click="onMenuLinkClick($event, menu.key)">
@@ -209,11 +210,11 @@ function logout(e) {
                             <li><a href="#" @click.prevent="logout">{{ t('nav.logout') }}</a></li>
                         </ul>
                     </div>
-                    <router-link v-else to="/login" class="mw-header__login">
+                    <router-link v-else to="/login" class="mw-header__login" v-ai-guide="{ key: 'login', order: 86, label: t('assistant_guide.targets.login', 'Log in or sign up to save favourites and searches, or to list your own property.') }">
                         <img src="/frontend/assets/images/icons/user.svg" alt="" width="18" height="18">
                         <span>{{ t('nav.login') }}</span>
                     </router-link>
-                    <div v-if="languages.length > 1" class="mw-dropdown" data-dropdown>
+                    <div v-if="languages.length > 1" class="mw-dropdown" data-dropdown v-ai-guide="{ key: 'language', order: 88, label: t('assistant_guide.targets.language', 'Change the website language here.') }">
                         <button type="button" class="mw-header__lang" data-dropdown-trigger>
                             <img v-if="selectedLanguage?.flag_url" :src="selectedLanguage.flag_url" alt="" class="mw-header__lang-flag" width="22" height="16">
                             <span>{{ selectedLanguage?.code?.toUpperCase() }}</span>
@@ -225,7 +226,7 @@ function logout(e) {
                             </li>
                         </ul>
                     </div>
-                    <div class="mw-dropdown" data-dropdown>
+                    <div class="mw-dropdown" data-dropdown v-ai-guide="{ key: 'currency', order: 89, label: t('assistant_guide.targets.currency', 'Show prices in your own currency.') }">
                         <button type="button" class="mw-header__currency" data-dropdown-trigger :aria-label="t('nav.currency_aria', 'Currency')">
                             <span>{{ selectedCurrency.code }}</span>
                             <img src="/frontend/assets/images/icons/chevron-down.svg" alt="" width="14" height="14">

@@ -32,11 +32,12 @@ class GroqChatbotProvider implements ChatbotProvider
         return $this->apiKey !== '';
     }
 
-    public function firstTurn(string $systemInstruction, array $history, string $message, array $functionDeclaration): ?array
+    public function firstTurn(string $systemInstruction, array $history, string $message, array $functionDeclarations): ?array
     {
         $messages = $this->historyToMessages($systemInstruction, $history);
         $messages[] = ['role' => 'user', 'content' => $message];
-        $tools = [$this->toToolSchema($functionDeclaration)];
+        $declarations = isset($functionDeclarations['name']) ? [$functionDeclarations] : array_values($functionDeclarations);
+        $tools = array_map(fn ($declaration) => $this->toToolSchema($declaration), $declarations);
 
         $response = $this->chatCompletion($messages, $tools);
         if ($response === null) {

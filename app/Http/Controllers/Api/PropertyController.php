@@ -22,7 +22,8 @@ class PropertyController extends Controller
      * Property details
      *
      * The full listing: gallery, price, specs, description, amenities, location, agent/agency
-     * contact, floor plans, open house days, similar listings and SEO. Use the property's `id`
+     * contact, floor plans, open house days, similar listings, SEO and `walkthrough` (the AI cinematic
+     * film: `clips` to play back to back, `poster`, `seconds`; null when none). Use the property's `id`
      * from here for wishlist and lead endpoints.
      *
      * @urlParam slug string required The listing slug from a property card. Example: virella-2
@@ -38,6 +39,9 @@ class PropertyController extends Controller
         if (!$data) {
             return response()->json(['message' => 'Not found'], 404);
         }
+        // Outside the page cache: a walkthrough finishes without touching the listing.
+        $data['walkthrough'] = \App\Models\PropertyWalkthrough::where('property_id', $data['id'])
+            ->where('status', \App\Models\PropertyWalkthrough::READY)->latest('id')->first()?->toPublic();
 
         return response()->json($data);
     }

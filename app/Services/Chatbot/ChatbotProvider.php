@@ -17,10 +17,11 @@ interface ChatbotProvider
     public function isConfigured(): bool;
 
     /**
-     * First call — the model either answers directly or asks to call `search_properties`.
+     * First call — the model either answers directly or asks to call one of the tools
+     * (`search_properties`, `open_page`).
      *
      * @param  array<int, array{role: string, text: string}>  $history  prior visible turns only
-     * @param  array  $functionDeclaration  the search_properties tool, in Gemini's own schema
+     * @param  array  $functionDeclarations  the tools (a list; one declaration on its own is accepted too), in Gemini's own schema
      *         shape (uppercase JSON-Schema `type` values) — providers that need OpenAI-style
      *         lowercase types convert it themselves; see GroqChatbotProvider::toToolSchema().
      * @return array{text: ?string, functionCall: ?array{name: string, args: array}, state: mixed}|null
@@ -29,7 +30,7 @@ interface ChatbotProvider
      *         secondTurn() needs to continue the exchange (e.g. Gemini's thoughtSignature, or an
      *         OpenAI-style provider's running messages[] array).
      */
-    public function firstTurn(string $systemInstruction, array $history, string $message, array $functionDeclaration): ?array;
+    public function firstTurn(string $systemInstruction, array $history, string $message, array $functionDeclarations): ?array;
 
     /**
      * Second call — feeds the function's real result back and asks for the final reply text.

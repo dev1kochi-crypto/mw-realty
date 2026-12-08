@@ -17,7 +17,7 @@
 
         <section class="mw-calc-page">
             <div class="container-ctn">
-                <nav class="mw-calc-page__tabs" :aria-label="t('nav.calculators', 'Calculators')">
+                <nav class="mw-calc-page__tabs" :aria-label="t('nav.calculators', 'Calculators')" v-ai-guide="{ key: 'calc-tabs', order: 10, label: t('assistant_guide.targets.calc_tabs', 'Pick a calculator: mortgage payments, how much you can borrow, rent vs buy, or refinancing.') }">
                     <router-link v-for="item in calculators" :key="item.key" :to="item.to" class="mw-calc-page__tab" :class="{ 'is-active': item.key === current.key }">{{ item.title }}</router-link>
                 </nav>
 
@@ -26,15 +26,15 @@
                     <p class="mw-calc-page__lead">{{ current.lead }}</p>
                 </div>
 
-                <MortgageCalculator v-if="current.key === 'mortgage'" ref="calculator" :price="Number(route.query.price) || 1200000">
+                <MortgageCalculator v-if="current.key === 'mortgage'" v-ai-guide="{ key: 'calculator', order: 12, label: t('assistant_guide.targets.calc_mortgage', 'Enter the property price, your down payment, the interest rate and loan years — your monthly payment updates straight away.') }" ref="calculator" :price="Number(route.query.price) || 1200000">
                     <template #actions="{ priceAed }">
                         <router-link :to="{ path: '/properties', query: { listing_type: 'sale', max_price: Math.round(priceAed) } }" class="mc__btn mc__btn--solid">{{ t('mortgage_page.browse_cta', 'Browse properties in budget') }}</router-link>
                         <router-link :to="{ hash: '#calculator-enquiry' }" class="mc__btn mc__btn--ghost">{{ t('mortgage_page.contact_cta', 'Talk to an advisor') }}</router-link>
                     </template>
                 </MortgageCalculator>
-                <EligibilityCalculator v-else-if="current.key === 'eligibility'" ref="calculator" />
-                <RentVsBuyCalculator v-else-if="current.key === 'rent-vs-buy'" ref="calculator" />
-                <RefinanceCalculator v-else-if="current.key === 'refinance'" ref="calculator" :settings="content?.settings" />
+                <EligibilityCalculator v-else-if="current.key === 'eligibility'" v-ai-guide="{ key: 'calculator', order: 12, label: t('assistant_guide.targets.calc_eligibility', 'Enter your monthly income and debts to see how much a bank may lend you.') }" ref="calculator" />
+                <RentVsBuyCalculator v-else-if="current.key === 'rent-vs-buy'" v-ai-guide="{ key: 'calculator', order: 12, label: t('assistant_guide.targets.calc_rent_vs_buy', 'Enter the rent you pay and the price of a home to see whether renting or buying costs less over time.') }" ref="calculator" />
+                <RefinanceCalculator v-else-if="current.key === 'refinance'" v-ai-guide="{ key: 'calculator', order: 12, label: t('assistant_guide.targets.calc_refinance', 'Enter your current loan and a new rate to see how much refinancing could save you.') }" ref="calculator" :settings="content?.settings" />
 
                 <CalculatorFaqs :title="content?.faq_title || t('calculators.faq_title', 'Frequently asked questions')" :faqs="content?.faqs || []" />
 

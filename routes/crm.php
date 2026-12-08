@@ -70,6 +70,7 @@ Route::middleware('crm.auth')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
     Route::get('/navigation', NavigationController::class)->name('navigation');
     Route::get('/help', [HelpController::class, 'index'])->name('help.index');
+    Route::post('/assistant', \App\Http\Controllers\Crm\AssistantController::class)->name('assistant')->middleware('throttle:20,1');
     Route::post('/help/seen', [HelpController::class, 'seen'])->name('help.seen');
     Route::get('/help/{topic}', HelpController::class)->name('help')->where('topic', '[a-z0-9-]+');
 
@@ -244,10 +245,18 @@ Route::middleware('crm.auth')->group(function () {
                 Route::put('/', 'update')->name('update');
                 Route::delete('/', 'destroy')->name('destroy');
             });
+            // Photo editor: the edited photo as the gallery will save it (JPEG + watermark), nothing stored.
+            Route::post('/images/preview', [PropertyGalleryController::class, 'preview'])->name('images.preview')->middleware('throttle:60,1');
             Route::controller(PropertyGalleryController::class)->prefix('/{id}/images')->name('images.')->whereNumber('id')->group(function () {
                 Route::delete('/', 'destroyAll')->name('destroy-all');
                 Route::post('/reorder', 'reorder')->name('reorder');
                 Route::delete('/{number}', 'destroy')->name('destroy')->whereNumber('number');
+            });
+            // Cinematic walkthrough (AI video made from the gallery photos).
+            Route::controller(\App\Http\Controllers\Crm\Properties\PropertyWalkthroughController::class)->prefix('/{id}/walkthrough')->name('walkthrough.')->whereNumber('id')->group(function () {
+                Route::get('/', 'show')->name('show');
+                Route::post('/', 'store')->name('store')->middleware('throttle:6,1');
+                Route::delete('/', 'destroy')->name('destroy');
             });
             Route::controller(PropertySaleController::class)->group(function () {
                 Route::get('/{id}/sale-leads', 'leads')->name('sale-leads')->whereNumber('id');

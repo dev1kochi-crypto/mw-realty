@@ -15,7 +15,7 @@
             </nav>
         </section>
 
-        <section class="mw-compare">
+        <section class="mw-compare" v-ai-guide="{ key: 'compare-table', order: 10, label: t('assistant_guide.targets.compare_table', 'Your chosen properties side by side — price, size, rooms and more. Add more with the Compare button on any property.') }">
             <div class="container-ctn">
                 <div class="mw-compare__intro">
                     <h2 class="mw-compare__heading">{{ t('compare.heading', 'Side-by-side, in your currency') }}</h2>

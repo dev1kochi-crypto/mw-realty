@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import SiteHeader from './layouts/SiteHeader.vue';
 import SiteFooter from './layouts/SiteFooter.vue';
 import ChatWidget from './components/ChatWidget.vue';
+import AssistantGuide from './components/AssistantGuide.vue';
 import CompareTray from './components/compare/CompareTray.vue';
 
 const route = useRoute();
@@ -34,4 +35,5 @@ watch(
     <SiteFooter v-if="pageReady" />
     <CompareTray />
     <ChatWidget />
+    <AssistantGuide />
 </template>

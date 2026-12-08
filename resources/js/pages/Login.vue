@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useFormErrors } from '../composables/useFormErrors';
 import { playAuthEntrance } from '../composables/useAuthEntrance';
@@ -19,7 +19,9 @@ const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 // JSON). Login itself now submits via axios below and manages its own error state locally.
 const { messages: errorMessages, old: oldInput } = useFormErrors();
 // ForgotPassword.vue lands here after a reset with ?reset=1&type=&email= — same tab, email prefilled.
-const accountType = ref(oldInput.login_type || (route.query.type === 'agent' ? 'agent' : 'user'));
+// ?type=agent (or agency — same tab) opens the agent / agency login.
+const accountType = ref(oldInput.login_type || (['agent', 'agency'].includes(route.query.type) ? 'agent' : 'user'));
+watch(() => route.query.type, (type) => { if (type) accountType.value = ['agent', 'agency'].includes(type) ? 'agent' : 'user'; });
 const showResetSuccess = ref(!!route.query.reset);
 const panelFormEl = ref(null);
 const { navigateWithEffect } = useAuthPageTransition(panelFormEl);

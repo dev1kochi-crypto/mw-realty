@@ -501,11 +501,11 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
                     <h1 class="mw-hero__title">{{ heroLine1 }}</h1>
                     <p class="mw-hero__subtitle">{{ heroLine2 }}</p>
 
-                    <div class="mw-hero__tabs" role="tablist" :aria-label="t('home.hero.tabs_aria_label')">
+                    <div class="mw-hero__tabs" v-ai-guide="{ key: 'home-tabs', order: 10, label: t('assistant_guide.targets.home_tabs', 'First choose what you want: Buy, Rent, Ready to move in, or Off-Plan (still being built).') }" role="tablist" :aria-label="t('home.hero.tabs_aria_label')">
                         <button v-for="tab in heroTabs" :key="tabId(tab)" type="button" class="mw-hero__tab" :class="{ 'is-active': heroSearch.tab === tabId(tab) }" data-tab role="tab" :aria-selected="heroSearch.tab === tabId(tab)" @click="heroSearch.tab = tabId(tab)">{{ tab.label }}</button>
                     </div>
 
-                    <form class="mw-hero__search" id="search" role="search" @submit.prevent="submitHeroSearch">
+                    <form class="mw-hero__search" v-ai-guide="{ key: 'home-search', order: 12, label: t('assistant_guide.targets.home_search', 'Then type an area or project, pick bedrooms, budget and property type, and press Search. Or just tell me — I’ll do it for you.') }" id="search" role="search" @submit.prevent="submitHeroSearch">
                         <label class="mw-hero__field">
                             <img src="/frontend/assets/images/icons/location.svg" alt="">
                             <LocationAutocomplete v-model="heroSearch.location" name="location" :placeholder="t('home.hero.search.location_placeholder')" @select="heroSearch.place = $event" @enter="submitHeroSearch" />
@@ -671,7 +671,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
             </div>
         </section>
 
-        <section class="mw-highlight mw-section" id="premium-properties" v-if="restReady && showPremiumProperties">
+        <section class="mw-highlight mw-section" v-ai-guide="{ key: 'home-premium', order: 30, label: t('assistant_guide.targets.home_premium', 'Premium properties: hand-picked listings worth a look.') }" id="premium-properties" v-if="restReady && showPremiumProperties">
             <div class="container-ctn">
                 <div class="mw-highlight__head">
                     <p class="mw-eyebrow">{{ premiumEyebrow }}</p>
@@ -748,7 +748,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
         <!-- Admin › Ads, placement "Home" — loaded live so several ads take turns. -->
         <AdBlock placement="home" />
 
-        <section class="mw-post-property mw-section mw-section--alt" id="post-property" v-if="restReady && showPostProperty">
+        <section class="mw-post-property mw-section mw-section--alt" v-ai-guide="{ key: 'home-post', order: 40, label: t('assistant_guide.targets.home_post', 'Own a property? List it here to sell or rent it out.') }" id="post-property" v-if="restReady && showPostProperty">
             <div class="container-ctn">
                 <div class="mw-post-property__inner">
                     <div class="mw-post-property__intro">
@@ -785,7 +785,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
             </div>
         </section>
 
-        <section class="mw-popular-places mw-section" id="popular-places" v-if="restReady && showPopularPlaces">
+        <section class="mw-popular-places mw-section" v-ai-guide="{ key: 'home-places', order: 34, label: t('assistant_guide.targets.home_places', 'Popular places: tap an area to see every property there.') }" id="popular-places" v-if="restReady && showPopularPlaces">
             <div class="container-ctn">
                 <div class="mw-popular-places__head">
                     <div class="mw-popular-places__heading">
@@ -993,7 +993,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
             </div>
         </section>
 
-        <section class="mw-communities mw-section" id="communities" v-if="restReady && showCommunities">
+        <section class="mw-communities mw-section" v-ai-guide="{ key: 'home-communities', order: 44, label: t('assistant_guide.targets.home_communities', 'Communities: compare areas for sale and rent, then open their listings.') }" id="communities" v-if="restReady && showCommunities">
             <div class="container-ctn">
                 <div class="mw-section-head">
                     <p class="mw-eyebrow">{{ communitiesEyebrow }}</p>
@@ -1110,7 +1110,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
         </section>
 
         <!-- Below the sections — shown with them, or it paints under the hero and jumps down. -->
-        <section v-if="restReady" class="mw-contact" id="contact">
+        <section v-if="restReady" class="mw-contact" v-ai-guide="{ key: 'home-contact', order: 50, label: t('assistant_guide.targets.home_contact', 'Need a person? Send us a message here and our team will call you back.') }" id="contact">
             <div class="mw-contact__inner">
                 <div class="mw-contact__visual">
                     <div class="mw-contact__photo">

@@ -18,6 +18,32 @@ class PropertyGalleryController extends Controller
     use ScopesListings;
 
     /**
+     * Preview a photo as it will be saved
+     *
+     * The listing form's photo editor (crop / compress) sends the edited photo here and shows the result:
+     * the same JPEG conversion and watermark the gallery applies on upload (the listing owner's active
+     * watermark, else MW Realty's default). Nothing is stored.
+     *
+     * @bodyParam image file required The photo (JPEG, PNG or WebP), max 8 MB.
+     * @bodyParam property_id integer When editing a saved listing — its owner's watermark is used. No-example
+     *
+     * @response 200 scenario="The watermarked JPEG" (binary image/jpeg)
+     */
+    public function preview(Request $request, \App\Services\Watermark $watermark)
+    {
+        $data = $request->validate([
+            'image' => 'required|file|max:8192|mimetypes:image/jpeg,image/png,image/webp',
+            'property_id' => 'nullable|integer',
+        ]);
+        $owner = !empty($data['property_id']) ? $this->findAccessible($data['property_id'])->owner : ($this->effectiveOwner() ?? $this->owner());
+
+        return response(PropertyGallery::jpeg($request->file('image')->getRealPath(), $watermark->activeSettings($owner)), 200, [
+            'Content-Type' => 'image/jpeg',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    /**
      * Delete a photo
      *
      * `number` is the gallery position suffix from the filename ({reference_no}-{number}.jpeg).

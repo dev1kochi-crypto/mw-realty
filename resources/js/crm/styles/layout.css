@@ -86,3 +86,7 @@
 @media (min-width: 1200px) and (max-width: 1599.98px) {
     .portal-property-col.col-xl-3 { width: 33.33333333%; }
 }
+
+/* Room under the last row of every screen so the AI assistant button (bottom-right) never sits on
+   pagination or action buttons — the page can always scroll them above it. */
+.portal-content { padding-bottom: 96px; }

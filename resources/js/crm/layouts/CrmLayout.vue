@@ -118,6 +118,7 @@
     </div>
     <ToastHost />
     <ConfirmDialog />
+    <CrmAssistant />
 </template>
 
 <script setup>
@@ -126,6 +127,7 @@ import { RouterLink, useRoute } from 'vue-router';
 import CreditsMeter from '../components/CreditsMeter.vue';
 import NavLink from '../components/NavLink.vue';
 import HelpButton from '../components/HelpButton.vue';
+import CrmAssistant from '../components/CrmAssistant.vue';
 import NotificationsPanel from '../components/NotificationsPanel.vue';
 import ToastHost from '../components/ToastHost.vue';
 import ConfirmDialog from '../components/ConfirmDialog.vue';

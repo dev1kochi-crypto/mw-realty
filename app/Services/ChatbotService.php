@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\FilterValue;
 use App\Services\Chatbot\ChatbotProvider;
+use App\Services\Chatbot\PageContext;
 use App\Services\Chatbot\PropertyMatcher;
 use Illuminate\Support\Facades\Cache;
 
@@ -34,6 +35,7 @@ class ChatbotService
     public function __construct(
         private readonly PropertyMatcher $matcher,
         private readonly ChatbotProvider $provider,
+        private readonly PageContext $pageContext,
     ) {
     }
 
@@ -43,9 +45,10 @@ class ChatbotService
      * @param  array  $brief  the buyer's brief captured so far in this conversation
      * @param  string  $lang  language of the listing content on the result cards (a site language)
      * @param  string|null  $language  the chat language the visitor picked — see self::language()
-     * @return array{reply: string, properties: array, pagination: ?array, requirements: array, error: bool}
+     * @param  array  $page  where the visitor is on the site (PageContext::sanitize())
+     * @return array{reply: string, properties: array, pagination: ?array, requirements: array, error: bool, listing_query: ?array, open_listing: bool}
      */
-    public function reply(string $message, array $history, string $lang, array $brief = [], ?string $language = null): array
+    public function reply(string $message, array $history, string $lang, array $brief = [], ?string $language = null, array $page = []): array
     {
         $language = self::language($language);
 
@@ -53,7 +56,8 @@ class ChatbotService
             return $this->fallback(self::text($language, 'unavailable'), $brief, $language);
         }
 
-        $first = $this->provider->firstTurn($this->systemInstruction($brief, $language), $history, $message, $this->searchPropertiesDeclaration());
+        $tools = array_values(array_filter([$this->searchPropertiesDeclaration(), PageContext::openPageDeclaration($page)]));
+        $first = $this->provider->firstTurn($this->systemInstruction($brief, $language, $page, $lang), $history, $message, $tools);
         if ($first === null) {
             return $this->fallback(null, $brief, $language);
         }
@@ -65,11 +69,25 @@ class ChatbotService
                 'pagination' => null,
                 'requirements' => $brief,
                 'error' => false,
+                'listing_query' => null,
+                'open_listing' => false,
             ];
         }
 
+        $args = is_array($first['functionCall']['args'] ?? null) ? $first['functionCall']['args'] : [];
+
+        // Website guide: open a page / point at part of this one. The widget does it; no second model turn.
+        if (($first['functionCall']['name'] ?? null) === 'open_page') {
+            return $this->openPage($args, $page, $brief, $language);
+        }
+
+        // They asked to see it on the search page ("apply", "show me all", "take me there").
+        $openListing = ($args['show_on_listing_page'] ?? false) === true;
+
         // New details add to / replace what was captured earlier; anything not mentioned again is kept.
-        $brief = array_merge($brief, $this->sanitizeArgs(is_array($first['functionCall']['args'] ?? null) ? $first['functionCall']['args'] : []));
+        // On the listing page its current filters are the latest state (they may have changed them by
+        // hand since), so they sit between the earlier brief and this turn's request.
+        $brief = array_merge($brief, $this->sanitizeArgs(PageContext::briefFromListing($page['filters'] ?? [])), $this->sanitizeArgs($args));
         $result = $this->matcher->match($brief, $lang, PropertyMatcher::nearbyLabels($lang));
         $properties = $result['properties'];
 
@@ -83,6 +101,9 @@ class ChatbotService
             // Landmarks the named places were matched to (distances in match.reasons are from these).
             'places_matched' => $result['places_found'],
             'not_in_listing_data' => array_values(array_intersect(['max_service_charge', 'commute'], array_keys($brief))),
+            // The widget filters the listing page to this search — the reply can say so in a few words.
+            'listing_page' => $openListing || in_array($page['type'] ?? null, ['listing', 'map'], true)
+                ? 'The website listing page is now filtered to this search.' : null,
         ]);
 
         return [
@@ -91,6 +112,33 @@ class ChatbotService
             'pagination' => ['current_page' => 1, 'last_page' => 1, 'total' => count($properties)],
             'requirements' => $brief,
             'error' => false,
+            // The same search as listing-page filters: the widget applies them there (always when the
+            // visitor is on that page; elsewhere when they asked, or from the "See all" button).
+            'listing_query' => PageContext::listingQuery($brief) ?: null,
+            'open_listing' => $openListing,
+            'total' => $result['total'],
+        ];
+    }
+
+    /** The open_page call as the reply's `navigate` action — only to a page / section the widget offered. */
+    private function openPage(array $args, array $page, array $brief, string $language): array
+    {
+        $target = collect($page['site_pages'] ?? [])->firstWhere('path', $args['path'] ?? null);
+        $path = $target['path'] ?? null;
+        // e.g. sign up opened on its agent tab — only options that page declares.
+        $query = $path && !empty($target['query']) && is_string($args['query'] ?? null) ? PageContext::allowedQuery($args['query'], $target['query']) : [];
+        $section = !$path && in_array($args['section'] ?? null, array_column($page['sections'] ?? [], 'key'), true) ? $args['section'] : null;
+        $reply = is_string($args['reply'] ?? null) && trim($args['reply']) !== '' ? mb_substr(trim($args['reply']), 0, 500) : null;
+
+        return [
+            'reply' => $reply ?? self::text($language, 'error'),
+            'properties' => [],
+            'pagination' => null,
+            'requirements' => $brief,
+            'error' => false,
+            'listing_query' => null,
+            'open_listing' => false,
+            'navigate' => $path || $section ? array_filter(['path' => $path, 'section' => $section, 'query' => $query ?: null]) : null,
         ];
     }
 
@@ -271,6 +319,12 @@ class ChatbotService
                         'type' => 'STRING',
                         'description' => 'Any other wish not covered above (lifestyle, view, pets, quiet area, …), short.',
                     ],
+                    'show_on_listing_page' => [
+                        'type' => 'BOOLEAN',
+                        'description' => 'true when the visitor asks to see the results on the website search / listing page — '
+                            . "e.g. 'apply these filters', 'show me all of them', 'open the listings', 'take me there', 'filter the page'. "
+                            . 'Otherwise leave it out.',
+                    ],
                 ],
                 'required' => [],
             ],
@@ -313,12 +367,14 @@ class ChatbotService
         ])->values()->all();
     }
 
-    private function systemInstruction(array $brief, string $language): string
+    private function systemInstruction(array $brief, string $language, array $page = [], string $lang = 'en'): string
     {
         $name = config('chatbot.persona_name');
         $languageName = config("chatbot.languages.{$language}.name");
 
-        return "You are {$name}, MW Realty's property search assistant. Buyers describe what they want "
+        return "You are {$name}, MW Realty's property search assistant and website guide. You can search listings, "
+            . 'apply the search to the website listing page for them (search_properties with show_on_listing_page) and '
+            . 'explain the property they are looking at. Buyers describe what they want '
             . 'in their own words — budget, location, lifestyle, schools, commute, financing, investment goals. '
             . 'You must NEVER invent, estimate, or guess property details (price, location, bedrooms, '
             . 'availability). The only properties you may describe are ones returned by the search_properties '
@@ -344,7 +400,8 @@ class ChatbotService
             . "messages in any language. Keep property names, community names and amounts as they are. Always call "
             . 'search_properties with English values (locations as written in the listings, e.g. "Dubai Marina").'
             . ($brief ? ' The buyer\'s requirements captured so far in this conversation: ' . json_encode($brief)
-                . '. When they refine or add something, search again — earlier requirements are kept automatically.' : '');
+                . '. When they refine or add something, search again — earlier requirements are kept automatically.' : '')
+            . $this->pageContext->describe($page, $lang);
     }
 
     private function fallback(?string $message, array $brief, string $language): array
@@ -355,6 +412,8 @@ class ChatbotService
             'pagination' => null,
             'requirements' => $brief,
             'error' => true,
+            'listing_query' => null,
+            'open_listing' => false,
         ];
     }
 }

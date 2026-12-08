@@ -105,10 +105,33 @@
                                 <template v-for="message in chats[conversation.id]?.items ?? []" :key="message.id">
                                     <div class="vi-msg" :class="{ 'is-user': message.role === 'user' }">
                                         <span class="vi-msg-avatar"><template v-if="message.role === 'user'">{{ initials(leadName, 1) }}</template><i v-else class="fas fa-robot"></i></span>
-                                        <div class="vi-msg-text">{{ message.text }}</div>
+                                        <div class="vi-msg-main">
+                                            <div v-if="message.role === 'user'" class="vi-msg-text">{{ message.text }}</div>
+                                            <div v-else class="vi-msg-text vi-msg-rich" v-html="formatReply(message.text)"></div>
+                                            <span v-if="message.created_at" class="vi-msg-time">{{ message.role === 'user' ? 'Visitor' : 'AI assistant' }} · {{ formatTime(message.created_at) }}</span>
+                                        </div>
                                     </div>
-                                    <div v-if="message.properties.length" class="vi-chips vi-msg-props">
-                                        <a v-for="card in message.properties" :key="card.url" class="vi-chip" :href="card.url" target="_blank" rel="noopener"><i class="fas fa-house"></i>{{ card.name }}</a>
+                                    <div v-if="message.properties.length" class="vi-msg-cards">
+                                        <div class="vi-msg-cards-label"><i class="fas fa-house"></i> Shown {{ message.properties.length }} {{ message.properties.length === 1 ? 'property' : 'properties' }}</div>
+                                        <div class="vi-msg-cards-row">
+                                            <a v-for="card in message.properties" :key="card.url" class="vi-pcard" :href="card.url" target="_blank" rel="noopener" :title="card.name">
+                                                <span class="vi-pcard-photo">
+                                                    <img v-if="card.image" :src="card.image" alt="" loading="lazy">
+                                                    <i v-else class="fas fa-image"></i>
+                                                    <span v-if="card.match != null" class="vi-pcard-match">{{ card.match }}% match</span>
+                                                </span>
+                                                <span class="vi-pcard-body">
+                                                    <span class="vi-pcard-price">{{ card.price || 'Price on request' }}</span>
+                                                    <span class="vi-pcard-name">{{ card.name }}</span>
+                                                    <span v-if="card.location" class="vi-pcard-loc"><i class="fas fa-location-dot"></i>{{ card.location }}</span>
+                                                    <span class="vi-pcard-specs">
+                                                        <span v-if="card.beds != null"><i class="fas fa-bed"></i>{{ card.beds }}</span>
+                                                        <span v-if="card.baths != null"><i class="fas fa-bath"></i>{{ card.baths }}</span>
+                                                        <span v-if="card.area"><i class="fas fa-ruler-combined"></i>{{ card.area }}</span>
+                                                    </span>
+                                                </span>
+                                            </a>
+                                        </div>
                                     </div>
                                 </template>
                                 <div v-if="chats[conversation.id]?.loading" class="vi-feed-more"><i class="fas fa-spinner fa-spin"></i></div>
@@ -186,6 +209,29 @@ const props = defineProps({
 const data = ref(null);
 const lists = reactive({});
 const chats = reactive({});
+
+/** An AI reply as it read in the chat: paragraphs, bullet / numbered lists, **bold**, prices picked out. */
+function formatReply(text) {
+    const esc = String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let html = '';
+    let list = null;
+    for (const raw of esc.split('\n')) {
+        const line = raw.trim();
+        const item = line.match(/^(?:[-*•]|(\d+)[.)])\s+(.*)$/);
+        if (item) {
+            const tag = item[1] ? 'ol' : 'ul';
+            if (list !== tag) { if (list) html += `</${list}>`; html += `<${tag}>`; list = tag; }
+            html += `<li>${item[2]}</li>`;
+            continue;
+        }
+        if (list) { html += `</${list}>`; list = null; }
+        if (line) html += `<p>${line}</p>`;
+    }
+    if (list) html += `</${list}>`;
+    return html
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\b(AED|USD|EUR|GBP)\s?([\d,.]+(?:\s?[KMB])?)/g, '<span class="vi-money">$1 $2</span>');
+}
 const timelineFilter = ref('key');
 const savedTab = ref('favorites');
 

@@ -24,11 +24,11 @@ class GeminiChatbotProvider implements ChatbotProvider
         return $this->apiKey !== '';
     }
 
-    public function firstTurn(string $systemInstruction, array $history, string $message, array $functionDeclaration): ?array
+    public function firstTurn(string $systemInstruction, array $history, string $message, array $functionDeclarations): ?array
     {
         $contents = $this->historyToContents($history);
         $contents[] = ['role' => 'user', 'parts' => [['text' => $message]]];
-        $tools = [['functionDeclarations' => [$functionDeclaration]]];
+        $tools = [['functionDeclarations' => isset($functionDeclarations['name']) ? [$functionDeclarations] : array_values($functionDeclarations)]];
 
         $response = $this->generateContent($systemInstruction, $contents, $tools);
         if ($response === null) {

@@ -10,6 +10,8 @@ use App\Models\Visitors\VisitorEvent;
 use App\Models\Visitors\VisitorLead;
 use App\Rules\PhoneNumber;
 use App\Rules\RecaptchaRule;
+use App\Services\Chatbot\PageContext;
+use App\Services\Chatbot\PropertyHighlights;
 use App\Services\Chatbot\SpeechTranscriber;
 use App\Services\ChatbotService;
 use App\Services\Visitors\VisitorTracker;
@@ -137,6 +139,18 @@ class ChatbotController extends Controller
      * @bodyParam conversation_id integer From open chat / share details. No-example
      * @bodyParam lang string Website language — the listing text on the cards. Example: en
      * @bodyParam language string Chat language the user picked (a `languages` code from Open chat) — the assistant replies in it whatever language the message is in. Example: ar
+     * @bodyParam page object Where the user is in the app/website, so "this property" questions and page-specific help work. No-example
+     * @bodyParam page.type string One of: home, listing, map, property, commercial, agents, agent, agencies, agency, calculator, market_insights, compare, blog, contact, other. Example: property
+     * @bodyParam page.slug string On a property page: the listing slug. Example: virella-2
+     * @bodyParam page.filters object On the listing page: the filters it shows (its URL query keys). No-example
+     *
+     * `page.site_pages` ([{path, title}], the website's pages) and `page.sections` ([{key, label}], parts of the
+     * current screen) make the assistant a guide: then a reply may carry `navigate` ({path} to open a page,
+     * or {section} to point at part of the current one) — the assistant's own words are in `reply`.
+     *
+     * When a search runs, `listing_query` is that search as listing-page filters (the same query keys as
+     * the /properties page: listing_type, location, property_type, bedrooms, min_price, …) — apply them to
+     * the listing screen. `open_listing: true` means the user asked to see the results there.
      *
      * The buyer can describe what they want in their own words (budget, area, near schools,
      * rental income, commute, …): `requirements` is everything captured so far in this
@@ -153,6 +167,7 @@ class ChatbotController extends Controller
             'conversation_id' => 'nullable|integer',
             'lang' => 'nullable|string|max:5',
             'language' => 'nullable|string|max:10',
+            'page' => 'nullable|array',
         ]);
 
         $lead = $this->tracker->currentLead($request);
@@ -176,7 +191,7 @@ class ChatbotController extends Controller
         $lang = Language::where('status', true)->where('code', $language)->exists() ? $language : ($data['lang'] ?? app()->getLocale());
 
         // What they've described wanting so far — the reply carries it back with this turn's additions.
-        $reply = $this->chatbot->reply($data['message'], $history, $lang, $conversation->requirements ?? [], $language);
+        $reply = $this->chatbot->reply($data['message'], $history, $lang, $conversation->requirements ?? [], $language, PageContext::sanitize($data['page'] ?? null));
 
         DB::transaction(function () use ($conversation, $data, $reply, $request, $language) {
             $conversation->messages()->create(['role' => 'user', 'text' => $data['message']]);
@@ -261,6 +276,69 @@ class ChatbotController extends Controller
         }
 
         return response()->json(['text' => $text]);
+    }
+
+    /**
+     * Property highlights
+     *
+     * The assistant's "why this one" card for a property page: the automated market verdict
+     * (`headline`, `signals` — same keys as the Market & investment insights endpoint), key `stats`
+     * (price vs market %, estimated gross yield, 1-year price change, buyer demand level) and, when
+     * AI is available, `teaser` (one inviting line) and `points` (up to 3 highlights) written in the
+     * chat `language` from those facts only. `source` is `ai` or `rules` (word the signals yourself).
+     * Cached per listing and language. Free — no lead details needed.
+     *
+     * @urlParam slug string required Example: virella-2
+     * @queryParam language string Chat language code. Example: en
+     * @queryParam lang string Website language (listing text). Example: en
+     *
+     * @response 200 {"slug": "virella-2", "purpose": "sale", "headline": {"key": "below_market", "tone": "positive"}, "signals": [{"key": "below_market", "tone": "positive", "value": 8}], "stats": {"price_vs_market_pct": -8.2, "gross_yield_pct": 6.4, "demand_level": "high", "area": "Dubai Marina"}, "source": "ai", "teaser": "Priced about 8% under similar Marina flats — want the details?", "points": ["Est. 6.4% gross rental yield", "High buyer demand in Dubai Marina", "Sea view with private balcony"]}
+     * @response 404 {"message": "Not found"}
+     */
+    public function highlights(Request $request, string $slug, PropertyHighlights $highlights)
+    {
+        $data = $request->validate([
+            'language' => 'nullable|string|max:10',
+            'lang' => 'nullable|string|max:5',
+        ]);
+        $language = ChatbotService::language($data['language'] ?? null);
+        $lang = Language::where('status', true)->where('code', $language)->exists() ? $language : ($data['lang'] ?? app()->getLocale());
+        $card = $highlights->forSlug($slug, $lang, $language);
+
+        return $card ? response()->json($card) : response()->json(['message' => 'Not found'], 404);
+    }
+
+    /**
+     * Assistant action (activity)
+     *
+     * Records something the assistant did for the user on the page — applied a search to the listing
+     * screen, opened a property's highlights, jumped to a section, started a viewing request — on
+     * their website activity (Lead Insights), so the agent sees what they were looking for.
+     *
+     * @bodyParam action string required filters_applied, highlights_opened, section_opened, page_opened, viewing_requested, tour_started or walkthrough_played. Example: filters_applied
+     * @bodyParam title string Short description. Example: 2 bed apartment · Dubai Marina · under AED 2,000,000
+     * @bodyParam url string The page it happened on. No-example
+     * @bodyParam property_id integer On a property page. No-example
+     *
+     * @response 200 {"ok": true}
+     */
+    public function assist(Request $request)
+    {
+        $data = $request->validate([
+            'action' => 'required|string|in:filters_applied,highlights_opened,section_opened,page_opened,viewing_requested,tour_started,walkthrough_played',
+            'title' => 'nullable|string|max:200',
+            'url' => 'nullable|string|max:500',
+            'property_id' => 'nullable|integer|exists:properties,id',
+        ]);
+
+        $this->tracker->record($request, VisitorEvent::AI_ASSIST, [
+            'title' => $data['title'] ?? Str::headline($data['action']),
+            'url' => $data['url'] ?? $request->header('referer'),
+            'property_id' => $data['property_id'] ?? null,
+            'meta' => ['action' => $data['action']],
+        ]);
+
+        return response()->json(['ok' => true]);
     }
 
     private function newConversation(Request $request, ?VisitorLead $lead): ChatConversation

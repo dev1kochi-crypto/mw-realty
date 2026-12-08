@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useFormErrors } from '../composables/useFormErrors';
 import { playAuthEntrance } from '../composables/useAuthEntrance';
 import { useAuthPageTransition } from '../composables/useAuthPageTransition';
@@ -25,7 +25,11 @@ const { t } = useStaticText();
 const router = useRouter();
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 const { messages: errorMessages, old: oldInput } = useFormErrors();
-const accountType = ref(oldInput.signup_type || 'user');
+// ?type=agent|agency|user opens that tab (links, the AI assistant's "register as an agent").
+const route = useRoute();
+const SIGNUP_TYPES = ['user', 'agent', 'agency'];
+const accountType = ref(oldInput.signup_type || (SIGNUP_TYPES.includes(route.query.type) ? route.query.type : 'user'));
+watch(() => route.query.type, (type) => { if (SIGNUP_TYPES.includes(type)) accountType.value = type; });
 const cardEl = ref(null);
 const { navigateWithEffect } = useAuthPageTransition(cardEl);
 const goToLogin = navigateWithEffect('/login');

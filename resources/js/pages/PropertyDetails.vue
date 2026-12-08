@@ -7,6 +7,7 @@ import { useRecaptcha } from '../composables/useRecaptcha';
 import { useStaticText } from '../composables/useStaticText';
 import { useCurrency } from '../composables/useCurrency';
 import AdBlock from '../components/AdBlock.vue';
+import WalkthroughPlayer from '../components/WalkthroughPlayer.vue';
 import CompareToggle from '../components/compare/CompareToggle.vue';
 import { useWishlist } from '../composables/useWishlist';
 import PhoneInput from '../components/PhoneInput.vue';
@@ -28,6 +29,12 @@ const { getRecaptchaToken } = useRecaptcha();
 const { t } = useStaticText();
 // Prices arrive in AED (price_value) and are shown in the visitor's chosen currency.
 const { selectedCurrency, formatAmount, formatPrice } = useCurrency();
+
+// Cinematic walkthrough (AI film from the photos) — null when the listing has none.
+const walkthrough = computed(() => (property.value?.walkthrough?.clips?.length ? property.value.walkthrough : null));
+function trackWalkthrough() {
+    window.axios.post('/chatbot/assist', { action: 'walkthrough_played', url: window.location.href }).catch(() => {});
+}
 
 function load() {
     fetchProperty(route.params.slug, selectedLanguage.value?.code);
@@ -547,7 +554,7 @@ function agentAria(template, name) {
 
         <section class="mw-property">
             <div class="mw-property__gallery-bleed" data-reveal>
-                <div class="mw-property__gallery">
+                <div class="mw-property__gallery" v-ai-guide="{ key: 'property-gallery', order: 8, label: t('assistant_guide.targets.property_gallery', 'Photos of the property — use the arrows to see them all.') }">
                     <div class="mw-agent-more__track" data-property-gallery-slider>
                         <div v-for="(src, index) in gallerySlides" :key="index" class="mw-agent-more__slide">
                             <div class="mw-property__gallery-item">
@@ -581,7 +588,7 @@ function agentAria(template, name) {
                         <span v-if="property.baths" class="mw-property__meta-item"><img src="/frontend/assets/images/icons/bathroom.svg" alt="" width="16" height="16">{{ property.baths }} {{ t('property_details.meta_bathrooms_suffix') }}</span>
                         <span v-if="property.published_at" class="mw-property__meta-item"><img src="/frontend/assets/images/property-details/calendar.svg" alt="" width="16" height="16">{{ t('property_details.meta_published_prefix') }}: {{ property.published_at }}</span>
                     </div>
-                    <div class="mw-property__price">
+                    <div class="mw-property__price" v-ai-guide="{ key: 'property-price', order: 10, label: t('assistant_guide.targets.property_price', 'The price, with the key facts. Change the currency at the top if you like.') }">
                         <span class="mw-property__price-label">{{ priceLabel }}</span>
                         <strong v-if="property.price" class="mw-property__price-value">
                             <span class="mw-property__price-currency">{{ property.price_value ? selectedCurrency.code : property.currency }}</span>
@@ -599,14 +606,15 @@ function agentAria(template, name) {
                                 <img :src="isWishlisted(property.id) ? '/frontend/assets/images/icons/heart-filled.svg' : '/frontend/assets/images/icons/heart.svg'" alt="" width="18" height="18">
                                 {{ isWishlisted(property.id) ? t('property_details.saved', 'Saved') : t('property_details.save', 'Save') }}
                             </button>
-                            <CompareToggle :property="property" large />
+                            <CompareToggle :property="property" large v-ai-guide="{ key: 'property-compare', order: 14, label: t('assistant_guide.targets.property_compare', 'Add it to Compare to see it side by side with other properties.') }" />
                         </div>
                     </div>
                 </div>
 
-                <div class="mw-property__tabs-bar" data-property-tabs-bar>
+                <div class="mw-property__tabs-bar" data-property-tabs-bar v-ai-guide="{ key: 'property-tabs', order: 16, label: t('assistant_guide.targets.property_tabs', 'Everything about this property, section by section: features, floor plans, location, mortgage and market insights.') }">
                     <nav class="mw-property__tabs" role="tablist" :aria-label="t('property_details.tabs_aria')">
                         <a href="#overview" class="mw-property__tab is-active" role="tab" aria-selected="true" data-property-tab="overview">{{ t('property_details.tab_overview') }}</a>
+                        <a v-if="walkthrough" href="#walkthrough" class="mw-property__tab" role="tab" aria-selected="false" data-property-tab="walkthrough">{{ t('property_details.tab_walkthrough', 'Cinematic Tour') }}</a>
                         <a v-if="hasPricing" href="#availability" class="mw-property__tab" role="tab" aria-selected="false" data-property-tab="availability">{{ t('property_details.tab_availability', 'Price & Availability') }}</a>
                         <a v-if="hasFeatures" href="#features" class="mw-property__tab" role="tab" aria-selected="false" data-property-tab="features">{{ t('property_details.tab_features') }}</a>
                         <a v-if="property.floor_plans?.length" href="#floor-plans" class="mw-property__tab" role="tab" aria-selected="false" data-property-tab="floor-plans">{{ t('property_details.tab_floor_plans', 'Floor Plans') }}</a>
@@ -620,6 +628,7 @@ function agentAria(template, name) {
 
                     <select class="mw-property__tabs-select" :aria-label="t('property_details.tabs_aria')" data-property-tabs-select>
                         <option value="overview">{{ t('property_details.tab_overview') }}</option>
+                        <option v-if="walkthrough" value="walkthrough">{{ t('property_details.tab_walkthrough', 'Cinematic Tour') }}</option>
                         <option v-if="hasPricing" value="availability">{{ t('property_details.tab_availability', 'Price & Availability') }}</option>
                         <option v-if="hasFeatures" value="features">{{ t('property_details.tab_features') }}</option>
                         <option v-if="property.floor_plans?.length" value="floor-plans">{{ t('property_details.tab_floor_plans', 'Floor Plans') }}</option>
@@ -668,6 +677,17 @@ function agentAria(template, name) {
                             </div>
                         </section>
 
+                        <!-- Cinematic walkthrough: AI film made from the listing's photos (CRM › Images), clips played as one. -->
+                        <section v-if="walkthrough" id="walkthrough" class="mw-property__section" data-reveal data-property-panel="walkthrough"
+                                 v-ai-guide="{ key: 'property-walkthrough', order: 18, label: t('assistant_guide.targets.property_walkthrough', 'Take a cinematic walk through this home — a short film made from its photos.') }">
+                            <div class="mw-property__wt-head">
+                                <h3 class="mw-property__section-title">{{ t('property_details.walkthrough_title', 'Cinematic walkthrough') }}</h3>
+                                <span class="mw-property__wt-badge">{{ t('property_details.walkthrough_badge', 'AI film') }}</span>
+                            </div>
+                            <p class="mw-property__wt-text">{{ t('property_details.walkthrough_text', 'Walk through the property from room to room, as if you were there.') }}</p>
+                            <WalkthroughPlayer :clips="walkthrough.clips" :poster="walkthrough.poster" :label="t('property_details.walkthrough_play', 'Start the walkthrough')" @started="trackWalkthrough" />
+                        </section>
+
                         <!-- Price & availability: price terms + open house / viewing days. -->
                         <section v-if="hasPricing" id="availability" class="mw-property__section" data-reveal data-property-panel="availability">
                             <h3 class="mw-property__section-title">{{ t('property_details.tab_availability', 'Price & Availability') }}</h3>
@@ -710,7 +730,7 @@ function agentAria(template, name) {
                                 <p v-else class="mw-property__openhouse-text">
                                     {{ property.availability?.immediate ? t('property_details.available_now_text_book', 'Ready to move in or view any time — pick a day and time that suits you.') : t('property_details.no_upcoming_dates', 'No upcoming open house dates — ask the agent for a private viewing.') }}
                                 </p>
-                                <button type="button" class="mw-property__viewing-btn" @click="bookViewing(null)">
+                                <button type="button" class="mw-property__viewing-btn" v-ai-guide="{ key: 'property-viewing', order: 20, label: t('assistant_guide.targets.property_viewing', 'Book a viewing: pick a day and time to see the property in person.') }" @click="bookViewing(null)">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                                     {{ t('property_details.book_a_viewing', 'Book a Viewing') }}
                                 </button>
@@ -919,7 +939,7 @@ function agentAria(template, name) {
                             </div>
                         </article>
 
-                        <div class="mw-property-enquiry">
+                        <div class="mw-property-enquiry" v-ai-guide="{ key: 'property-enquiry', order: 24, label: t('assistant_guide.targets.property_enquiry', 'Questions? Send the agent a message here — or call or WhatsApp them from the card above.') }">
                             <h4 class="mw-property-enquiry__title">{{ t('property_details.enquiry.title') }}</h4>
                             <form class="mw-property-enquiry__form" novalidate @submit.prevent="handleEnquirySubmit" @focusin.once="trackLeadClick(property.id, 'enquiry')">
                                 <div class="mw-property-enquiry__field">
@@ -1237,6 +1257,10 @@ function agentAria(template, name) {
 .mw-property__spec-icon{flex-shrink:0;width:18px;height:18px;background-color:#b9233c;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
 
 /* Tour links (open in a new tab). */
+.mw-property__wt-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mw-property__wt-head .mw-property__section-title{margin-bottom:0}
+.mw-property__wt-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#b9233c,#e2556b);color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.mw-property__wt-text{margin:8px 0 16px;color:#6b7280;font-size:15px}
 .mw-property__tours{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(20px,2vw,26px)}
 .mw-property__tour-link{display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 8px;border-radius:999px;border:1px solid #e1e8ed;background:#fff;color:#35373c;font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;font-weight:600;text-decoration:none;transition:border-color .2s,color .2s}
 .mw-property__tour-link:hover{border-color:#b9233c;color:#b9233c}

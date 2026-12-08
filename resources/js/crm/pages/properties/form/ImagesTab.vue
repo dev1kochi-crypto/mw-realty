@@ -2,7 +2,7 @@
     <div class="property-tab-pane-head d-flex justify-content-between align-items-start flex-wrap gap-2">
         <div>
             <div class="property-tab-pane-title">Images</div>
-            <div class="property-tab-pane-hint">Recommended: 1200x900px. Max size: 4096 KB. The first photo is used as the featured image.</div>
+            <div class="property-tab-pane-hint">Recommended: 1200x900px. Max size: 4096 KB (bigger photos are compressed for you). The first photo is used as the featured image. Click <i class="fas fa-crop-alt"></i> on a new photo to crop, rotate or compress it — your watermark is added on save.</div>
         </div>
         <div class="d-flex gap-2">
             <button id="galleryReorderBtn" type="button" class="btn btn-sm portal-btn-ghost" :class="{ active: reordering }" @click="reordering = !reordering">
@@ -19,6 +19,8 @@
             <div v-for="(img, i) in gallery" :key="img.key" class="gallery-thumb" :class="{ 'is-dragging': dragKey === img.key }" :draggable="reordering"
                  @dragstart.stop="dragKey = img.key" @dragend.stop="dragKey = null">
                 <button type="button" class="gallery-thumb-remove" @click="remove(img)"><i class="fas fa-times"></i></button>
+                <button v-if="!img.saved && !reordering" type="button" class="gallery-thumb-edit" title="Crop / compress" @click="editing = img"><i class="fas fa-crop-alt"></i></button>
+                <span v-if="img.busy" class="gallery-thumb-busy"><i class="fas fa-spinner fa-spin"></i></span>
                 <span class="gallery-thumb-index">{{ i + 1 }}</span>
                 <img :src="img.url" draggable="false">
                 <span v-if="i === 0" class="gallery-thumb-featured">FEATURED</span>
@@ -28,6 +30,11 @@
     </div>
     <input ref="input" type="file" class="d-none" multiple accept="image/*" @change="addFiles($event.target.files); $event.target.value = ''">
     <div v-if="imageError" class="text-danger small mt-1">{{ imageError }}</div>
+    <WalkthroughPanel v-if="propertyId" :property-id="propertyId" />
+    <div v-else-if="gallery.length >= 2" class="small text-muted mt-3">
+        <i class="fas fa-film me-1"></i>Save the listing, then come back here to turn these photos into a cinematic walkthrough.
+    </div>
+    <PhotoEditorModal :open="!!editing" :file="editing?.file ?? null" :property-id="propertyId" @close="editing = null" @apply="applyEdit" />
 </template>
 
 <script setup>
@@ -41,6 +48,9 @@ import { computed, inject, ref } from 'vue';
 import http from '../../../api/http';
 import { useConfirm } from '../../../composables/useConfirm';
 import { useToast } from '../../../composables/useToast';
+import PhotoEditorModal from './PhotoEditorModal.vue';
+import WalkthroughPanel from './WalkthroughPanel.vue';
+import { compressImage, MAX_BYTES } from './photoTools';
 
 const MAX_FILES = 30;
 
@@ -52,6 +62,7 @@ const input = ref(null);
 const reordering = ref(false);
 const dragKey = ref(null);
 const dropHover = ref(false);
+const editing = ref(null);
 const propertyId = computed(() => f.state.property?.id ?? null);
 const imageError = computed(() => Object.entries(f.state.errors).find(([key]) => key.startsWith('images'))?.[1]?.[0] ?? null);
 let nextKey = 0;
@@ -59,8 +70,33 @@ let nextKey = 0;
 function addFiles(fileList) {
     const pending = gallery.filter((img) => !img.saved).length;
     [...fileList].filter((file) => file.type.startsWith('image/')).slice(0, Math.max(0, MAX_FILES - pending)).forEach((file) => {
-        gallery.push({ key: `p${nextKey++}`, saved: false, file, url: URL.createObjectURL(file) });
+        const item = { key: `p${nextKey++}`, saved: false, file, url: URL.createObjectURL(file), busy: false };
+        gallery.push(item);
+        if (file.size > MAX_BYTES) shrink(gallery[gallery.length - 1]);
     });
+}
+
+/** Photos above the upload limit are compressed in the browser so the save doesn't fail. */
+async function shrink(img) {
+    img.busy = true;
+    try {
+        replaceFile(img, await compressImage(img.file));
+    } catch {
+        toastError('Could not compress one of the photos — please pick a smaller one.');
+    } finally {
+        img.busy = false;
+    }
+}
+
+function replaceFile(img, file) {
+    URL.revokeObjectURL(img.url);
+    img.file = file;
+    img.url = URL.createObjectURL(file);
+}
+
+function applyEdit(file) {
+    if (editing.value) replaceFile(editing.value, file);
+    editing.value = null;
 }
 
 function onZoneOver() {

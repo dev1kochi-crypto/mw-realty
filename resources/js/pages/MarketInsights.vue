@@ -111,7 +111,7 @@ const hasFilters = computed(() => Boolean(activeTopic.value || activeRegion.valu
             </div>
         </section>
 
-        <section id="insights-grid" class="mw-insights-list">
+        <section id="insights-grid" class="mw-insights-list" v-ai-guide="{ key: 'insights-list', order: 10, label: t('assistant_guide.targets.insights_list', 'Market reports and news on prices and trends across the UAE.') }">
             <div class="container-ctn">
                 <div class="mw-insights-list__head">
                     <div>

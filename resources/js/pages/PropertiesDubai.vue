@@ -630,7 +630,7 @@ const bedroomLinks = [1, 2, 3, 4, 5, 6];
 
         <section class="mw-dubai-filter">
             <div class="container-ctn">
-                <form class="mw-dubai-filter__bar" role="search" @submit.prevent="submitSearch">
+                <form class="mw-dubai-filter__bar" v-ai-guide="{ key: 'listing-filters', order: 10, label: t('assistant_guide.targets.listing_filters', 'Filters: choose buy or rent, area, property type, bedrooms and price. Or tell me what you want and I’ll set them for you.') }" role="search" @submit.prevent="submitSearch">
                     <div class="mw-dubai-filter__field mw-dubai-filter__field--select mw-dropdown" v-if="showFilter('listing_type')" :class="{ 'is-filled': listingType }" data-dropdown>
                         <label>{{ t('properties_listing.filter_bar.purpose_label') }}</label>
                         <button type="button" class="mw-dubai-filter__select-trigger" data-dropdown-trigger aria-haspopup="listbox">
@@ -675,7 +675,7 @@ const bedroomLinks = [1, 2, 3, 4, 5, 6];
                             <li v-for="opt in bathroomOptions" :key="opt.value"><button type="button" :class="{ 'is-selected': opt.value === bathroomsFilter }" data-dropdown-option @click="selectBathrooms(opt.value)">{{ opt.label }}</button></li>
                         </ul>
                     </div>
-                    <button type="button" class="mw-dubai-filter__filter-btn" :aria-label="t('properties_listing.filter_bar.more_filters_aria')" data-bs-toggle="offcanvas" data-bs-target="#dubai-filter-panel" aria-controls="dubai-filter-panel">
+                    <button type="button" class="mw-dubai-filter__filter-btn" v-ai-guide="{ key: 'listing-more', order: 14, label: t('assistant_guide.targets.listing_more', 'More filters: size, amenities, furnishing and other details.') }" :aria-label="t('properties_listing.filter_bar.more_filters_aria')" data-bs-toggle="offcanvas" data-bs-target="#dubai-filter-panel" aria-controls="dubai-filter-panel">
                         <img src="/frontend/assets/images/icons/filter.svg" alt="" width="24" height="24">
                     </button>
                     <button type="submit" class="mw-dubai-filter__search">
@@ -697,7 +697,7 @@ const bedroomLinks = [1, 2, 3, 4, 5, 6];
                         <button v-for="opt in completionOptions" :key="opt.value" type="button" data-tab :class="{ 'is-active': opt.value === completion }" :aria-pressed="opt.value === completion" @click="selectCompletion(opt.value)">{{ opt.label }}</button>
                     </div>
                     <div class="mw-dubai-toolbar__right">
-                        <div v-if="hasFilter('sort')" class="mw-dropdown mw-dubai-toolbar__sort" data-dropdown>
+                        <div v-if="hasFilter('sort')" class="mw-dropdown mw-dubai-toolbar__sort" data-dropdown v-ai-guide="{ key: 'listing-sort', order: 20, label: t('assistant_guide.targets.listing_sort', 'Sort the results, e.g. lowest price or newest first.') }">
                             <button type="button" class="mw-dubai-toolbar__sort-trigger" data-dropdown-trigger aria-haspopup="listbox">
                                 <span data-dropdown-label data-dropdown-label-reactive>{{ sortLabel }}</span>
                                 <img src="/frontend/assets/images/icons/chevron-down.svg" alt="" class="mw-dubai-filter__chevron">
@@ -706,7 +706,7 @@ const bedroomLinks = [1, 2, 3, 4, 5, 6];
                                 <li v-for="opt in sortOptions" :key="opt.value"><button type="button" :class="{ 'is-selected': opt.value === sort }" data-dropdown-option @click="selectSort(opt.value)">{{ opt.label }}</button></li>
                             </ul>
                         </div>
-                        <div class="mw-dubai-toolbar__views" role="group" :aria-label="t('properties_listing.toolbar.views_aria')">
+                        <div class="mw-dubai-toolbar__views" v-ai-guide="{ key: 'listing-views', order: 22, label: t('assistant_guide.targets.listing_views', 'Switch between the list and the map to see where each property is.') }" role="group" :aria-label="t('properties_listing.toolbar.views_aria')">
                             <template v-if="!mapView">
                                 <button type="button" class="mw-dubai-toolbar__view-btn is-active" data-properties-view="grid" :aria-label="t('properties_listing.toolbar.grid_view_aria')" aria-pressed="true">
                                     <img src="/frontend/assets/images/agencies/icon-grid-view.svg" alt="" width="24" height="24">
@@ -782,7 +782,7 @@ const bedroomLinks = [1, 2, 3, 4, 5, 6];
                 </p>
                 <p v-if="marketing && marketingSection?.description" class="mw-marketing-intro">{{ marketingSection.description }}</p>
 
-                <div class="mw-dubai-listing__grid" data-properties-grid>
+                <div class="mw-dubai-listing__grid" data-properties-grid v-ai-guide="{ key: 'listing-results', order: 30, label: t('assistant_guide.targets.listing_results', 'The matching properties. Tap one to see photos, price details and to contact the agent. The heart saves it to your favourites.') }">
 
                     <article v-for="property in properties" :key="property.slug" class="mw-dubai-card" data-reveal v-track-impression="property.id">
                         <div class="mw-projects__media" data-card-gallery role="link" tabindex="0" @click="$router.push(`/property-details/${property.slug}`)" @keydown.enter="$router.push(`/property-details/${property.slug}`)" style="cursor: pointer;">

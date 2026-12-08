@@ -426,6 +426,12 @@ class Property extends Model
             ->all();
     }
 
+    /** Cinematic walkthrough runs (AI video), newest first — see PropertyWalkthrough. */
+    public function walkthroughs()
+    {
+        return $this->hasMany(PropertyWalkthrough::class)->latest('id');
+    }
+
     public function floorPlans()
     {
         return $this->hasMany(PropertyFloorPlan::class)->orderBy('order_index');

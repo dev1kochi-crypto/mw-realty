@@ -41,6 +41,32 @@
     .vi-msg-text { padding: .55rem .8rem; border-radius: 14px; font-size: .82rem; line-height: 1.45; white-space: pre-line; background: #f3f4f9; color: #1f2340; border-bottom-left-radius: 4px; }
     .vi-msg.is-user .vi-msg-text { background: var(--portal-accent, #ca2844); color: #fff; border-bottom-left-radius: 14px; border-bottom-right-radius: 4px; }
     .vi-msg-props { margin: -.15rem 0 0 34px; }
+    /* AI chat transcript: formatted replies, who/when, and the property cards the visitor was shown. */
+    .vi-msg-main { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+    .vi-msg.is-user .vi-msg-main { align-items: flex-end; }
+    .vi-msg-time { font-size: .66rem; color: var(--portal-muted, #9aa0b8); padding: 0 .3rem; }
+    .vi-msg-rich { white-space: normal; background: #fff; border: 1px solid #eceef6; box-shadow: 0 2px 8px rgba(31, 35, 64, .04); }
+    .vi-msg-rich p { margin: 0 0 .35rem; }
+    .vi-msg-rich p:last-child { margin-bottom: 0; }
+    .vi-msg-rich ul, .vi-msg-rich ol { margin: .2rem 0 .35rem; padding-left: 1.1rem; }
+    .vi-msg-rich strong { color: #244373; }
+    .vi-money { display: inline-block; padding: 0 .35rem; border-radius: 6px; background: rgba(202, 40, 68, .08); color: var(--portal-accent, #ca2844); font-weight: 700; white-space: nowrap; }
+    .vi-msg-cards { margin: -.1rem 0 .2rem 34px; }
+    .vi-msg-cards-label { font-size: .7rem; font-weight: 600; color: var(--portal-muted, #6b7094); margin-bottom: .35rem; }
+    .vi-msg-cards-label i { margin-right: .3rem; color: var(--portal-accent, #ca2844); }
+    .vi-msg-cards-row { display: flex; gap: .55rem; overflow-x: auto; padding-bottom: .35rem; scrollbar-width: thin; }
+    .vi-pcard { flex: 0 0 168px; display: flex; flex-direction: column; border: 1px solid #eceef6; border-radius: 12px; overflow: hidden; background: #fff; color: #1f2340; text-decoration: none; transition: transform .15s, box-shadow .15s, border-color .15s; }
+    .vi-pcard:hover { transform: translateY(-2px); border-color: rgba(202, 40, 68, .35); box-shadow: 0 8px 18px rgba(31, 35, 64, .1); color: #1f2340; }
+    .vi-pcard-photo { position: relative; height: 92px; background: #f1f3f8; display: flex; align-items: center; justify-content: center; color: #b7bccd; }
+    .vi-pcard-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .vi-pcard-match { position: absolute; left: 6px; top: 6px; padding: .1rem .45rem; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--portal-accent, #ca2844); font-size: .64rem; font-weight: 700; }
+    .vi-pcard-body { display: flex; flex-direction: column; gap: .15rem; padding: .5rem .6rem .6rem; }
+    .vi-pcard-price { font-size: .8rem; font-weight: 800; color: var(--portal-accent, #ca2844); }
+    .vi-pcard-name { font-size: .74rem; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .vi-pcard-loc { font-size: .68rem; color: var(--portal-muted, #6b7094); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vi-pcard-loc i { margin-right: .25rem; }
+    .vi-pcard-specs { display: flex; gap: .55rem; font-size: .68rem; color: #4a5080; margin-top: .1rem; }
+    .vi-pcard-specs i { margin-right: .2rem; color: #9aa0b8; }
     .vi-chat-brief { padding: .6rem .9rem; border-top: 1px solid #eef0f6; background: #fafbfd; }
 
     .vi-chat-list { max-height: 520px; overflow-y: auto; padding-right: .25rem; }

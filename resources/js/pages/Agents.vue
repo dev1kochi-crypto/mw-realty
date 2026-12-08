@@ -80,7 +80,7 @@ watch(filteredAgents, () => {
 
         <section class="mw-agencies-filter">
             <div class="container-ctn">
-                <div class="mw-agencies-filter__bar mw-agencies-filter__bar--three">
+                <div class="mw-agencies-filter__bar mw-agencies-filter__bar--three" v-ai-guide="{ key: 'agents-search', order: 10, label: t('assistant_guide.targets.agents_search', 'Search agents by name, the area they cover or their agency.') }">
                     <div class="mw-agencies-filter__field">
                         <label for="agent-location">{{ t('agents.filter.location_label') }}</label>
                         <input type="text" id="agent-location" name="location" :placeholder="t('agents.filter.location_placeholder')" autocomplete="off" v-model="locationQuery" @keyup.enter="applyFilters">
@@ -109,7 +109,7 @@ watch(filteredAgents, () => {
             </div>
         </section>
 
-        <section class="mw-agents">
+        <section class="mw-agents" v-ai-guide="{ key: 'agents-list', order: 20, label: t('assistant_guide.targets.agents_list', 'Tap an agent to see their listings and contact them directly.') }">
             <div class="container-ctn">
                 <p v-if="agentsListing && !filteredAgents.length" class="mw-agencies__text">{{ t('agents.no_results') }}</p>
 

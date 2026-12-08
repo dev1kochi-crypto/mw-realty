@@ -180,7 +180,7 @@ class VisitorInsights
             ->map(fn ($v, $k) => ucfirst(str_replace(['_', '-'], ' ', $k)) . ': ' . $v)->values()->all();
         $tones = [
             'property_view' => 'accent', 'favorite_added' => 'accent', 'enquiry' => 'warning', 'saved_search' => 'warning',
-            'routed' => 'success', 'transferred' => 'success', 'identified' => 'success', 'chat_started' => 'primary', 'contact_click' => 'warning',
+            'routed' => 'success', 'transferred' => 'success', 'identified' => 'success', 'chat_started' => 'primary', 'ai_assist' => 'primary', 'contact_click' => 'warning',
         ];
 
         return collect($items)->map(fn ($item) => match ($section) {
@@ -225,8 +225,20 @@ class VisitorInsights
                 'id' => $item->id,
                 'role' => $item->role,
                 'text' => $item->text,
+                // The cards the visitor was shown (as saved with the reply): photo, price, specs, match.
                 'properties' => collect($item->properties ?? [])->take(6)->filter(fn ($card) => !empty($card['slug']))
-                    ->map(fn ($card) => ['name' => $card['name'] ?? $card['slug'], 'url' => url('/property-details/' . $card['slug'])])->values()->all(),
+                    ->map(fn ($card) => [
+                        'name' => $card['name'] ?? $card['slug'],
+                        'url' => url('/property-details/' . $card['slug']),
+                        'image' => $card['image'] ?? null,
+                        'price' => $card['price'] ?? null,
+                        'location' => $card['location'] ?? null,
+                        'beds' => $card['beds'] ?? null,
+                        'baths' => $card['baths'] ?? null,
+                        'area' => $card['area'] ?? null,
+                        'match' => $card['match']['score'] ?? null,
+                    ])->values()->all(),
+                'created_at' => $item->created_at?->toIso8601String(),
             ],
         })->values()->all();
     }
