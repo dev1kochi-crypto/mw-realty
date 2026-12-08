@@ -13,12 +13,14 @@ class PropertyWalkthrough extends Model
     public const FAILED = 'failed';
     public const REPLACED = 'replaced';
 
-    protected $fillable = ['property_id', 'portal_user_id', 'requested_by', 'status', 'photos', 'segments', 'cost_ticks', 'error', 'completed_at'];
+    protected $fillable = ['property_id', 'portal_user_id', 'requested_by', 'credit_transaction_id', 'credits', 'refunded_at', 'status', 'photos', 'segments', 'cost_ticks', 'error', 'completed_at'];
 
     protected $casts = [
         'photos' => 'array',
         'segments' => 'array',
         'completed_at' => 'datetime',
+        'refunded_at' => 'datetime',
+        'credits' => 'integer',
     ];
 
     public function property()
@@ -62,6 +64,8 @@ class PropertyWalkthrough extends Model
             'seconds' => $segments->count() * config('walkthrough.segment_seconds'),
             'error' => $this->error,
             'cost_usd' => $withCost ? $this->costUsd() : null,
+            'credits' => $withCost && $this->credits ? $this->credits : null, // 0 / absent = included in the plan
+            'refunded' => $withCost && $this->refunded_at ? true : null,
             'created_at' => $this->created_at?->toIso8601String(),
             'completed_at' => $this->completed_at?->toIso8601String(),
         ], fn ($v) => $v !== null);

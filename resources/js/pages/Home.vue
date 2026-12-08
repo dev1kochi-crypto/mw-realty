@@ -1,4 +1,5 @@
 <script setup>
+import CardVideoBadge from '../components/CardVideoBadge.vue';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useHomePage } from '../composables/useHomePage';
@@ -622,6 +623,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
                                 <img src="/frontend/assets/images/icons/chevron.svg" alt="">
                             </button>
                             <div class="mw-projects__dots" data-gallery-dots></div>
+                            <CardVideoBadge v-if="card.walkthrough" :label="t('property_details.walkthrough_title', 'Cinematic walkthrough')" />
                             <span v-if="card.images_count" class="mw-projects__photo-count">
                                 <img src="/frontend/assets/images/icons/photo-count.svg" alt="" width="16" height="16">
                                 <span data-gallery-count>{{ card.images_count }}</span>

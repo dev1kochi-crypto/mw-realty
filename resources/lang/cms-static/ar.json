@@ -968,7 +968,9 @@
         "walkthrough_title": "جولة سينمائية في العقار",
         "walkthrough_badge": "فيلم بالذكاء الاصطناعي",
         "walkthrough_text": "تجوّل في العقار من غرفة إلى أخرى وكأنك هناك.",
-        "walkthrough_play": "ابدأ الجولة"
+        "walkthrough_play": "ابدأ الجولة",
+        "close": "إغلاق",
+        "video_tour": "جولة فيديو"
     },
     "about": {
         "breadcrumb_aria": "مسار التنقل",

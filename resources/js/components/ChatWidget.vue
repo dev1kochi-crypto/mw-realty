@@ -697,7 +697,7 @@ async function submitEnquiry() {
             </div>
         </transition>
 
-        <button type="button" class="mw-chatbot__bubble" :class="{ 'is-idle': !isOpen, 'is-nudging': nudge && !isOpen, 'is-hinting': tipVisible }" :aria-label="isOpen ? t('chat_widget.close_aria') : t('chat_widget.open_aria')" @click="toggle">
+        <button v-show="!isOpen" type="button" class="mw-chatbot__bubble" :class="{ 'is-idle': !isOpen, 'is-nudging': nudge && !isOpen, 'is-hinting': tipVisible }" :aria-label="isOpen ? t('chat_widget.close_aria') : t('chat_widget.open_aria')" @click="toggle">
             <span v-if="!isOpen" class="mw-chatbot__launcher-avatar">
             <!-- Animated assistant: floats, blinks, glances around, antenna glows, cheeks blush (all off for reduced motion). -->
             <svg v-if="!isOpen" class="mw-chatbot__ai-icon" width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -977,13 +977,16 @@ async function submitEnquiry() {
                 <button type="button" class="mw-chatbot__icon-btn mw-chatbot__icon-btn--muted" :class="{ 'is-active': showFilters }" :aria-label="t('chat_widget.input.filters_aria')" :disabled="detailsPrompt" @click="toggleFilters">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                 </button>
-                <button v-if="hearingSupported" type="button" class="mw-chatbot__icon-btn mw-chatbot__icon-btn--muted" :class="{ 'is-listening': micActive }" :aria-label="t('chat_widget.input.voice_aria')" :disabled="detailsPrompt" @click="toggleMic">
+                <!-- One rounded field: mic, the text, and hands-free voice chat (same layout as the CRM assistant). -->
+                <div class="mw-chatbot__field" :class="{ 'is-disabled': loading || detailsPrompt }">
+                    <button v-if="hearingSupported" type="button" class="mw-chatbot__field-btn" :class="{ 'is-listening': micActive }" :aria-label="t('chat_widget.input.voice_aria')" :disabled="detailsPrompt" @click="toggleMic">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
                 </button>
-                <button v-if="voiceChatSupported" type="button" class="mw-chatbot__icon-btn mw-chatbot__icon-btn--muted" :aria-label="t('chat_widget.voice_chat.start_aria', 'Start voice chat')" :title="t('chat_widget.voice_chat.start_aria', 'Start voice chat')" :disabled="detailsPrompt || loading" @click="startVoiceChat">
+                    <input ref="draftInput" v-model="draft" type="text" dir="auto" :lang="currentLanguage?.code" :placeholder="detailsPrompt ? t('chat_widget.input.details_placeholder') : (micActive ? t('chat_widget.input.listening_placeholder') : (currentLanguage?.strings?.placeholder || t('chat_widget.input.ask_placeholder')))" :disabled="loading || detailsPrompt">
+                    <button v-if="voiceChatSupported" type="button" class="mw-chatbot__field-btn" :aria-label="t('chat_widget.voice_chat.start_aria', 'Start voice chat')" :title="t('chat_widget.voice_chat.start_aria', 'Start voice chat')" :disabled="detailsPrompt || loading" @click="startVoiceChat">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                 </button>
-                <input ref="draftInput" v-model="draft" type="text" dir="auto" :lang="currentLanguage?.code" :placeholder="detailsPrompt ? t('chat_widget.input.details_placeholder') : (micActive ? t('chat_widget.input.listening_placeholder') : (currentLanguage?.strings?.placeholder || t('chat_widget.input.ask_placeholder')))" :disabled="loading || detailsPrompt">
+                </div>
                 <button type="submit" class="mw-chatbot__send" :aria-label="t('chat_widget.input.send_aria')" :disabled="loading || detailsPrompt || !draft.trim()">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                         <path d="m3 11 18-8-8 18-2-8-8-2Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
@@ -1794,6 +1797,85 @@ async function submitEnquiry() {
 [dir="rtl"] .mw-chatbot__listing-cta-arrow svg { transform: scaleX(-1); }
 .mw-chatbot__panel--dark .mw-chatbot__listing-cta { background: rgba(255, 255, 255, 0.06) !important; border-color: rgba(255, 255, 255, 0.14) !important; }
 .mw-chatbot__panel--dark .mw-chatbot__listing-cta-text { color: #f1f3fa !important; }
+
+
+/* ==== Panel size, header and footer — same proportions as the CRM assistant. ==== */
+.mw-chatbot .mw-chatbot__panel {
+    bottom: 0;
+    width: min(380px, calc(100vw - 24px));
+    height: min(600px, calc(100vh - 100px));
+    border-radius: 22px;
+    box-shadow: 0 26px 64px rgba(16, 22, 44, 0.28);
+    animation: mwPanelPop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes mwPanelPop { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+@media (max-width: 767px) {
+    .mw-chatbot .mw-chatbot__panel { width: calc(100vw - 24px); height: calc(100vh - 32px); height: calc(100dvh - 32px); }
+}
+/* Header: the name shortens, the buttons stay — the × is always visible. */
+.mw-chatbot .mw-chatbot__header { gap: 8px; }
+.mw-chatbot .mw-chatbot__header > div:not(.mw-chatbot__header-actions):not(.mw-chatbot__header-avatar) { flex: 1 1 auto; min-width: 0; }
+.mw-chatbot .mw-chatbot__header-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mw-chatbot .mw-chatbot__header-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mw-chatbot .mw-chatbot__header-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; }
+.mw-chatbot .mw-chatbot__header-actions .mw-chatbot__icon-btn { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.mw-chatbot .mw-chatbot__header-actions .mw-chatbot__icon-btn:last-child { background: rgba(255, 255, 255, 0.16); margin-inline-start: 2px; }
+.mw-chatbot .mw-chatbot__header-actions .mw-chatbot__icon-btn:last-child:hover { background: rgba(255, 255, 255, 0.3); }
+
+/* Footer: filter · one rounded field (mic, text, voice chat) · send. */
+.mw-chatbot .mw-chatbot__input-row { display: flex; align-items: center; gap: 6px; padding: 10px 12px 12px; background: #fff; }
+.mw-chatbot .mw-chatbot__field {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px 4px;
+    border: 1.5px solid #e6e9f0;
+    border-radius: 999px;
+    background: #f7f8fc;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.mw-chatbot .mw-chatbot__field:focus-within { border-color: #c1263f; background: #fff; box-shadow: 0 0 0 4px rgba(185, 35, 60, 0.1); }
+.mw-chatbot .mw-chatbot__field.is-disabled { opacity: 0.7; }
+.mw-chatbot .mw-chatbot__input-row .mw-chatbot__field input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 34px;
+    padding: 0 6px;
+    border: 0 !important;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 13.5px;
+    outline: none;
+}
+.mw-chatbot .mw-chatbot__field-btn {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #6b7094;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.mw-chatbot .mw-chatbot__field-btn:hover:not(:disabled) { background: #eef0f6; color: #c1263f; }
+.mw-chatbot .mw-chatbot__field-btn:disabled { opacity: 0.45; cursor: default; }
+.mw-chatbot .mw-chatbot__field-btn.is-listening { background: #c1263f; color: #fff; animation: mwMicPing 1.2s infinite; }
+@keyframes mwMicPing { 0% { box-shadow: 0 0 0 0 rgba(193, 38, 63, 0.5); } 100% { box-shadow: 0 0 0 10px rgba(193, 38, 63, 0); } }
+.mw-chatbot .mw-chatbot__input-row .mw-chatbot__send { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%; }
+.mw-chatbot__panel--dark .mw-chatbot__input-row { background: #1c1f26; }
+.mw-chatbot__panel--dark .mw-chatbot__field { background: #262a33; border-color: #3a3f48; }
+.mw-chatbot__panel--dark .mw-chatbot__field input { color: #e8eaed; }
+.mw-chatbot__panel--dark .mw-chatbot__field-btn { color: #a3a9b6; }
+.mw-chatbot__panel--dark .mw-chatbot__field-btn:hover:not(:disabled) { background: #323743; }
+@media (prefers-reduced-motion: reduce) { .mw-chatbot .mw-chatbot__panel, .mw-chatbot__field-btn.is-listening { animation: none; } }
 
 /* The nudge card. */
 .mw-chatbot__nudge {

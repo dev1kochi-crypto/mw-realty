@@ -51,7 +51,7 @@ class PropertiesPageService
                 default => Property::where('status', true)->residential(),
             };
             $this->applyFilters($query, $location, $propertyType, $category, $bedrooms, $bathrooms, $refine);
-            $paginator = $query->paginate($perPage, ['*'], 'page', $page);
+            $paginator = $query->withWalkthroughFlag()->paginate($perPage, ['*'], 'page', $page);
 
             return [
                 'properties' => collect($paginator->items())->map(fn ($p) => $this->mapProperty($p, $lang))->values(),

@@ -1,4 +1,5 @@
 <script setup>
+import CardVideoBadge from '../components/CardVideoBadge.vue';
 import AdBlock from '../components/AdBlock.vue';
 import { computed, defineAsyncComponent, nextTick, onMounted, reactive, ref, toRef, watch } from 'vue';
 import { usePageWindow } from '../composables/usePageWindow';
@@ -799,6 +800,7 @@ const bedroomLinks = [1, 2, 3, 4, 5, 6];
                                 <img src="/frontend/assets/images/icons/chevron.svg" alt="">
                             </button>
                             <div class="mw-projects__dots" data-gallery-dots></div>
+                            <CardVideoBadge v-if="property.walkthrough" :label="t('property_details.walkthrough_title', 'Cinematic walkthrough')" />
                             <span v-if="property.images_count" class="mw-projects__photo-count">
                                 <img src="/frontend/assets/images/icons/photo-count.svg" alt="" width="16" height="16">
                                 <span data-gallery-count>{{ property.images_count }}</span>

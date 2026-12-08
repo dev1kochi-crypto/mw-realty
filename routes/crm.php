@@ -245,6 +245,8 @@ Route::middleware('crm.auth')->group(function () {
                 Route::put('/', 'update')->name('update');
                 Route::delete('/', 'destroy')->name('destroy');
             });
+            // Auto-fill the listing form from a brochure / listing sheet / permit (PDF or photo), nothing stored.
+            Route::post('/autofill', \App\Http\Controllers\Crm\Properties\PropertyAutofillController::class)->name('autofill')->middleware('throttle:10,1');
             // Photo editor: the edited photo as the gallery will save it (JPEG + watermark), nothing stored.
             Route::post('/images/preview', [PropertyGalleryController::class, 'preview'])->name('images.preview')->middleware('throttle:60,1');
             Route::controller(PropertyGalleryController::class)->prefix('/{id}/images')->name('images.')->whereNumber('id')->group(function () {

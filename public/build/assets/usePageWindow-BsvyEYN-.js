@@ -1,1 +1,0 @@
-import{c,p as r}from"./useVoiceRecorder-B9OolStJ.js";function M(n,o,e=3){return c(()=>{const t=Math.max(0,Number(r(o))||0);if(!t)return[];const m=Math.min(Math.max(1,Number(r(n))||1),t),a=Math.min(e,t),u=Math.min(Math.max(1,m-Math.floor(a/2)),t-a+1);return Array.from({length:a},(h,s)=>u+s)})}export{M as u};

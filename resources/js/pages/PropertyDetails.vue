@@ -32,6 +32,15 @@ const { selectedCurrency, formatAmount, formatPrice } = useCurrency();
 
 // Cinematic walkthrough (AI film from the photos) — null when the listing has none.
 const walkthrough = computed(() => (property.value?.walkthrough?.clips?.length ? property.value.walkthrough : null));
+const walkthroughOpen = ref(false);
+function openWalkthrough() { walkthroughOpen.value = true; }
+function onWalkthroughKey(e) { if (e.key === 'Escape') walkthroughOpen.value = false; }
+watch(walkthroughOpen, (open) => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    open ? window.addEventListener('keydown', onWalkthroughKey) : window.removeEventListener('keydown', onWalkthroughKey);
+});
+watch(() => property.value?.slug, () => { walkthroughOpen.value = false; });
+onBeforeUnmount(() => { document.body.style.overflow = ''; window.removeEventListener('keydown', onWalkthroughKey); });
 function trackWalkthrough() {
     window.axios.post('/chatbot/assist', { action: 'walkthrough_played', url: window.location.href }).catch(() => {});
 }
@@ -568,6 +577,12 @@ function agentAria(template, name) {
                     <button type="button" class="mw-property__gallery-arrow mw-property__gallery-arrow--next" data-property-gallery-next :aria-label="t('property_details.gallery_next_aria')">
                         <img src="/frontend/assets/images/icons/chevron.svg" alt="" width="18" height="18">
                     </button>
+                    <!-- Cinematic walkthrough (AI film from the photos, CRM › Images): opens in a popup player. -->
+                    <button v-if="walkthrough" type="button" class="mw-property__wt-launch" @click="openWalkthrough"
+                            :title="t('property_details.walkthrough_title', 'Cinematic walkthrough')" :aria-label="t('property_details.walkthrough_title', 'Cinematic walkthrough')"
+                            v-ai-guide="{ key: 'property-walkthrough', order: 9, label: t('assistant_guide.targets.property_walkthrough', 'Take a cinematic walk through this home — a short film made from its photos.') }">
+                        <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+                    </button>
                 </div>
             </div>
 
@@ -614,7 +629,6 @@ function agentAria(template, name) {
                 <div class="mw-property__tabs-bar" data-property-tabs-bar v-ai-guide="{ key: 'property-tabs', order: 16, label: t('assistant_guide.targets.property_tabs', 'Everything about this property, section by section: features, floor plans, location, mortgage and market insights.') }">
                     <nav class="mw-property__tabs" role="tablist" :aria-label="t('property_details.tabs_aria')">
                         <a href="#overview" class="mw-property__tab is-active" role="tab" aria-selected="true" data-property-tab="overview">{{ t('property_details.tab_overview') }}</a>
-                        <a v-if="walkthrough" href="#walkthrough" class="mw-property__tab" role="tab" aria-selected="false" data-property-tab="walkthrough">{{ t('property_details.tab_walkthrough', 'Cinematic Tour') }}</a>
                         <a v-if="hasPricing" href="#availability" class="mw-property__tab" role="tab" aria-selected="false" data-property-tab="availability">{{ t('property_details.tab_availability', 'Price & Availability') }}</a>
                         <a v-if="hasFeatures" href="#features" class="mw-property__tab" role="tab" aria-selected="false" data-property-tab="features">{{ t('property_details.tab_features') }}</a>
                         <a v-if="property.floor_plans?.length" href="#floor-plans" class="mw-property__tab" role="tab" aria-selected="false" data-property-tab="floor-plans">{{ t('property_details.tab_floor_plans', 'Floor Plans') }}</a>
@@ -628,7 +642,6 @@ function agentAria(template, name) {
 
                     <select class="mw-property__tabs-select" :aria-label="t('property_details.tabs_aria')" data-property-tabs-select>
                         <option value="overview">{{ t('property_details.tab_overview') }}</option>
-                        <option v-if="walkthrough" value="walkthrough">{{ t('property_details.tab_walkthrough', 'Cinematic Tour') }}</option>
                         <option v-if="hasPricing" value="availability">{{ t('property_details.tab_availability', 'Price & Availability') }}</option>
                         <option v-if="hasFeatures" value="features">{{ t('property_details.tab_features') }}</option>
                         <option v-if="property.floor_plans?.length" value="floor-plans">{{ t('property_details.tab_floor_plans', 'Floor Plans') }}</option>
@@ -675,17 +688,6 @@ function agentAria(template, name) {
                                     <span class="mw-property__tour-link-icon" aria-hidden="true">{{ link.icon }}</span>{{ link.label }}<span class="mw-property__tour-link-ext" aria-hidden="true">↗</span>
                                 </a>
                             </div>
-                        </section>
-
-                        <!-- Cinematic walkthrough: AI film made from the listing's photos (CRM › Images), clips played as one. -->
-                        <section v-if="walkthrough" id="walkthrough" class="mw-property__section" data-reveal data-property-panel="walkthrough"
-                                 v-ai-guide="{ key: 'property-walkthrough', order: 18, label: t('assistant_guide.targets.property_walkthrough', 'Take a cinematic walk through this home — a short film made from its photos.') }">
-                            <div class="mw-property__wt-head">
-                                <h3 class="mw-property__section-title">{{ t('property_details.walkthrough_title', 'Cinematic walkthrough') }}</h3>
-                                <span class="mw-property__wt-badge">{{ t('property_details.walkthrough_badge', 'AI film') }}</span>
-                            </div>
-                            <p class="mw-property__wt-text">{{ t('property_details.walkthrough_text', 'Walk through the property from room to room, as if you were there.') }}</p>
-                            <WalkthroughPlayer :clips="walkthrough.clips" :poster="walkthrough.poster" :label="t('property_details.walkthrough_play', 'Start the walkthrough')" @started="trackWalkthrough" />
                         </section>
 
                         <!-- Price & availability: price terms + open house / viewing days. -->
@@ -1067,6 +1069,26 @@ function agentAria(template, name) {
                 <p>{{ t('property_details.not_found.message') }} <router-link to="/properties">{{ t('property_details.not_found.back_link') }}</router-link></p>
             </div>
         </section>
+        <Teleport to="body">
+            <Transition name="mw-wt-modal">
+                <div v-if="walkthroughOpen && walkthrough" class="mw-wt-modal" role="dialog" aria-modal="true" :aria-label="t('property_details.walkthrough_title', 'Cinematic walkthrough')" @click.self="walkthroughOpen = false">
+                    <div class="mw-wt-modal__box">
+                        <div class="mw-wt-modal__head">
+                            <div class="mw-wt-modal__title">
+                                <span class="mw-property__wt-badge">{{ t('property_details.walkthrough_badge', 'AI film') }}</span>
+                                <strong>{{ t('property_details.walkthrough_title', 'Cinematic walkthrough') }}</strong>
+                                <span class="mw-wt-modal__name">{{ property.name }}</span>
+                            </div>
+                            <button type="button" class="mw-wt-modal__close" :aria-label="t('property_details.close', 'Close')" @click="walkthroughOpen = false">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                            </button>
+                        </div>
+                        <WalkthroughPlayer :clips="walkthrough.clips" :poster="walkthrough.poster" autoplay :label="t('property_details.walkthrough_play', 'Start the walkthrough')" @started="trackWalkthrough" />
+                        <p class="mw-wt-modal__text">{{ t('property_details.walkthrough_text', 'Walk through the property from room to room, as if you were there.') }}</p>
+                    </div>
+                </div>
+            </Transition>
+        </Teleport>
     </main>
 
     <Teleport to="body">
@@ -1260,7 +1282,27 @@ function agentAria(template, name) {
 .mw-property__wt-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mw-property__wt-head .mw-property__section-title{margin-bottom:0}
 .mw-property__wt-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#b9233c,#e2556b);color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.mw-property__wt-text{margin:8px 0 16px;color:#6b7280;font-size:15px}
+.mw-property__wt-launch{position:absolute;left:24px;bottom:22px;z-index:3;width:60px;height:60px;padding:0 0 0 4px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#c1263f;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 10px 28px rgba(193,38,63,.45);transition:transform .2s ease,background .2s ease}
+.mw-property__wt-launch::before,.mw-property__wt-launch::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,.75);animation:mw-wt-pulse 2s ease-out infinite;pointer-events:none}
+.mw-property__wt-launch::after{animation-delay:1s}
+.mw-property__wt-launch:hover{transform:scale(1.08);background:#a91f35}
+@keyframes mw-wt-pulse{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}
+[dir="rtl"] .mw-property__wt-launch{left:auto;right:24px}
+@media (max-width:640px){.mw-property__wt-launch{left:14px;bottom:14px;width:48px;height:48px;font-size:19px}[dir="rtl"] .mw-property__wt-launch{right:14px}}
+.mw-wt-modal{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,12,24,.86);backdrop-filter:blur(4px)}
+.mw-wt-modal__box{width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px}
+.mw-wt-modal__head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff}
+.mw-wt-modal__title{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.mw-wt-modal__title strong{font-size:18px;font-weight:700}
+.mw-wt-modal__name{font-size:14px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+.mw-wt-modal__close{width:40px;height:40px;flex:none;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;transition:background .2s}
+.mw-wt-modal__close:hover{background:#c1263f}
+.mw-wt-modal__box .wt-player{border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.mw-wt-modal__text{margin:0;color:rgba(255,255,255,.65);font-size:14px;text-align:center}
+.mw-wt-modal-enter-active,.mw-wt-modal-leave-active{transition:opacity .25s ease}
+.mw-wt-modal-enter-active .mw-wt-modal__box,.mw-wt-modal-leave-active .mw-wt-modal__box{transition:transform .25s ease}
+.mw-wt-modal-enter-from,.mw-wt-modal-leave-to{opacity:0}
+.mw-wt-modal-enter-from .mw-wt-modal__box,.mw-wt-modal-leave-to .mw-wt-modal__box{transform:scale(.96)}
 .mw-property__tours{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(20px,2vw,26px)}
 .mw-property__tour-link{display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 8px;border-radius:999px;border:1px solid #e1e8ed;background:#fff;color:#35373c;font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;font-weight:600;text-decoration:none;transition:border-color .2s,color .2s}
 .mw-property__tour-link:hover{border-color:#b9233c;color:#b9233c}

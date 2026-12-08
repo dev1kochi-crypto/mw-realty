@@ -3,10 +3,15 @@
 namespace App\Services\Walkthrough;
 
 use App\Jobs\PollPropertyWalkthrough;
+use App\Models\CreditSetting;
+use App\Models\CreditTransaction;
+use App\Models\PortalUser;
 use App\Models\Property;
 use App\Models\PropertyWalkthrough;
 use App\Services\CloudinaryMedia;
+use App\Services\CreditService;
 use App\Services\PropertyGallery;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -37,45 +42,115 @@ class WalkthroughService
         return $property->walkthroughs()->where('status', PropertyWalkthrough::READY)->first();
     }
 
-    /** Runs this month for the listing owner, and the limit (null = unlimited / admin listing). */
-    public function usage(Property $property): array
+    /** The account whose plan and credits pay for this listing's walkthroughs (null = admin listing or made by Super Admin: free). */
+    public function account(Property $property, bool $admin = false): ?PortalUser
     {
-        $limit = (int) config('walkthrough.monthly_limit');
-        if (!$property->portal_user_id || $limit <= 0) {
-            return ['used' => null, 'limit' => null];
+        return !$admin && $property->portal_user_id ? PortalUser::find($property->portal_user_id)?->listingOwner() : null;
+    }
+
+    /**
+     * Plan-included runs this month and the plan's monthly allowance. `included` = the plan has the
+     * walkthrough feature. Admin listings: everything null (no limit). Credit-paid runs don't count.
+     */
+    public function usage(Property $property, bool $admin = false): array
+    {
+        $account = $this->account($property, $admin);
+        if (!$account) {
+            return ['included' => true, 'used' => null, 'limit' => null];
         }
-        $used = PropertyWalkthrough::where('portal_user_id', $property->portal_user_id)
+        $plan = $account->effectivePlan();
+        $included = (bool) ($plan?->status && $plan->allows('walkthrough'));
+        $used = PropertyWalkthrough::where('portal_user_id', $account->id)
+            ->whereNull('credit_transaction_id')
             ->where('created_at', '>=', now()->startOfMonth())
-            ->whereNotIn('status', [PropertyWalkthrough::FAILED])
+            ->where('status', '!=', PropertyWalkthrough::FAILED)
             ->count();
 
-        return ['used' => $used, 'limit' => $limit];
+        return ['included' => $included, 'used' => $used, 'limit' => $included ? (int) $plan->walkthroughs_per_month : 0];
+    }
+
+    /** Credits for a film of $usd xAI cost (rounded up, at least 1). */
+    public function creditsFor(float $usd): int
+    {
+        return $usd > 0 ? max(1, (int) ceil(round($usd * $this->creditsPerUsd(), 4))) : 0;
+    }
+
+    /** Credits per USD of AI cost — the CRM uses it for its own estimate while photos are unsaved. */
+    public function creditsPerUsd(): float
+    {
+        $price = (float) CreditSetting::current()->price_per_credit;
+
+        return $price > 0 ? (float) config('walkthrough.aed_per_usd') * (float) config('walkthrough.credit_markup') / $price : 0.0;
+    }
+
+    /**
+     * How a new run would be paid: `plan` (included this month), `credits` (allowance used up) or
+     * `free` (admin listing); `credits` = its cost in credits; `balance` = the wallet; `usable` = this
+     * account can spend credits; `can_buy` = it can top up.
+     */
+    public function payment(Property $property, bool $admin = false): array
+    {
+        $account = $this->account($property, $admin);
+        if (!$account) {
+            return ['mode' => 'free', 'credits' => 0, 'balance' => null, 'usable' => false, 'can_buy' => false];
+        }
+        $usage = $this->usage($property, $admin);
+        $usable = CreditService::usableBy($account);
+
+        return [
+            'mode' => $usage['used'] < $usage['limit'] ? 'plan' : 'credits',
+            'credits' => $this->creditsFor($this->estimate($property)['usd']),
+            'balance' => $usable ? app(CreditService::class)->balance($account) : null,
+            'usable' => $usable,
+            'can_buy' => CreditService::canBuy($account),
+        ];
     }
 
     /** Why a new run can't start, or null. */
-    public function blocker(Property $property): ?string
+    public function blocker(Property $property, bool $admin = false): ?string
     {
-        return $this->block($property)['message'] ?? null;
+        return $this->block($property, $admin)['message'] ?? null;
     }
 
-    /** {code: off | photos | running | limit, message} or null. "photos" clears once the form's new photos are saved. */
-    public function block(Property $property): ?array
+    /**
+     * {code: off | plan | running | photos | credits, message} or null. "plan" = the owner's plan doesn't
+     * include walkthroughs; "credits" = the monthly allowance is used and the wallet can't pay.
+     * "photos" clears once the form's new photos are saved.
+     */
+    public function block(Property $property, bool $admin = false): ?array
     {
         if (!$this->enabled()) {
             return ['code' => 'off', 'message' => 'Walkthroughs are switched off.'];
         }
+        $usage = $this->usage($property, $admin);
+        if (!$usage['included']) {
+            return ['code' => 'plan', 'message' => 'Cinematic walkthroughs are not included in your plan. Upgrade your plan to use them.'];
+        }
         if ($this->latest($property)?->isRunning()) {
             return ['code' => 'running', 'message' => 'A walkthrough is already being made for this listing.'];
-        }
-        $usage = $this->usage($property);
-        if ($usage['limit'] !== null && $usage['used'] >= $usage['limit']) {
-            return ['code' => 'limit', 'message' => "You've used all {$usage['limit']} walkthroughs for this month."];
         }
         if (count($property->galleryNumbers()) < 2) {
             return ['code' => 'photos', 'message' => 'Add at least 2 photos to make a walkthrough.'];
         }
+        $pay = $this->payment($property, $admin);
+        if ($pay['mode'] === 'credits') {
+            $used = $usage['limit'] > 0 ? "You've used all {$usage['limit']} walkthroughs included in your plan this month. " : '';
+            if (!$pay['usable']) {
+                return ['code' => 'credits', 'message' => $used . 'More walkthroughs are paid with credits' . ($this->isAgentOfAgency($property) ? ' — ask your agency.' : ', which are not available on your account.')];
+            }
+            if ($pay['balance'] < $pay['credits']) {
+                return ['code' => 'credits', 'message' => $used . "This walkthrough needs {$pay['credits']} credits but you have " . number_format($pay['balance']) . '.' . ($pay['can_buy'] ? ' Top up to continue.' : '')];
+            }
+        }
 
         return null;
+    }
+
+    private function isAgentOfAgency(Property $property): bool
+    {
+        $owner = $property->portal_user_id ? PortalUser::find($property->portal_user_id) : null;
+
+        return (bool) $owner && $owner->listingOwner()->id !== $owner->id;
     }
 
     /** The gallery photos a walkthrough uses, in display order (all of them unless max_photos is set). */
@@ -95,20 +170,57 @@ class WalkthroughService
         return ['photos' => $clips ? $clips + 1 : 0, 'clips' => $clips, 'seconds' => $seconds, 'usd' => round($seconds * (float) config('walkthrough.usd_per_second'), 2)];
     }
 
-    public function create(Property $property, ?int $requestedBy): PropertyWalkthrough
+    /**
+     * Queues a new run. Inside the plan's monthly allowance it's included; past it the cost in credits
+     * is spent from the account's wallet now (refunded if the film fails — see refund()).
+     */
+    public function create(Property $property, ?PortalUser $requestedBy, bool $admin = false): PropertyWalkthrough
     {
         $photos = $this->photosFor($property);
-        $run = PropertyWalkthrough::create([
-            'property_id' => $property->id,
-            'portal_user_id' => $property->portal_user_id,
-            'requested_by' => $requestedBy,
-            'status' => PropertyWalkthrough::QUEUED,
-            'photos' => $photos,
-            'segments' => [],
-        ]);
+        $account = $this->account($property, $admin);
+
+        $run = DB::transaction(function () use ($property, $photos, $account, $requestedBy) {
+            $spend = null;
+            $credits = 0;
+            if ($account) {
+                // One decision at a time per account, so two requests can't both take the last included run.
+                PortalUser::whereKey($account->id)->lockForUpdate()->first();
+                $pay = $this->payment($property);
+                if ($pay['mode'] === 'credits') {
+                    $credits = $pay['credits'];
+                    $estimate = $this->estimate($property);
+                    $spend = app(CreditService::class)->spend($requestedBy ?? $account, $credits, 'walkthrough',
+                        "Cinematic walkthrough ({$estimate['photos']} photos, {$estimate['seconds']}s)", $property);
+                }
+            }
+
+            return PropertyWalkthrough::create([
+                'property_id' => $property->id,
+                'portal_user_id' => $account?->id,
+                'requested_by' => $requestedBy?->id,
+                'credit_transaction_id' => $spend?->id,
+                'credits' => $credits,
+                'status' => PropertyWalkthrough::QUEUED,
+                'photos' => $photos,
+                'segments' => [],
+            ]);
+        });
         \App\Jobs\StartPropertyWalkthrough::dispatch($run->id);
 
         return $run;
+    }
+
+    /** Gives a failed credit-paid run its credits back (once). */
+    public function refund(PropertyWalkthrough $run): void
+    {
+        if (!$run->credit_transaction_id || $run->refunded_at) {
+            return;
+        }
+        $spend = CreditTransaction::find($run->credit_transaction_id);
+        if ($spend) {
+            app(CreditService::class)->refund($spend, 'Cinematic walkthrough could not be made — credits returned');
+        }
+        $run->forceFill(['refunded_at' => now()])->save();
     }
 
     /** Starts every clip with xAI, then hands over to the poller. */
@@ -134,6 +246,7 @@ class WalkthroughService
         } catch (Throwable $e) {
             Log::warning('Walkthrough start failed', ['run' => $run->id, 'error' => $e->getMessage()]);
             $run->update(['status' => PropertyWalkthrough::FAILED, 'segments' => $segments, 'error' => mb_strimwidth($e->getMessage(), 0, 480, '…')]);
+            $this->refund($run);
 
             return;
         }
@@ -187,6 +300,7 @@ class WalkthroughService
         if ($failed || $timedOut) {
             $run->update(['segments' => $segments, 'cost_ticks' => $cost, 'status' => PropertyWalkthrough::FAILED, 'error' => $failed ?: 'Timed out waiting for the clips.']);
             $this->deleteFiles($run);
+            $this->refund($run);
 
             return false;
         }

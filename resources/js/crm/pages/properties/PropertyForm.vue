@@ -9,7 +9,10 @@
                 <div class="portal-section-title mb-1">{{ isEdit ? 'Edit' : 'Add' }} {{ section.itemLabel }}</div>
                 <p class="text-muted small mb-0">{{ isEdit ? f.state.property.title : 'Fill in the details below — you can always come back and edit them later.' }}</p>
             </div>
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="button" class="btn btn-sm property-autofill-btn" title="Read a brochure, listing sheet or permit (PDF or photo) and fill in the form" @click="autofillOpen = true">
+                    <i class="fas fa-wand-magic-sparkles me-1"></i>Auto-fill from PDF / image
+                </button>
                 <RouterLink :to="{ name: section.routes.index }" class="btn portal-btn-ghost btn-sm">Cancel</RouterLink>
                 <button type="button" class="btn btn-portal-primary btn-sm px-4" :disabled="f.state.saving" @click="submit">
                     <template v-if="f.state.saving"><span class="spinner-border spinner-border-sm me-1"></span></template><i v-else class="fas fa-save me-1"></i> {{ isEdit ? 'Update' : 'Save' }} {{ section.itemLabel }}
@@ -41,6 +44,8 @@
                 <li v-for="(message, i) in serverErrors" :key="i">{{ message }}</li>
             </ul>
         </div>
+
+        <AutofillModal :open="autofillOpen" @close="autofillOpen = false" />
 
         <form id="propertyForm" novalidate @submit.prevent="submit" @input.capture="clearInvalid">
             <div v-if="f.state.banner" class="alert alert-danger property-validation-banner">{{ f.state.banner }}</div>
@@ -108,6 +113,7 @@ import CoreTab from './form/CoreTab.vue';
 import DetailsTab from './form/DetailsTab.vue';
 import FloorPlansTab from './form/FloorPlansTab.vue';
 import ImagesTab from './form/ImagesTab.vue';
+import AutofillModal from './form/AutofillModal.vue';
 import LangBar from './form/LangBar.vue';
 import LocationTab from './form/LocationTab.vue';
 import NearbyTab from './form/NearbyTab.vue';
@@ -148,6 +154,7 @@ const router = useRouter();
 const { success, error: toastError } = useToast();
 
 const f = shallowRef(null);
+const autofillOpen = ref(false); // "Auto-fill from PDF / image" (AutofillModal)
 const loadError = ref('');
 const coreTab = ref(null);
 const isEdit = computed(() => props.id !== null);

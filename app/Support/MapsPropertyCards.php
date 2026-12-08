@@ -57,6 +57,8 @@ trait MapsPropertyCards
             // 'commercial' | 'residential' — the Premium page tags each card with it.
             'segment' => $property->segment === Property::SEGMENT_COMMERCIAL ? 'commercial' : 'residential',
             'furnished' => (bool) $property->details?->isFurnished(),
+            // A cinematic walkthrough (AI film) plays on its page — cards show a video badge.
+            'walkthrough' => $property->hasWalkthrough(),
             'contact' => [
                 'phone' => $contact?->phone,
                 'whatsapp_number' => $contact?->whatsapp_number,

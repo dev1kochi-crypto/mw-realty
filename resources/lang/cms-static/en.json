@@ -968,7 +968,9 @@
         "walkthrough_title": "Cinematic walkthrough",
         "walkthrough_badge": "AI film",
         "walkthrough_text": "Walk through the property from room to room, as if you were there.",
-        "walkthrough_play": "Start the walkthrough"
+        "walkthrough_play": "Start the walkthrough",
+        "close": "Close",
+        "video_tour": "Video tour"
     },
     "about": {
         "breadcrumb_aria": "Breadcrumb",

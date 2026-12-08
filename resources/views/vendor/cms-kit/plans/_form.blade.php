@@ -8,6 +8,7 @@
     $featureIcons = [
         'lead_insights' => 'fa-chart-line', 'property_insights' => 'fa-magnifying-glass-chart', 'listing_settings' => 'fa-stamp',
         'facebook' => 'fa-facebook-f', 'property_finder' => 'fa-building', 'agent_insights' => 'fa-user-check',
+        'market_demand' => 'fa-fire', 'walkthrough' => 'fa-film',
     ];
     $featureHelp = [
         'lead_insights' => 'Charts of where leads come from and how they convert.',
@@ -16,6 +17,7 @@
         'facebook' => 'Leads from Facebook Lead Ads arrive in the CRM.',
         'property_finder' => 'Import and sync listings from Property Finder.',
         'agent_insights' => 'Agencies see how each agent handles assigned leads and listings, with an agent score.',
+        'walkthrough' => 'AI-made cinematic video tour from the listing photos. Set how many are included each month below.',
     ];
 @endphp
 
@@ -303,6 +305,16 @@
                         </label>
                     @endforeach
                 </div>
+                <div class="row g-3 mt-1" id="walkthroughAllowance">
+                    <div class="col-md-5">
+                        <label class="form-label" for="walkthroughsPerMonth">Cinematic walkthroughs included per month</label>
+                        <input type="number" min="0" name="walkthroughs_per_month" id="walkthroughsPerMonth" class="form-control pf-watch @error('walkthroughs_per_month') is-invalid @enderror" value="{{ old('walkthroughs_per_month', $plan->walkthroughs_per_month ?? 0) }}">
+                        @error('walkthroughs_per_month')<div class="text-danger small">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-7 d-flex align-items-end">
+                        <div class="pf-help">Only with "Cinematic walkthrough videos" ticked. 0 = every walkthrough is paid with credits. Once the included ones are used, more can be made with credits — the cost in credits follows the AI video cost of the listing's photos.</div>
+                    </div>
+                </div>
             </div>
 
             {{-- 6. Visibility --}}
@@ -382,7 +394,13 @@
             out.push(['Website banner ads', false]);
         }
         out.push([agents === null ? 'Unlimited team agents' : (agents > 0 ? `Add up to ${plural(agents, 'team agent')}` : 'Team agent accounts'), agents === null || agents > 0]);
-        form.querySelectorAll('.pf-tile input').forEach((el) => out.push([el.dataset.feature, el.checked]));
+        const walkMonth = num(val('walkthroughs_per_month')) || 0;
+        form.querySelectorAll('.pf-tile input').forEach((el) => out.push([
+            el.value === 'walkthrough' && el.checked
+                ? (walkMonth > 0 ? `${plural(walkMonth, 'cinematic walkthrough video')} / month` : 'Cinematic walkthrough videos (paid with credits)')
+                : el.dataset.feature,
+            el.checked,
+        ]));
         return out;
     }
 
@@ -419,6 +437,7 @@
         $('yearlyHint').textContent = price > 0 && yearly > 0
             ? `≈ AED ${(yearly / 12).toFixed(0)}/month · customers save ${Math.round((1 - yearly / (price * 12)) * 100)}% vs monthly`
             : 'Tip: 10 × monthly = 2 months free.';
+        $('walkthroughAllowance').style.opacity = form.querySelector('.pf-tile input[value="walkthrough"]')?.checked ? '' : '.45';
         $('adsAllowance').style.opacity = Number(checked('ad_max_hours') || 0) > 0 ? '' : '.45';
     }
 

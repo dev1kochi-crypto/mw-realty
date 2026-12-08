@@ -432,6 +432,22 @@ class Property extends Model
         return $this->hasMany(PropertyWalkthrough::class)->latest('id');
     }
 
+    /** Whether a finished cinematic walkthrough plays on the property page (cards show a video badge).
+     *  Uses `walkthrough_ready` when the query loaded it (scopeWithWalkthroughFlag), else one exists query. */
+    public function hasWalkthrough(): bool
+    {
+        if (array_key_exists('walkthrough_ready', $this->attributes)) {
+            return (bool) $this->attributes['walkthrough_ready'];
+        }
+
+        return $this->walkthroughs()->where('status', PropertyWalkthrough::READY)->exists();
+    }
+
+    public function scopeWithWalkthroughFlag($query)
+    {
+        return $query->withExists(['walkthroughs as walkthrough_ready' => fn ($q) => $q->where('status', PropertyWalkthrough::READY)]);
+    }
+
     public function floorPlans()
     {
         return $this->hasMany(PropertyFloorPlan::class)->orderBy('order_index');

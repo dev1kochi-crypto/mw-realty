@@ -479,3 +479,7 @@
 .select2-bilingual-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .select2-bilingual-primary { font-weight: 600; }
 .select2-bilingual-secondary { color: var(--portal-muted); font-size: 0.82rem; direction: ltr; }
+
+/* Listing form: "Auto-fill from PDF / image" — the AI action, stands apart from Cancel / Save. */
+.property-autofill-btn { border: 0; color: #fff; font-weight: 600; background: linear-gradient(120deg, #6d5dfc, #2fa4ff); box-shadow: 0 6px 16px rgba(109, 93, 252, .28); }
+.property-autofill-btn:hover, .property-autofill-btn:focus { color: #fff; filter: brightness(1.06); box-shadow: 0 8px 20px rgba(109, 93, 252, .36); }

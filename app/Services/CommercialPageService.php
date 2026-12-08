@@ -64,7 +64,7 @@ class CommercialPageService
             }
 
             $listingPage->applyFilters($query, $location, $propertyType, $listingCategory, null, $bathrooms, $refine);
-            $paginator = $query->paginate($perPage, ['*'], 'page', $page);
+            $paginator = $query->withWalkthroughFlag()->paginate($perPage, ['*'], 'page', $page);
 
             return [
                 'title' => $section?->getTranslation('title_1', $lang) ?: 'Commercial',

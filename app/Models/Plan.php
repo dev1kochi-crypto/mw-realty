@@ -16,6 +16,7 @@ class Plan extends Model
         'featured_period',
         'ads_per_month',
         'ad_max_hours',
+        'walkthroughs_per_month',
         'agent_limit',
         'reports_access',
         'plan_features',
@@ -40,6 +41,7 @@ class Plan extends Model
         'featured_max_days' => 'integer',
         'ads_per_month' => 'integer',
         'ad_max_hours' => 'integer',
+        'walkthroughs_per_month' => 'integer',
         'agent_limit' => 'integer',
         'reports_access' => 'boolean',
         'plan_features' => 'array',
@@ -57,6 +59,7 @@ class Plan extends Model
         'property_finder' => 'Property Finder integration',
         'agent_insights' => 'Agent insights (team performance)',
         'market_demand' => 'Market demand insights',
+        'walkthrough' => 'Cinematic walkthrough videos',
     ];
 
     public function allows(string $feature): bool
@@ -199,7 +202,10 @@ class Plan extends Model
             default => 'Team agent accounts',
         };
 
-        $gated = collect(self::GATED_FEATURES)->map(fn ($label, $key) => [$label, $this->allows($key)])->values()->all();
+        $gated = collect(self::GATED_FEATURES)->map(fn ($label, $key) => [
+            $key === 'walkthrough' && $this->allows($key) ? $this->walkthroughLine() : $label,
+            $this->allows($key),
+        ])->values()->all();
 
         return [
             [$this->isUnlimited() ? 'Unlimited listings' : $this->property_limit . ' listings' . ($this->listingsPerMonth() ? ' / month' : ''), true],
@@ -209,6 +215,16 @@ class Plan extends Model
             ['Leads reports & analytics', (bool) $this->reports_access],
             ...$gated,
         ];
+    }
+
+    /** Pricing-card line for the cinematic walkthrough allowance. */
+    public function walkthroughLine(): string
+    {
+        $n = (int) $this->walkthroughs_per_month;
+
+        return $n > 0
+            ? $n . ' cinematic walkthrough video' . ($n === 1 ? '' : 's') . ' / month'
+            : 'Cinematic walkthrough videos (paid with credits)';
     }
 
     public function scopeActive($query)

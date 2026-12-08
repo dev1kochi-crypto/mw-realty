@@ -108,7 +108,7 @@ class CreditController extends Controller
                 ->orWhereHas('account', fn ($a) => $a->where('email', 'like', "%{$search}%")
                     ->orWhere('name', 'like', "%{$search}%")->orWhere('company_name', 'like', "%{$search}%"))))
             ->when(array_key_exists((string) $request->input('type'), self::TYPES), fn ($q) => $q->where('type', $request->input('type')))
-            ->when(in_array($request->input('kind'), ['listing', 'premium'], true), fn ($q) => $q->where('kind', $request->input('kind')))
+            ->when(in_array($request->input('kind'), ['listing', 'premium', 'ad', 'walkthrough'], true), fn ($q) => $q->where('kind', $request->input('kind')))
             ->when(in_array($request->input('account_type'), ['agent', 'company'], true), fn ($q) => $q->whereHas('account', fn ($a) => $a->where('type', $request->input('account_type'))))
             ->when($request->date('from'), fn ($q, $from) => $q->where('created_at', '>=', $from->startOfDay()))
             ->when($request->date('to'), fn ($q, $to) => $q->where('created_at', '<=', $to->endOfDay()));

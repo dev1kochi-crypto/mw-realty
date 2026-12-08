@@ -66,6 +66,8 @@
                 <option value="">Anything</option>
                 <option value="listing" @selected(request('kind') === 'listing')>Extra listing</option>
                 <option value="premium" @selected(request('kind') === 'premium')>Premium</option>
+                <option value="ad" @selected(request('kind') === 'ad')>Advertisement</option>
+                <option value="walkthrough" @selected(request('kind') === 'walkthrough')>Cinematic walkthrough</option>
             </select>
         </div>
         <div class="col-6 col-md-1">

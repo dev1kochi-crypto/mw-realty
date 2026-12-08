@@ -22,8 +22,11 @@ return [
     // xAI price per second of video, for the cost estimate shown before creating (grok-imagine-video-1.5).
     'usd_per_second' => (float) env('WALKTHROUGH_USD_PER_SECOND', 0.08),
 
-    // Generations per listing owner per calendar month (0 = unlimited). Admin listings are not limited.
-    'monthly_limit' => (int) env('WALKTHROUGH_MONTHLY_LIMIT', 5),
+    // How many are included per month comes from the owner's plan (CMS › Plans: "Cinematic walkthrough
+    // videos" + walkthroughs_per_month). Past that they're paid with credits: the xAI cost in USD →
+    // AED (aed_per_usd) × credit_markup ÷ CMS › Credits price per credit, rounded up. Admin listings are free.
+    'aed_per_usd' => (float) env('WALKTHROUGH_AED_PER_USD', 3.6725),
+    'credit_markup' => (float) env('WALKTHROUGH_CREDIT_MARKUP', 1.0),
 
     // Give up on clips still not finished after this many minutes.
     'timeout_minutes' => (int) env('WALKTHROUGH_TIMEOUT_MINUTES', 45),
