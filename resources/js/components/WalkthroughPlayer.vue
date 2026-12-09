@@ -2,7 +2,12 @@
     <div ref="root" class="wt-player" :class="{ 'is-playing': playing, 'is-started': started }" @click="toggle">
         <video v-for="(slot, i) in slots" :key="i" :ref="(el) => (videos[i] = el)" class="wt-player-video" :class="{ 'is-front': front === i }"
                muted playsinline preload="auto" :poster="i === 0 ? poster : undefined"
-               @timeupdate="onTime(i)" @ended="onEnded(i)"></video>
+               @timeupdate="onTime(i)" @ended="onEnded(i)" @error="onError(i)"></video>
+
+        <div v-if="failed" class="wt-player-cover wt-player-failed" @click.stop>
+            <img v-if="poster" :src="poster" alt="">
+            <div class="wt-player-cover-text"><slot name="error">The video could not be loaded.</slot></div>
+        </div>
 
         <div v-if="!started" class="wt-player-cover">
             <img v-if="poster" :src="poster" alt="">
@@ -48,6 +53,7 @@ const current = ref(0);
 const playing = ref(false);
 const started = ref(false);
 const sceneProgress = ref(0);
+const failed = ref(false); // a clip would not load (missing file / network)
 let handing = false;
 let observer = null;
 
@@ -87,6 +93,12 @@ function onTime(slot) {
     // Hand over a moment early so there is no frozen frame between clips.
     if (!handing && props.clips.length > 1 && v.duration - v.currentTime < 0.3) handOver();
 }
+function onError(slot) {
+    // Only a clip that has a source counts (removeAttribute('src') on reset fires no error worth showing).
+    if (!videos[slot]?.getAttribute('src')) return;
+    failed.value = true;
+    pause();
+}
 function onEnded(slot) {
     if (slot === front.value) {
         if (props.clips.length > 1) handOver();
@@ -119,6 +131,7 @@ function fullscreen() {
 watch(() => props.clips, () => {
     pause();
     started.value = false;
+    failed.value = false;
     current.value = 0;
     front.value = 0;
     videos.forEach((v) => v?.removeAttribute('src'));
@@ -148,6 +161,7 @@ defineExpose({ play, pause });
 .wt-player-cover { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; color: #fff; background: rgba(8, 12, 28, .35); }
 .wt-player-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; filter: saturate(1.05); }
 .wt-player-play { width: 68px; height: 68px; border-radius: 50%; border: none; background: rgba(255, 255, 255, .95); color: #14142b; font-size: 1.6rem; padding-left: 4px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px rgba(255, 255, 255, .22), 0 10px 30px rgba(0, 0, 0, .35); animation: wt-pulse 2.2s ease-in-out infinite; }
+.wt-player-failed { cursor: default; background: rgba(8, 12, 28, .7); }
 .wt-player-cover-text { font-weight: 700; letter-spacing: .02em; text-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
 .wt-player-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; align-items: center; gap: .6rem; padding: .55rem .7rem; background: linear-gradient(to top, rgba(0, 0, 0, .6), transparent); opacity: 0; transition: opacity .25s; }
 .wt-player.is-started .wt-player-bar { opacity: 1; }

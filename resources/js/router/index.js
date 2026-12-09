@@ -193,6 +193,13 @@ const routes = [
         meta: { title: 'Property Details | MW Realty', bodyClass: 'agents-page property-details-page' },
     },
     {
+        // Cinematic walkthrough on its own (opened in a new tab from the property gallery); no header/footer.
+        path: '/property-details/:slug/walkthrough',
+        name: 'property-walkthrough',
+        component: () => import('../pages/PropertyWalkthrough.vue'),
+        meta: { title: 'Cinematic walkthrough | MW Realty', bodyClass: 'property-walkthrough-page', bare: true, assistant: false },
+    },
+    {
         // Up to five listings side by side (?slugs=a,b,c) — picked with "Compare" on cards / the property page.
         path: '/compare',
         name: 'compare',

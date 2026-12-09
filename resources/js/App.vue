@@ -25,15 +25,18 @@ watch(
 </script>
 
 <template>
-    <SiteHeader />
+    <!-- meta.bare (e.g. the walkthrough player tab): the page alone, no site chrome. -->
+    <SiteHeader v-if="!route.meta.bare" />
     <!-- Keyed by route name: two routes sharing a component (/properties and /premium-properties
          both use PropertiesDubai.vue) get a fresh instance, while a query-only change (filters,
          paging) on the same route keeps the page as it is. -->
     <router-view v-slot="{ Component, route: current }">
         <component :is="Component" :key="current.name" />
     </router-view>
-    <SiteFooter v-if="pageReady" />
-    <CompareTray />
-    <ChatWidget />
-    <AssistantGuide />
+    <template v-if="!route.meta.bare">
+        <SiteFooter v-if="pageReady" />
+        <CompareTray />
+        <ChatWidget />
+        <AssistantGuide />
+    </template>
 </template>

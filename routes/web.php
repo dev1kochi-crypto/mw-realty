@@ -897,6 +897,8 @@ Route::get('/premium-properties/map', [SpaController::class, 'staticPage'])->def
 Route::get('/marketing-properties', [SpaController::class, 'staticPage'])->defaults('pageKey', 'marketing-properties');
 Route::get('/marketing-properties/map', [SpaController::class, 'staticPage'])->defaults('pageKey', 'marketing-properties');
 Route::get('/property-details/{slug}', [SpaController::class, 'propertyDetails']);
+// The listing's cinematic walkthrough on its own page (opened in a new tab from the gallery).
+Route::get('/property-details/{slug}/walkthrough', [SpaController::class, 'propertyDetails']);
 // The visitor's own pick of listings (?slugs=…) — nothing to index.
 Route::view('/compare', 'welcome');
 Route::get('/terms-and-conditions', [SpaController::class, 'staticPage'])->defaults('pageKey', 'terms');

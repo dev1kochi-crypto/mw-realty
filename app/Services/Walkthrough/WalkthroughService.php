@@ -18,8 +18,10 @@ use Throwable;
 
 /**
  * Builds a listing's cinematic walkthrough: every gallery photo in display order (or the first `max_photos`),
- * one Grok clip per consecutive pair (first frame = photo N, last frame = photo N+1), clips copied
- * to storage/app/public/walkthroughs/{reference_no}/. The property page plays them back to back.
+ * one Grok clip per consecutive pair (first frame = photo N, last frame = photo N+1). Clips go to
+ * Cloudinary (MW/walkthroughs/{reference_no}/) and, once all are made, are joined into ONE video
+ * (video_url) and the separate clips deleted. Without Cloudinary they stay on the public disk and
+ * the property page plays them back to back.
  */
 class WalkthroughService
 {
@@ -271,10 +273,8 @@ class WalkthroughService
             $result = $this->video->check($segment['request_id']);
             if ($result['status'] === 'done' && $result['url']) {
                 try {
-                    $path = 'walkthroughs/' . $run->property->reference_no . '/' . $run->id . '-' . ($segment['index'] + 1) . '.mp4';
-                    Storage::disk('public')->put($path, $this->video->download($result['url']));
+                    $segment['path'] = $this->storeClip($run, $segment['index'], $this->video->download($result['url']));
                     $segment['status'] = 'done';
-                    $segment['path'] = $path;
                     $cost += $result['cost_ticks'];
                 } catch (Throwable $e) {
                     // Stays pending: the video URL is usually still valid on the next round.
@@ -293,6 +293,7 @@ class WalkthroughService
 
         if ($allDone) {
             $run->update(['segments' => $segments, 'cost_ticks' => $cost, 'status' => PropertyWalkthrough::READY, 'completed_at' => now(), 'error' => null]);
+            $this->joinClips($run);
             $this->retireOlder($run);
 
             return false;
@@ -314,7 +315,7 @@ class WalkthroughService
     {
         foreach ($property->walkthroughs()->get() as $run) {
             $this->deleteFiles($run);
-            $run->update(['status' => PropertyWalkthrough::REPLACED, 'segments' => []]);
+            $run->update(['status' => PropertyWalkthrough::REPLACED, 'segments' => [], 'video_url' => null]);
         }
     }
 
@@ -324,15 +325,87 @@ class WalkthroughService
             ->where('status', '!=', PropertyWalkthrough::REPLACED)->get()
             ->each(function (PropertyWalkthrough $old) {
                 $this->deleteFiles($old);
-                $old->update(['status' => PropertyWalkthrough::REPLACED]);
+                $old->update(['status' => PropertyWalkthrough::REPLACED, 'video_url' => null]);
             });
+    }
+
+    /** Saves one clip: Cloudinary (returns its URL) when configured, else the public disk (returns the path). */
+    public function storeClip(PropertyWalkthrough $run, int $index, string $bytesOrSource, bool $isSource = false): string
+    {
+        $path = $this->clipPath($run, $index + 1);
+        if (CloudinaryMedia::enabled()) {
+            $cloudinary = app(CloudinaryMedia::class);
+
+            return $isSource ? $cloudinary->uploadFile($bytesOrSource, $path) : $cloudinary->uploadContents($bytesOrSource, $path);
+        }
+        Storage::disk('public')->put($path, $isSource ? file_get_contents($bytesOrSource) : $bytesOrSource);
+
+        return $path;
+    }
+
+    /**
+     * Joins a ready run's Cloudinary clips into one video (Cloudinary fl_splice, made once and saved
+     * as its own asset), stores it in video_url and deletes the separate clips. Leaves the clips in
+     * place (played back to back) if anything fails. Returns true when the run has one video.
+     */
+    public function joinClips(PropertyWalkthrough $run): bool
+    {
+        if ($run->video_url) {
+            return true;
+        }
+        $urls = collect($run->segments ?? [])->sortBy('index')->pluck('path')->filter()->values();
+        if ($urls->isEmpty() || !CloudinaryMedia::enabled() || $urls->contains(fn ($u) => !CloudinaryMedia::isCloudinaryUrl($u))) {
+            return false;
+        }
+        $cloudinary = app(CloudinaryMedia::class);
+
+        try {
+            if ($urls->count() === 1) {
+                $video = $urls[0];
+            } else {
+                $ids = $urls->map(fn ($u) => $cloudinary->parseUrl($u)['public_id'] ?? null);
+                if ($ids->contains(null)) {
+                    return false;
+                }
+                // Clips can differ in shape (portrait / landscape) and splicing needs one size: each is
+                // cropped to 16:9 first, as the player's object-fit: cover showed them anyway.
+                $size = 'w_1280,h_720,c_fill';
+                $layers = $ids->slice(1)->map(fn ($id) => 'l_video:' . str_replace('/', ':', $id) . ",fl_splice,{$size}/fl_layer_apply")->implode('/');
+                $spliced = 'https://res.cloudinary.com/' . config('services.cloudinary.cloud_name') . "/video/upload/{$size}/{$layers}/{$ids[0]}.mp4";
+                $video = $cloudinary->uploadFile($spliced, $this->clipPath($run));
+            }
+        } catch (Throwable $e) {
+            Log::warning('Walkthrough clips could not be joined', ['run' => $run->id, 'error' => $e->getMessage()]);
+
+            return false;
+        }
+
+        $segments = collect($run->segments ?? [])->map(function ($segment) use ($cloudinary, $video) {
+            if (!empty($segment['path']) && $segment['path'] !== $video) {
+                $cloudinary->delete($segment['path']);
+                $segment['path'] = null;
+            }
+
+            return $segment;
+        })->all();
+        $run->update(['video_url' => $video, 'segments' => $segments]);
+
+        return true;
+    }
+
+    /** walkthroughs/{ref}/{run}.mp4 for the joined film, walkthroughs/{ref}/{run}-{n}.mp4 for clip n. */
+    private function clipPath(PropertyWalkthrough $run, ?int $number = null): string
+    {
+        return 'walkthroughs/' . $run->property->reference_no . '/' . $run->id . ($number ? '-' . $number : '') . '.mp4';
     }
 
     private function deleteFiles(PropertyWalkthrough $run): void
     {
-        $paths = collect($run->segments ?? [])->pluck('path')->filter()->all();
-        if ($paths) {
-            Storage::disk('public')->delete($paths);
+        $paths = collect($run->segments ?? [])->pluck('path')->push($run->video_url)->filter()->unique();
+        [$remote, $local] = $paths->partition(fn ($p) => CloudinaryMedia::isCloudinaryUrl($p));
+        $remote->each(fn ($url) => app(CloudinaryMedia::class)->delete($url));
+        if ($local->isNotEmpty()) {
+            Storage::disk('public')->delete($local->values()->all());
         }
     }
 

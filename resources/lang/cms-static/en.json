@@ -969,6 +969,11 @@
         "walkthrough_badge": "AI film",
         "walkthrough_text": "Walk through the property from room to room, as if you were there.",
         "walkthrough_play": "Start the walkthrough",
+        "walkthrough_watch": "Watch walkthrough",
+        "walkthrough_back": "View property",
+        "walkthrough_loading": "Loading the walkthrough…",
+        "walkthrough_missing": "This property has no walkthrough yet.",
+        "walkthrough_error": "The video could not be loaded. Please try again later.",
         "close": "Close",
         "video_tour": "Video tour"
     },

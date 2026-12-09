@@ -13,7 +13,7 @@ class PropertyWalkthrough extends Model
     public const FAILED = 'failed';
     public const REPLACED = 'replaced';
 
-    protected $fillable = ['property_id', 'portal_user_id', 'requested_by', 'credit_transaction_id', 'credits', 'refunded_at', 'status', 'photos', 'segments', 'cost_ticks', 'error', 'completed_at'];
+    protected $fillable = ['property_id', 'portal_user_id', 'requested_by', 'credit_transaction_id', 'credits', 'refunded_at', 'status', 'photos', 'segments', 'video_url', 'cost_ticks', 'error', 'completed_at'];
 
     protected $casts = [
         'photos' => 'array',
@@ -36,6 +36,11 @@ class PropertyWalkthrough extends Model
     /** Clip URLs in play order (ready runs only). */
     public function clipUrls(): array
     {
+        // One joined film (Cloudinary) when there is one; otherwise the clips, played back to back.
+        if ($this->video_url) {
+            return [$this->video_url];
+        }
+
         return collect($this->segments ?? [])
             ->sortBy('index')
             ->pluck('path')
