@@ -111,7 +111,7 @@ function jobMeta(job) {
             </div>
         </section>
 
-        <section class="mw-careers-perks">
+        <section class="mw-careers-perks" v-ai-guide="{ key: 'careers-perks', order: 10, label: t('assistant_guide.targets.careers_perks', 'What it is like to work with us.') }">
             <div class="container-ctn">
                 <div class="mw-careers-section-head">
                     <p class="mw-careers-eyebrow">{{ t('careers.perks_eyebrow', 'Why MW Realty') }}</p>
@@ -132,7 +132,7 @@ function jobMeta(job) {
             </div>
         </section>
 
-        <section id="openings" class="mw-careers-openings">
+        <section id="openings" class="mw-careers-openings" v-ai-guide="{ key: 'careers-openings', order: 20, label: t('assistant_guide.targets.careers_openings', 'Open jobs: filter by department or location and tap one for the details.') }">
             <div class="container-ctn">
                 <div class="mw-careers-section-head mw-careers-section-head--split">
                     <div>
@@ -196,7 +196,7 @@ function jobMeta(job) {
             </div>
         </section>
 
-        <section id="apply" class="mw-careers-apply">
+        <section id="apply" class="mw-careers-apply" v-ai-guide="{ key: 'careers-apply', order: 30, label: t('assistant_guide.targets.careers_apply', 'No matching job? Send us your CV here.') }">
             <div class="container-ctn">
                 <div class="mw-careers-apply__layout">
                     <div class="mw-careers-apply__copy" data-reveal="left">

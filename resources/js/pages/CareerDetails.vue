@@ -78,7 +78,7 @@ function scrollToApply() {
         <section class="mw-career-details">
             <div class="container-ctn">
                 <div class="mw-blog-details__layout">
-                    <article class="mw-blog-details__main">
+                    <article class="mw-blog-details__main" v-ai-guide="{ key: 'career-details', order: 10, label: t('assistant_guide.targets.career_details', 'The job: what you will do and what we are looking for.') }">
                         <span v-if="job.department_label" class="mw-blog-details__tag">{{ job.department_label }}</span>
                         <p v-if="job.short_description" class="mw-career-details__lead">{{ job.short_description }}</p>
                         <ul class="mw-career-card__meta mw-career-details__chips">
@@ -92,14 +92,14 @@ function scrollToApply() {
                             <div class="mw-blog-details__content" v-html="section.html"></div>
                         </div>
 
-                        <div id="job-apply" class="mw-career-details__apply">
+                        <div id="job-apply" class="mw-career-details__apply" v-ai-guide="{ key: 'career-apply', order: 30, label: t('assistant_guide.targets.career_apply', 'Apply here: fill in your details and attach your CV.') }">
                             <h2 class="mw-career-details__heading">{{ t('career_details.apply_title', 'Apply for this Position') }}</h2>
                             <p class="mw-career-details__apply-text">{{ t('career_details.apply_text', 'Fill in your details and attach your CV — our HR team will get back to you shortly.') }}</p>
                             <CareerApplyForm :career="job.slug" id-prefix="job-apply" />
                         </div>
                     </article>
 
-                    <aside class="mw-blog-details__aside">
+                    <aside class="mw-blog-details__aside" v-ai-guide="{ key: 'career-summary', order: 20, label: t('assistant_guide.targets.career_summary', 'Job overview: type, location and experience.') }">
                         <div class="mw-blog-details__aside-panel mw-career-summary">
                             <h3 class="mw-blog-details__aside-title">{{ t('career_details.summary_title', 'Job Overview') }}</h3>
                             <dl class="mw-career-summary__list">

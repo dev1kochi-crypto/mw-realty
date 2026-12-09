@@ -200,7 +200,7 @@ const resendLabel = computed(() => {
 
 <template>
     <main>
-        <section class="mw-login-band">
+        <section class="mw-login-band" v-ai-guide="{ key: 'verify-form', order: 10, label: t('assistant_guide.targets.verify_form', 'Enter the code we sent to your email to finish signing up.') }">
             <div class="container-ctn">
                 <div class="mw-login-panel">
                     <div class="mw-login-panel__photo">

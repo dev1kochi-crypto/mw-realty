@@ -101,7 +101,7 @@ onMounted(() => playAuthEntrance(panelFormEl.value));
                     <div class="mw-login-panel__photo">
                         <img src="/frontend/assets/images/login/panel-photo.png" :alt="t('forgot_password.photo_alt')">
                     </div>
-                    <div class="mw-login-panel__form" ref="panelFormEl">
+                    <div class="mw-login-panel__form" ref="panelFormEl" v-ai-guide="{ key: 'forgot-form', order: 10, label: t('assistant_guide.targets.forgot_form', 'Enter your email and we will send you a code to reset your password.') }">
                         <AuthGlassAmbient />
 
                         <div v-if="step === 'email'" class="mw-role-switch mw-login-role-switch" role="tablist">

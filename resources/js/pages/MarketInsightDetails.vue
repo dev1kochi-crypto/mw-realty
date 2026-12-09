@@ -83,7 +83,7 @@ function copyLink() {
         <section class="mw-insight-article">
             <div class="container-ctn">
                 <div class="mw-insight-article__layout">
-                    <article class="mw-insight-article__main">
+                    <article class="mw-insight-article__main" v-ai-guide="{ key: 'insight-article', order: 10, label: t('assistant_guide.targets.insight_article', 'The full market report.') }">
                         <figure class="mw-insight-banner">
                             <img :src="post.detail_image_url" :alt="post.image_alt || post.title">
                             <figcaption class="mw-insight-banner__tags">
@@ -129,7 +129,7 @@ function copyLink() {
                         </div>
                     </article>
 
-                    <aside class="mw-insight-article__aside">
+                    <aside class="mw-insight-article__aside" v-ai-guide="{ key: 'insight-glance', order: 20, label: t('assistant_guide.targets.insight_glance', 'The key figures at a glance.') }">
                         <div class="mw-insight-panel mw-insight-glance">
                             <h3 class="mw-insight-panel__title">{{ t('market_insight_details.glance_title', 'At a glance') }}</h3>
                             <dl class="mw-insight-glance__list">
@@ -163,7 +163,7 @@ function copyLink() {
             </div>
         </section>
 
-        <section v-if="related.length" class="mw-insights-list mw-insights-list--related">
+        <section v-if="related.length" class="mw-insights-list mw-insights-list--related" v-ai-guide="{ key: 'insight-related', order: 30, label: t('assistant_guide.targets.insight_related', 'Related reports.') }">
             <div class="container-ctn">
                 <div class="mw-insights-list__head">
                     <h2 class="mw-insights-list__title">{{ t('market_insight_details.related_title', 'Related Insights') }}</h2>

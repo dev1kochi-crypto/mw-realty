@@ -1,0 +1,2447 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>MW Realty — API Updates: AI Assistant & Walkthrough</title>
+
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./css/theme-default.style.css" media="screen">
+    <link rel="stylesheet" href="./css/theme-default.print.css" media="print">
+
+    <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.10/lodash.min.js"></script>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/@highlightjs/cdn-assets@11.6.0/styles/obsidian.min.css">
+    <script src="https://unpkg.com/@highlightjs/cdn-assets@11.6.0/highlight.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jets/0.14.1/jets.min.js"></script>
+
+    <style id="language-style">
+        /* starts out as display none and is replaced with js later  */
+                    body .content .bash-example code { display: none; }
+                    body .content .javascript-example code { display: none; }
+            </style>
+
+    <script>
+        var tryItOutBaseUrl = "https://mw.realty.mightywarnersdemo.com/";
+        var useCsrf = Boolean();
+        var csrfUrl = "/sanctum/csrf-cookie";
+    </script>
+    <script src="./js/tryitout-5.11.0.js"></script>
+
+    <script src="./js/theme-default-5.11.0.js"></script>
+
+</head>
+
+<body data-languages="[&quot;bash&quot;,&quot;javascript&quot;]">
+
+<a href="#" id="nav-button">
+    <span>
+        MENU
+        <img src="./images/navbar.png" alt="navbar-image"/>
+    </span>
+</a>
+<div class="tocify-wrapper">
+    
+            <div class="lang-selector">
+                                            <button type="button" class="lang-button" data-language-name="bash">bash</button>
+                                            <button type="button" class="lang-button" data-language-name="javascript">javascript</button>
+                    </div>
+    
+    <div class="search">
+        <input type="text" class="search" id="input-search" placeholder="Search">
+    </div>
+
+    <div id="toc">
+                    <ul id="tocify-header-introduction" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="introduction">
+                    <a href="#introduction">Introduction</a>
+                </li>
+                            </ul>
+                    <ul id="tocify-header-authenticating-requests" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="authenticating-requests">
+                    <a href="#authenticating-requests">Authenticating requests</a>
+                </li>
+                            </ul>
+                    <ul id="tocify-header-cinematic-walkthrough" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="cinematic-walkthrough">
+                    <a href="#cinematic-walkthrough">Cinematic walkthrough</a>
+                </li>
+                                    <ul id="tocify-subheader-cinematic-walkthrough" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="cinematic-walkthrough-agent-app-images-tab">
+                                <a href="#cinematic-walkthrough-agent-app-images-tab">Agent app — Images tab</a>
+                            </li>
+                                                            <ul id="tocify-subheader-cinematic-walkthrough-agent-app-images-tab" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="cinematic-walkthrough-GETapi-crm-properties--id--walkthrough">
+                                            <a href="#cinematic-walkthrough-GETapi-crm-properties--id--walkthrough">Walkthrough status</a>
+                                        </li>
+                                                                            <li class="tocify-item level-3" data-unique="cinematic-walkthrough-POSTapi-crm-properties--id--walkthrough">
+                                            <a href="#cinematic-walkthrough-POSTapi-crm-properties--id--walkthrough">Create a walkthrough</a>
+                                        </li>
+                                                                            <li class="tocify-item level-3" data-unique="cinematic-walkthrough-DELETEapi-crm-properties--id--walkthrough">
+                                            <a href="#cinematic-walkthrough-DELETEapi-crm-properties--id--walkthrough">Remove the walkthrough</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="cinematic-walkthrough-customer-app-property-details">
+                                <a href="#cinematic-walkthrough-customer-app-property-details">Customer app — Property Details</a>
+                            </li>
+                                                            <ul id="tocify-subheader-cinematic-walkthrough-customer-app-property-details" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="cinematic-walkthrough-GETapi-properties--slug-">
+                                            <a href="#cinematic-walkthrough-GETapi-properties--slug-">Property details</a>
+                                        </li>
+                                                                    </ul>
+                                                                        </ul>
+                            </ul>
+                    <ul id="tocify-header-crm-ai-assistant" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="crm-ai-assistant">
+                    <a href="#crm-ai-assistant">CRM AI assistant</a>
+                </li>
+                                    <ul id="tocify-subheader-crm-ai-assistant" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="crm-ai-assistant-assistant-floating-button">
+                                <a href="#crm-ai-assistant-assistant-floating-button">Assistant (floating button)</a>
+                            </li>
+                                                            <ul id="tocify-subheader-crm-ai-assistant-assistant-floating-button" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="crm-ai-assistant-POSTapi-crm-assistant">
+                                            <a href="#crm-ai-assistant-POSTapi-crm-assistant">AI assistant</a>
+                                        </li>
+                                                                    </ul>
+                                                                        </ul>
+                            </ul>
+                    <ul id="tocify-header-listing-form-auto-fill-photo-editor" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="listing-form-auto-fill-photo-editor">
+                    <a href="#listing-form-auto-fill-photo-editor">Listing form — auto-fill & photo editor</a>
+                </li>
+                                    <ul id="tocify-subheader-listing-form-auto-fill-photo-editor" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="listing-form-auto-fill-photo-editor-auto-fill">
+                                <a href="#listing-form-auto-fill-photo-editor-auto-fill">Auto-fill</a>
+                            </li>
+                                                            <ul id="tocify-subheader-listing-form-auto-fill-photo-editor-auto-fill" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="listing-form-auto-fill-photo-editor-POSTapi-crm-properties-autofill">
+                                            <a href="#listing-form-auto-fill-photo-editor-POSTapi-crm-properties-autofill">Auto-fill from a document</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="listing-form-auto-fill-photo-editor-photo-editor">
+                                <a href="#listing-form-auto-fill-photo-editor-photo-editor">Photo editor</a>
+                            </li>
+                                                            <ul id="tocify-subheader-listing-form-auto-fill-photo-editor-photo-editor" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="listing-form-auto-fill-photo-editor-POSTapi-crm-properties-images-preview">
+                                            <a href="#listing-form-auto-fill-photo-editor-POSTapi-crm-properties-images-preview">Preview a photo as it will be saved</a>
+                                        </li>
+                                                                    </ul>
+                                                                        </ul>
+                            </ul>
+                    <ul id="tocify-header-website-assistant" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="website-assistant">
+                    <a href="#website-assistant">Website assistant</a>
+                </li>
+                                    <ul id="tocify-subheader-website-assistant" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="website-assistant-chat">
+                                <a href="#website-assistant-chat">Chat</a>
+                            </li>
+                                                            <ul id="tocify-subheader-website-assistant-chat" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="website-assistant-POSTapi-chatbot-message">
+                                            <a href="#website-assistant-POSTapi-chatbot-message">Send a message</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="website-assistant-property-details">
+                                <a href="#website-assistant-property-details">Property Details</a>
+                            </li>
+                                                            <ul id="tocify-subheader-website-assistant-property-details" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="website-assistant-GETapi-chatbot-highlights--slug-">
+                                            <a href="#website-assistant-GETapi-chatbot-highlights--slug-">Property highlights</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="website-assistant-activity">
+                                <a href="#website-assistant-activity">Activity</a>
+                            </li>
+                                                            <ul id="tocify-subheader-website-assistant-activity" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="website-assistant-POSTapi-chatbot-assist">
+                                            <a href="#website-assistant-POSTapi-chatbot-assist">Assistant action (activity)</a>
+                                        </li>
+                                                                    </ul>
+                                                                        </ul>
+                            </ul>
+            </div>
+
+    <ul class="toc-footer" id="toc-footer">
+                    <li style="padding-bottom: 5px;"><a href="./collection.json">View Postman collection</a></li>
+                            <li style="padding-bottom: 5px;"><a href="./openapi.yaml">View OpenAPI spec</a></li>
+                <li><a href="http://github.com/knuckleswtf/scribe">Documentation powered by Scribe ✍</a></li>
+    </ul>
+
+    <ul class="toc-footer" id="last-updated">
+        <li>Last updated: December 9, 2026</li>
+    </ul>
+</div>
+
+<div class="page-wrapper">
+    <div class="dark-box"></div>
+    <div class="content">
+        <h1 id="introduction">Introduction</h1>
+<p>Only the endpoints added or changed after the voice-chat update: cinematic walkthrough video, CRM AI assistant, PDF / image auto-fill, photo editor preview, property highlights and the website assistant.</p>
+<aside>
+    <strong>Base URL</strong>: <code>https://mw.realty.mightywarnersdemo.com/</code>
+</aside>
+<p><strong>Only the endpoints added or changed after the voice-chat update</strong>, filed by feature. Each
+feature's introduction explains how its endpoints fit together. Everything else is unchanged —
+earlier updates are in <a href="/docs/updates">/docs/updates</a>; the app references are
+<a href="/docs/app-customer">/docs/app-customer</a> and <a href="/docs/app-agent">/docs/app-agent</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>App</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cinematic walkthrough video</td>
+<td>Agent: create · Customer: play</td>
+<td><strong>Cinematic walkthrough</strong></td>
+</tr>
+<tr>
+<td>AI assistant in the CRM</td>
+<td>Agent</td>
+<td><strong>CRM AI assistant</strong></td>
+</tr>
+<tr>
+<td>PDF / image auto-fill, photo editor preview</td>
+<td>Agent</td>
+<td><strong>Listing form — auto-fill &amp; photo editor</strong></td>
+</tr>
+<tr>
+<td>Property highlights, page context, listing filters from chat</td>
+<td>Customer</td>
+<td><strong>Website assistant</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Changed responses (all additive — nothing removed or renamed):</strong> <code>walkthrough</code> on property
+details and on every property card; <code>listing_query</code>, <code>open_listing</code>, <code>navigate</code> on the chat reply;
+a new <code>ai_assist</code> event on Lead Insights.</p>
+<p>Endpoints under <code>/api/crm/…</code> need a CRM token (<code>POST /api/crm/auth/login</code>, then
+<code>Authorization: Bearer {token}</code>); the rest are the public website / app API described below.</p>
+<pre><code>The same API the website uses. All responses are JSON. Example responses for `GET` endpoints were recorded from real data, so field names and nesting are exact.
+
+## Headers
+
+Send these on every request:
+
+| Header | Value | Why |
+|---|---|---|
+| `Accept` | `application/json` | Errors always come back as JSON. |
+| `X-Device-Id` | A random id (16–60 letters, digits or `-`, e.g. a UUID) the app creates on first launch and keeps | Identifies the device for the AI chat, enquiry history and listing stats, in place of the website's cookie. Without it the AI chat cannot continue a conversation and screen views are not recorded. |
+| `Authorization` | `Bearer {token}` | Only when a user is signed in. Required for the **User Account** endpoints; optional elsewhere (enquiries sent with it appear in the user's account). |
+| `User-Agent` | Your app's name/version | Requests without one are treated as bots and not tracked. |
+
+## Signing in
+
+1. **Sign up:** `POST /api/auth/register` → emails a 4-digit code → `POST /api/auth/verify-otp` returns a `token`.
+2. **Sign in:** `POST /api/auth/login` (email + password) or `POST /api/auth/google` (access token from the native Google Sign-In SDK) returns a `token`.
+3. Store the token securely (Keychain / Keystore) and send it as `Authorization: Bearer {token}`. Tokens don't expire; `POST /api/auth/logout` revokes the current one.
+4. A `401` on an authenticated endpoint means the token is no longer valid: clear it and show the sign-in screen.
+
+## Language and currency
+
+* `GET /api/languages` lists the languages (currently `en` and `ar`). Send `?lang={code}` on content endpoints; titles, descriptions and labels come back translated.
+* `GET /api/static-translations?lang={code}` returns the UI copy (button labels etc.).
+* Every price is in **AED**. `GET /api/currencies` returns exchange `rate`s (units per 1 AED) for display conversion.
+
+## Response format
+
+Every response (success and error) has the same shape:
+
+```json
+{ "success": true, "message": "Leads retrieved successfully.", "data": { } }
+```
+
+* `success` — `true` / `false`. `message` — a sentence you can show the user.
+* `data` — the payload: an object, a list, or `null`. **Paginated lists** are `data: { "items": [...], "meta": {...}, "links": {...} }`; request the next page with `?page=N`.
+* **Errors** keep the same keys with `success: false` and `data: null`. A `422` adds `errors`: `{"field": ["message"]}` — show them beside each field.
+
+| Status | Meaning |
+|---|---|
+| `401` | Missing, invalid or expired token — sign in again |
+| `403` | Not allowed (wrong role, plan, or account not approved) |
+| `404` | Not found |
+| `422` | Validation failed — see `errors` |
+| `429` | Too many requests — wait for the `Retry-After` header |
+
+## Rate limits (per IP)
+
+Sign-in: 5/min per email, 30/min overall · Sign-up: 10/hour · OTP: 8/min · Forms and enquiries: 20/hour · AI chat: 8/min and 150/day · Location autocomplete and map: 120/min.
+
+## Forms and reCAPTCHA
+
+The website protects forms (enquiries, viewings, downloads, contact, newsletter, careers, chat details) with Google reCAPTCHA v3 through the `recaptcha_token` field. **While reCAPTCHA is enabled on the server, these endpoints answer `422` with `errors.recaptcha_token` when the field is missing.** Sign-in, sign-up and the user account endpoints don't use it. How the app will pass this check is still open; agree on it with the backend team before building the forms.
+
+## Images and files
+
+Image fields (`image`, `images`, `avatar_url`, `logo_url` …) are absolute URLs. A brochure or floor plan `download_url` is a signed link valid for 15 minutes and needs no token.</code></pre>
+
+        <h1 id="authenticating-requests">Authenticating requests</h1>
+<p>To authenticate requests, include an <strong><code>Authorization</code></strong> header with the value <strong><code>"Bearer {YOUR_TOKEN}"</code></strong>.</p>
+<p>All authenticated endpoints are marked with a <code>requires authentication</code> badge in the documentation below.</p>
+<p>Get a token from <code>POST /api/auth/login</code>, <code>/api/auth/verify-otp</code> or <code>/api/auth/google</code>, and send it as <code>Authorization: Bearer {token}</code>.</p>
+
+        <h1 id="cinematic-walkthrough">Cinematic walkthrough</h1>
+
+    <p><strong>An AI film of the listing, made from its gallery photos</strong> (xAI Grok Imagine video). Each pair of consecutive photos becomes one 5-second clip; the clips are joined into <strong>one MP4 on Cloudinary</strong>.</p>
+<p><strong>Agent app — make one (Add / Edit Property › Images)</strong></p>
+<ol>
+<li>Open the panel → <code>GET /api/crm/properties/{id}/walkthrough</code>. Show <code>estimate</code> (clips, seconds) and <code>payment</code> (<code>plan</code> = included this month, <code>credits</code> = costs <code>payment.credits</code>, <code>free</code>).</li>
+<li>Create is allowed only when <code>can_create</code> is <code>true</code>; otherwise show <code>blocker</code> (<code>blocker_code</code>: <code>off</code>, <code>plan</code>, <code>running</code>, <code>photos</code>, <code>credits</code>). Ask the user to confirm the cost, then <code>POST /api/crm/properties/{id}/walkthrough</code>.</li>
+<li>Making it takes a few minutes: poll <code>GET</code> every 10–15 s while <code>walkthrough.status</code> is <code>queued</code> or <code>generating</code>; show <code>progress.done / progress.total</code>.</li>
+<li><code>ready</code> → <code>walkthrough.clips</code> holds the video URL. <code>failed</code> → show <code>walkthrough.error</code>; the credits are refunded (<code>refunded: true</code>).</li>
+<li>Remove → <code>DELETE /api/crm/properties/{id}/walkthrough</code>.</li>
+</ol>
+<p><strong>Customer app — play it</strong></p>
+<ul>
+<li>Property cards (home, listing, commercial, map, similar) have a new boolean <strong><code>walkthrough</code></strong> → show a play-icon badge on the photo.</li>
+<li><code>GET /api/properties/{slug}</code> has a new <strong><code>walkthrough</code></strong> object (<code>null</code> when none): <code>clips</code> (play back to back — new films have one URL), <code>poster</code>, <code>seconds</code>. Show a "Watch walkthrough" button.</li>
+<li>When it plays → <code>POST /api/chatbot/assist</code> with <code>action: walkthrough_played</code> (shows on the agent's Lead Insights).</li>
+</ul>
+<p><strong>Also uses (connected):</strong></p>
+<ul>
+<li><code>POST /api/chatbot/assist</code> — see <strong>Website assistant</strong></li>
+</ul>
+
+                        <h2 id="cinematic-walkthrough-agent-app-images-tab">Agent app — Images tab</h2>
+                                                    <h2 id="cinematic-walkthrough-GETapi-crm-properties--id--walkthrough">Walkthrough status</h2>
+
+<p>
+</p>
+
+<p><code>walkthrough</code> is null when none was made. <code>can_create</code> / <code>blocker</code> say whether a new one can start.</p>
+
+<span id="example-requests-GETapi-crm-properties--id--walkthrough">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/walkthrough" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/walkthrough"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-crm-properties--id--walkthrough">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;enabled&quot;: true,
+    &quot;walkthrough&quot;: {
+        &quot;id&quot;: 3,
+        &quot;status&quot;: &quot;generating&quot;,
+        &quot;progress&quot;: {
+            &quot;done&quot;: 2,
+            &quot;total&quot;: 5
+        }
+    },
+    &quot;can_create&quot;: false,
+    &quot;blocker&quot;: &quot;A walkthrough is already being made for this listing.&quot;,
+    &quot;usage&quot;: {
+        &quot;included&quot;: true,
+        &quot;used&quot;: 5,
+        &quot;limit&quot;: 5
+    },
+    &quot;payment&quot;: {
+        &quot;mode&quot;: &quot;credits&quot;,
+        &quot;credits&quot;: 3,
+        &quot;balance&quot;: 40,
+        &quot;usable&quot;: true,
+        &quot;can_buy&quot;: true
+    },
+    &quot;photos&quot;: 6,
+    &quot;estimate&quot;: {
+        &quot;photos&quot;: 6,
+        &quot;clips&quot;: 5,
+        &quot;seconds&quot;: 25,
+        &quot;usd&quot;: 2
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-crm-properties--id--walkthrough" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-crm-properties--id--walkthrough"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-crm-properties--id--walkthrough"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-crm-properties--id--walkthrough" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-crm-properties--id--walkthrough">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-crm-properties--id--walkthrough" data-method="GET"
+      data-path="api/crm/properties/{id}/walkthrough"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-crm-properties--id--walkthrough', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-crm-properties--id--walkthrough"
+                    onclick="tryItOut('GETapi-crm-properties--id--walkthrough');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-crm-properties--id--walkthrough"
+                    onclick="cancelTryOut('GETapi-crm-properties--id--walkthrough');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-crm-properties--id--walkthrough"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/crm/properties/{id}/walkthrough</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-crm-properties--id--walkthrough"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-crm-properties--id--walkthrough"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="GETapi-crm-properties--id--walkthrough"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="GETapi-crm-properties--id--walkthrough"
+               value="82"
+               data-component="url">
+    <br>
+<p>The ID of the property. Example: <code>82</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="cinematic-walkthrough-POSTapi-crm-properties--id--walkthrough">Create a walkthrough</h2>
+
+<p>
+</p>
+
+<p>Starts a new film (replacing the current one once it is ready).</p>
+
+<span id="example-requests-POSTapi-crm-properties--id--walkthrough">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/walkthrough" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/walkthrough"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-crm-properties--id--walkthrough">
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Add at least 2 photos to make a walkthrough.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-crm-properties--id--walkthrough" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-crm-properties--id--walkthrough"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-crm-properties--id--walkthrough"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-crm-properties--id--walkthrough" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-crm-properties--id--walkthrough">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-crm-properties--id--walkthrough" data-method="POST"
+      data-path="api/crm/properties/{id}/walkthrough"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-crm-properties--id--walkthrough', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-crm-properties--id--walkthrough"
+                    onclick="tryItOut('POSTapi-crm-properties--id--walkthrough');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-crm-properties--id--walkthrough"
+                    onclick="cancelTryOut('POSTapi-crm-properties--id--walkthrough');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-crm-properties--id--walkthrough"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/crm/properties/{id}/walkthrough</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-crm-properties--id--walkthrough"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-crm-properties--id--walkthrough"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="POSTapi-crm-properties--id--walkthrough"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="POSTapi-crm-properties--id--walkthrough"
+               value="82"
+               data-component="url">
+    <br>
+<p>The ID of the property. Example: <code>82</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="cinematic-walkthrough-DELETEapi-crm-properties--id--walkthrough">Remove the walkthrough</h2>
+
+<p>
+</p>
+
+<p>Deletes the film from the listing (it no longer shows on the property page).</p>
+
+<span id="example-requests-DELETEapi-crm-properties--id--walkthrough">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/walkthrough" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/82/walkthrough"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-crm-properties--id--walkthrough">
+</span>
+<span id="execution-results-DELETEapi-crm-properties--id--walkthrough" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-crm-properties--id--walkthrough"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-crm-properties--id--walkthrough"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-crm-properties--id--walkthrough" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-crm-properties--id--walkthrough">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-crm-properties--id--walkthrough" data-method="DELETE"
+      data-path="api/crm/properties/{id}/walkthrough"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-crm-properties--id--walkthrough', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-crm-properties--id--walkthrough"
+                    onclick="tryItOut('DELETEapi-crm-properties--id--walkthrough');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-crm-properties--id--walkthrough"
+                    onclick="cancelTryOut('DELETEapi-crm-properties--id--walkthrough');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-crm-properties--id--walkthrough"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/crm/properties/{id}/walkthrough</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-crm-properties--id--walkthrough"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-crm-properties--id--walkthrough"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="DELETEapi-crm-properties--id--walkthrough"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="DELETEapi-crm-properties--id--walkthrough"
+               value="82"
+               data-component="url">
+    <br>
+<p>The ID of the property. Example: <code>82</code></p>
+            </div>
+                    </form>
+
+                                <h2 id="cinematic-walkthrough-customer-app-property-details">Customer app — Property Details</h2>
+                                                    <h2 id="cinematic-walkthrough-GETapi-properties--slug-">Property details</h2>
+
+<p>
+</p>
+
+<p>The full listing: gallery, price, specs, description, amenities, location, agent/agency
+contact, floor plans, open house days, similar listings, SEO and <code>walkthrough</code> (the AI cinematic
+film: <code>clips</code> to play back to back, <code>poster</code>, <code>seconds</code>; null when none). Use the property's <code>id</code>
+from here for wishlist and lead endpoints.</p>
+
+<span id="example-requests-GETapi-properties--slug-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "https://mw.realty.mightywarnersdemo.com/api/properties/virella-2?lang=en" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/properties/virella-2"
+);
+
+const params = {
+    "lang": "en",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-properties--slug-">
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-properties--slug-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-properties--slug-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-properties--slug-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-properties--slug-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-properties--slug-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-properties--slug-" data-method="GET"
+      data-path="api/properties/{slug}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-properties--slug-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-properties--slug-"
+                    onclick="tryItOut('GETapi-properties--slug-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-properties--slug-"
+                    onclick="cancelTryOut('GETapi-properties--slug-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-properties--slug-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/properties/{slug}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-properties--slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-properties--slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="GETapi-properties--slug-"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>slug</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="slug"                data-endpoint="GETapi-properties--slug-"
+               value="virella-2"
+               data-component="url">
+    <br>
+<p>The listing slug from a property card. Example: <code>virella-2</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>lang</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="lang"                data-endpoint="GETapi-properties--slug-"
+               value="en"
+               data-component="query">
+    <br>
+<p>Example: <code>en</code></p>
+            </div>
+                </form>
+
+                <h1 id="crm-ai-assistant">CRM AI assistant</h1>
+
+    <p><strong>The agent app's assistant</strong> — answers "how do I…" from the Help Desk guides and can open a screen for the user.</p>
+<ol>
+<li>Send <code>message</code>, the earlier turns in <code>history</code> (<code>{role: user|model, text}</code>, oldest first, max 16), the current screen in <code>page</code> and <strong>the app's own screens in <code>routes</code></strong> (<code>{name, title, nav, help}</code>) — the assistant only offers screens you list.</li>
+<li>Show <code>reply</code>. When <code>navigate</code> is set, open <code>navigate.route</code> (one of your <code>routes</code> names); <code>navigate.url</code> is a web-only screen (open in the browser or ignore); <code>navigate.help</code> = also show that screen's help.</li>
+<li>Without an AI key on the server the reply is "The assistant is not set up yet…" with <code>navigate: null</code> — show it as text, not as an error.</li>
+</ol>
+<p>Limit: 20 messages/min.</p>
+
+                        <h2 id="crm-ai-assistant-assistant-floating-button">Assistant (floating button)</h2>
+                                                    <h2 id="crm-ai-assistant-POSTapi-crm-assistant">AI assistant</h2>
+
+<p>
+</p>
+
+<p>The CRM's assistant: answers "how do I…" from the Help Desk guides and can open a screen for the
+user (<code>navigate</code>: an in-app <code>route</code> name, or a <code>/portal</code> <code>url</code> for screens not in the app yet;
+<code>help</code> = also open that screen's help tour). Only screens on the account's menu are offered.</p>
+
+<span id="example-requests-POSTapi-crm-assistant">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/assistant" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}" \
+    --data "{
+    \"message\": \"How do I add a property?\",
+    \"page\": {
+        \"name\": \"n\",
+        \"title\": \"g\",
+        \"help\": \"z\"
+    },
+    \"history\": [
+        {
+            \"role\": \"user\",
+            \"text\": \"m\"
+        }
+    ],
+    \"routes\": [
+        {
+            \"name\": \"i\",
+            \"title\": \"y\",
+            \"nav\": \"v\",
+            \"help\": \"d\"
+        }
+    ]
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/crm/assistant"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+let body = {
+    "message": "How do I add a property?",
+    "page": {
+        "name": "n",
+        "title": "g",
+        "help": "z"
+    },
+    "history": [
+        {
+            "role": "user",
+            "text": "m"
+        }
+    ],
+    "routes": [
+        {
+            "name": "i",
+            "title": "y",
+            "nav": "v",
+            "help": "d"
+        }
+    ]
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-crm-assistant">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;reply&quot;: &quot;Opening Add Property &mdash; fill in the Core tab first.&quot;,
+    &quot;navigate&quot;: {
+        &quot;route&quot;: &quot;properties.create&quot;,
+        &quot;title&quot;: &quot;Add Property&quot;
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-crm-assistant" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-crm-assistant"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-crm-assistant"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-crm-assistant" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-crm-assistant">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-crm-assistant" data-method="POST"
+      data-path="api/crm/assistant"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-crm-assistant', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-crm-assistant"
+                    onclick="tryItOut('POSTapi-crm-assistant');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-crm-assistant"
+                    onclick="cancelTryOut('POSTapi-crm-assistant');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-crm-assistant"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/crm/assistant</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-crm-assistant"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-crm-assistant"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="POSTapi-crm-assistant"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>message</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="message"                data-endpoint="POSTapi-crm-assistant"
+               value="How do I add a property?"
+               data-component="body">
+    <br>
+<p>Example: <code>How do I add a property?</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>history</code></b>&nbsp;&nbsp;
+<small>object[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+<br>
+<p>Earlier turns, oldest first: {role: user|model, text}.</p>
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>role</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="history.0.role"                data-endpoint="POSTapi-crm-assistant"
+               value="user"
+               data-component="body">
+    <br>
+<p>Example: <code>user</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>user</code></li> <li><code>model</code></li></ul>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>text</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="history.0.text"                data-endpoint="POSTapi-crm-assistant"
+               value="m"
+               data-component="body">
+    <br>
+<p>Must not be greater than 2000 characters. Example: <code>m</code></p>
+                    </div>
+                                    </details>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>page</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+<br>
+<p>The current screen: {name, title, help}.</p>
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="page.name"                data-endpoint="POSTapi-crm-assistant"
+               value="n"
+               data-component="body">
+    <br>
+<p>Must not be greater than 80 characters. Example: <code>n</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="page.title"                data-endpoint="POSTapi-crm-assistant"
+               value="g"
+               data-component="body">
+    <br>
+<p>Must not be greater than 120 characters. Example: <code>g</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>help</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="page.help"                data-endpoint="POSTapi-crm-assistant"
+               value="z"
+               data-component="body">
+    <br>
+<p>Must not be greater than 40 characters. Example: <code>z</code></p>
+                    </div>
+                                    </details>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>routes</code></b>&nbsp;&nbsp;
+<small>object[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+<br>
+<p>The app's screens without URL parameters: {name, title, nav, help}.</p>
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="routes.0.name"                data-endpoint="POSTapi-crm-assistant"
+               value="i"
+               data-component="body">
+    <br>
+<p>Must not be greater than 80 characters. Example: <code>i</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="routes.0.title"                data-endpoint="POSTapi-crm-assistant"
+               value="y"
+               data-component="body">
+    <br>
+<p>Must not be greater than 120 characters. Example: <code>y</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>nav</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="routes.0.nav"                data-endpoint="POSTapi-crm-assistant"
+               value="v"
+               data-component="body">
+    <br>
+<p>Must not be greater than 60 characters. Example: <code>v</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>help</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="routes.0.help"                data-endpoint="POSTapi-crm-assistant"
+               value="d"
+               data-component="body">
+    <br>
+<p>Must not be greater than 40 characters. Example: <code>d</code></p>
+                    </div>
+                                    </details>
+        </div>
+        </form>
+
+                <h1 id="listing-form-auto-fill-photo-editor">Listing form — auto-fill & photo editor</h1>
+
+    <p><strong>Auto-fill from a PDF or photo.</strong> The agent uploads a brochure, listing sheet, permit or a photo of one; the AI returns the form fields it found. <strong>Nothing is saved</strong> — show the values for review, fill the form, and the listing is saved with the existing create / update endpoints. A scanned PDF (no text inside) returns <code>422</code>: ask for photos of the pages instead. Limit: 10/min.</p>
+<p><strong>Photo editor.</strong> After crop / compress on the device, upload the edited photo to preview it <strong>exactly as the gallery will save it</strong> (JPEG + the owner's watermark). The response is the image itself (<code>image/jpeg</code>), not JSON. Nothing is stored. Limit: 60/min.</p>
+
+                        <h2 id="listing-form-auto-fill-photo-editor-auto-fill">Auto-fill</h2>
+                                                    <h2 id="listing-form-auto-fill-photo-editor-POSTapi-crm-properties-autofill">Auto-fill from a document</h2>
+
+<p>
+</p>
+
+<p>Reads a brochure, listing sheet, permit or a photo / scan of one with AI and returns the listing
+form's fields it found — nothing is saved; the form shows them for review before applying.
+<code>fields</code>: scalar and select fields (select values are the form's own option values);
+<code>translations</code>: title, description, key_features, address, community, city, country in <code>language</code>;
+<code>lists</code>: amenities / easy_access / property_attributes values. A scanned PDF (no text inside)
+is refused with a message — send its pages as images instead.</p>
+
+<span id="example-requests-POSTapi-crm-properties-autofill">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/autofill" \
+    --header "Content-Type: multipart/form-data" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}" \
+    --form "language=en"\
+    --form "document=@C:\Users\User\AppData\Local\Temp\php2CFA.tmp" </code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/autofill"
+);
+
+const headers = {
+    "Content-Type": "multipart/form-data",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+const body = new FormData();
+body.append('language', 'en');
+body.append('document', document.querySelector('input[name="document"]').files[0]);
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-crm-properties-autofill">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;fields&quot;: {
+        &quot;listing_type&quot;: &quot;sale&quot;,
+        &quot;property_type&quot;: &quot;apartment&quot;,
+        &quot;bedrooms&quot;: &quot;2&quot;,
+        &quot;price&quot;: &quot;1450000&quot;
+    },
+    &quot;translations&quot;: {
+        &quot;title&quot;: &quot;Bright 2BR with Marina view&quot;
+    },
+    &quot;lists&quot;: {
+        &quot;amenities&quot;: [
+            &quot;balcony&quot;,
+            &quot;pool&quot;
+        ]
+    },
+    &quot;found&quot;: 7,
+    &quot;source&quot;: &quot;pdf&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;This PDF is a scan (no text inside). Upload the pages as photos or screenshots (JPG / PNG) instead.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-crm-properties-autofill" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-crm-properties-autofill"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-crm-properties-autofill"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-crm-properties-autofill" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-crm-properties-autofill">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-crm-properties-autofill" data-method="POST"
+      data-path="api/crm/properties/autofill"
+      data-authed="0"
+      data-hasfiles="1"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-crm-properties-autofill', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-crm-properties-autofill"
+                    onclick="tryItOut('POSTapi-crm-properties-autofill');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-crm-properties-autofill"
+                    onclick="cancelTryOut('POSTapi-crm-properties-autofill');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-crm-properties-autofill"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/crm/properties/autofill</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-crm-properties-autofill"
+               value="multipart/form-data"
+               data-component="header">
+    <br>
+<p>Example: <code>multipart/form-data</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-crm-properties-autofill"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="POSTapi-crm-properties-autofill"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>document</code></b>&nbsp;&nbsp;
+<small>file</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="file" style="display: none"
+                              name="document"                data-endpoint="POSTapi-crm-properties-autofill"
+               value=""
+               data-component="body">
+    <br>
+<p>PDF, JPG, PNG or WebP, max 10 MB. Example: <code>C:\Users\User\AppData\Local\Temp\php2CFA.tmp</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>language</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="language"                data-endpoint="POSTapi-crm-properties-autofill"
+               value="en"
+               data-component="body">
+    <br>
+<p>The form's source language. Example: <code>en</code></p>
+        </div>
+        </form>
+
+                                <h2 id="listing-form-auto-fill-photo-editor-photo-editor">Photo editor</h2>
+                                                    <h2 id="listing-form-auto-fill-photo-editor-POSTapi-crm-properties-images-preview">Preview a photo as it will be saved</h2>
+
+<p>
+</p>
+
+<p>The listing form's photo editor (crop / compress) sends the edited photo here and shows the result:
+the same JPEG conversion and watermark the gallery applies on upload (the listing owner's active
+watermark, else MW Realty's default). Nothing is stored.</p>
+
+<span id="example-requests-POSTapi-crm-properties-images-preview">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/images/preview" \
+    --header "Content-Type: multipart/form-data" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}" \
+    --form "image=@C:\Users\User\AppData\Local\Temp\php2E15.tmp" </code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/crm/properties/images/preview"
+);
+
+const headers = {
+    "Content-Type": "multipart/form-data",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+const body = new FormData();
+body.append('image', document.querySelector('input[name="image"]').files[0]);
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-crm-properties-images-preview">
+            <blockquote>
+            <p>Example response (200, The watermarked JPEG):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">(binary image/jpeg)</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-crm-properties-images-preview" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-crm-properties-images-preview"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-crm-properties-images-preview"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-crm-properties-images-preview" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-crm-properties-images-preview">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-crm-properties-images-preview" data-method="POST"
+      data-path="api/crm/properties/images/preview"
+      data-authed="0"
+      data-hasfiles="1"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-crm-properties-images-preview', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-crm-properties-images-preview"
+                    onclick="tryItOut('POSTapi-crm-properties-images-preview');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-crm-properties-images-preview"
+                    onclick="cancelTryOut('POSTapi-crm-properties-images-preview');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-crm-properties-images-preview"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/crm/properties/images/preview</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-crm-properties-images-preview"
+               value="multipart/form-data"
+               data-component="header">
+    <br>
+<p>Example: <code>multipart/form-data</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-crm-properties-images-preview"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="POSTapi-crm-properties-images-preview"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>image</code></b>&nbsp;&nbsp;
+<small>file</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="file" style="display: none"
+                              name="image"                data-endpoint="POSTapi-crm-properties-images-preview"
+               value=""
+               data-component="body">
+    <br>
+<p>The photo (JPEG, PNG or WebP), max 8 MB. Example: <code>C:\Users\User\AppData\Local\Temp\php2E15.tmp</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>property_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="property_id"                data-endpoint="POSTapi-crm-properties-images-preview"
+               value=""
+               data-component="body">
+    <br>
+<p>When editing a saved listing — its owner's watermark is used.</p>
+        </div>
+        </form>
+
+                <h1 id="website-assistant">Website assistant</h1>
+
+    <p><strong>The customer chat now knows where the user is, can set the listing filters, and has a property card.</strong></p>
+<ul>
+<li><strong>Page context</strong> — <code>POST /api/chatbot/message</code> takes an optional <code>page</code> (<code>type</code>, <code>slug</code> on a property screen, <code>title</code>, <code>filters</code> on the listing screen), so "is this one a good deal?" works.</li>
+<li><strong>Search → listing screen</strong> — the reply has <code>listing_query</code> (listing filters: <code>listing_type</code>, <code>location</code>, <code>property_type</code>, <code>bedrooms</code>, <code>min_price</code>, <code>max_price</code>, <code>min_sqft</code>, <code>furnishing</code>, …). <code>open_listing: true</code> = open the listing screen with those filters. Then <code>POST /api/chatbot/assist</code> with <code>filters_applied</code>.</li>
+<li><strong>"Why this one" card</strong> on Property Details → <code>GET /api/chatbot/highlights/{slug}</code>. <code>source: ai</code> has <code>teaser</code> + <code>points</code>; <code>source: rules</code> has none — word <code>headline</code> / <code>signals</code> / <code>stats</code> yourself.</li>
+<li><strong>Activity</strong> — <code>POST /api/chatbot/assist</code> records what the assistant did (<code>filters_applied</code>, <code>highlights_opened</code>, <code>section_opened</code>, <code>page_opened</code>, <code>viewing_requested</code>, <code>tour_started</code>, <code>walkthrough_played</code>); the agent sees it as <strong>"AI assistant helped"</strong> (<code>ai_assist</code>) on Lead Insights.</li>
+<li><code>navigate</code> in the chat reply is for the website's guided tours (it needs <code>page.site_pages</code> / <code>page.sections</code>, which the app does not send) — the app can ignore it.</li>
+</ul>
+<p>No other chat endpoint changed.</p>
+
+                        <h2 id="website-assistant-chat">Chat</h2>
+                                                    <h2 id="website-assistant-POSTapi-chatbot-message">Send a message</h2>
+
+<p>
+</p>
+
+<p>Ask the AI assistant. The reply may include matching property cards. Limited to 8
+messages/minute and 150/day per IP.</p>
+
+<span id="example-requests-POSTapi-chatbot-message">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "https://mw.realty.mightywarnersdemo.com/api/chatbot/message" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}" \
+    --data "{
+    \"message\": \"Show me 2 bedroom apartments in Dubai Marina under 2M\",
+    \"lang\": \"en\",
+    \"language\": \"ar\",
+    \"page\": {
+        \"type\": \"property\",
+        \"slug\": \"virella-2\"
+    }
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/chatbot/message"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+let body = {
+    "message": "Show me 2 bedroom apartments in Dubai Marina under 2M",
+    "lang": "en",
+    "language": "ar",
+    "page": {
+        "type": "property",
+        "slug": "virella-2"
+    }
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-chatbot-message">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;reply&quot;: &quot;Here are some 2-bedroom apartments in Dubai Marina:&quot;,
+    &quot;properties&quot;: [
+        {
+            &quot;id&quot;: 111,
+            &quot;slug&quot;: &quot;virella-2&quot;,
+            &quot;image&quot;: &quot;https://.../photo.jpg&quot;,
+            &quot;match&quot;: {
+                &quot;score&quot;: 92,
+                &quot;reasons&quot;: [
+                    &quot;Within budget&quot;,
+                    &quot;2 bedrooms&quot;,
+                    &quot;Near school&quot;
+                ],
+                &quot;misses&quot;: []
+            },
+            &quot;...&quot;: &quot;same card shape as GET /api/properties&quot;
+        }
+    ],
+    &quot;pagination&quot;: {
+        &quot;current_page&quot;: 1,
+        &quot;last_page&quot;: 1,
+        &quot;total&quot;: 6
+    },
+    &quot;requirements&quot;: {
+        &quot;location&quot;: &quot;Dubai Marina&quot;,
+        &quot;bedrooms&quot;: &quot;2&quot;,
+        &quot;max_price&quot;: 2000000,
+        &quot;nearby&quot;: [
+            &quot;school&quot;
+        ],
+        &quot;purpose&quot;: &quot;invest&quot;
+    },
+    &quot;error&quot;: false,
+    &quot;conversation_id&quot;: 44,
+    &quot;details_required&quot;: false
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, Guest must share details first):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;details_required&quot;: true,
+    &quot;message&quot;: &quot;Please share your details to keep chatting.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-chatbot-message" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-chatbot-message"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-chatbot-message"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-chatbot-message" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-chatbot-message">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-chatbot-message" data-method="POST"
+      data-path="api/chatbot/message"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-chatbot-message', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-chatbot-message"
+                    onclick="tryItOut('POSTapi-chatbot-message');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-chatbot-message"
+                    onclick="cancelTryOut('POSTapi-chatbot-message');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-chatbot-message"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/chatbot/message</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-chatbot-message"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-chatbot-message"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="POSTapi-chatbot-message"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>message</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="message"                data-endpoint="POSTapi-chatbot-message"
+               value="Show me 2 bedroom apartments in Dubai Marina under 2M"
+               data-component="body">
+    <br>
+<p>Example: <code>Show me 2 bedroom apartments in Dubai Marina under 2M</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>conversation_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="conversation_id"                data-endpoint="POSTapi-chatbot-message"
+               value=""
+               data-component="body">
+    <br>
+<p>From open chat / share details.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>lang</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="lang"                data-endpoint="POSTapi-chatbot-message"
+               value="en"
+               data-component="body">
+    <br>
+<p>Website language — the listing text on the cards. Example: <code>en</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>language</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="language"                data-endpoint="POSTapi-chatbot-message"
+               value="ar"
+               data-component="body">
+    <br>
+<p>Chat language the user picked (a <code>languages</code> code from Open chat) — the assistant replies in it whatever language the message is in. Example: <code>ar</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>page</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+<br>
+<p>Where the user is in the app/website, so "this property" questions and page-specific help work.</p>
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>type</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="page.type"                data-endpoint="POSTapi-chatbot-message"
+               value="property"
+               data-component="body">
+    <br>
+<p>One of: home, listing, map, property, commercial, agents, agent, agencies, agency, calculator, market_insights, compare, blog, contact, other. Example: <code>property</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>slug</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="page.slug"                data-endpoint="POSTapi-chatbot-message"
+               value="virella-2"
+               data-component="body">
+    <br>
+<p>On a property page: the listing slug. Example: <code>virella-2</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>filters</code></b>&nbsp;&nbsp;
+<small>object</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="page.filters"                data-endpoint="POSTapi-chatbot-message"
+               value=""
+               data-component="body">
+    <br>
+<p>On the listing page: the filters it shows (its URL query keys). </p>
+<p><code>page.site_pages</code> ([{path, title}], the website's pages) and <code>page.sections</code> ([{key, label}], parts of the
+current screen) make the assistant a guide: then a reply may carry <code>navigate</code> ({path} to open a page,
+or {section} to point at part of the current one) — the assistant's own words are in <code>reply</code>.</p>
+<p>When a search runs, <code>listing_query</code> is that search as listing-page filters (the same query keys as
+the /properties page: listing_type, location, property_type, bedrooms, min_price, …) — apply them to
+the listing screen. <code>open_listing: true</code> means the user asked to see the results there.</p>
+<p>The buyer can describe what they want in their own words (budget, area, near schools,
+rental income, commute, …): <code>requirements</code> is everything captured so far in this
+conversation, and the cards are ranked against it — each has <code>match</code> with a 0-100 <code>score</code>
+(null when there's nothing to score on), <code>reasons</code> and <code>misses</code>.</p>
+                    </div>
+                                    </details>
+        </div>
+        </form>
+
+                                <h2 id="website-assistant-property-details">Property Details</h2>
+                                                    <h2 id="website-assistant-GETapi-chatbot-highlights--slug-">Property highlights</h2>
+
+<p>
+</p>
+
+<p>The assistant's "why this one" card for a property page: the automated market verdict
+(<code>headline</code>, <code>signals</code> — same keys as the Market &amp; investment insights endpoint), key <code>stats</code>
+(price vs market %, estimated gross yield, 1-year price change, buyer demand level) and, when
+AI is available, <code>teaser</code> (one inviting line) and <code>points</code> (up to 3 highlights) written in the
+chat <code>language</code> from those facts only. <code>source</code> is <code>ai</code> or <code>rules</code> (word the signals yourself).
+Cached per listing and language. Free — no lead details needed.</p>
+
+<span id="example-requests-GETapi-chatbot-highlights--slug-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "https://mw.realty.mightywarnersdemo.com/api/chatbot/highlights/virella-2?language=en&amp;lang=en" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}" \
+    --data "{
+    \"language\": \"bngzmi\",
+    \"lang\": \"y\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/chatbot/highlights/virella-2"
+);
+
+const params = {
+    "language": "en",
+    "lang": "en",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+let body = {
+    "language": "bngzmi",
+    "lang": "y"
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-chatbot-highlights--slug-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;slug&quot;: &quot;virella-2&quot;,
+    &quot;purpose&quot;: &quot;sale&quot;,
+    &quot;headline&quot;: {
+        &quot;key&quot;: &quot;below_market&quot;,
+        &quot;tone&quot;: &quot;positive&quot;
+    },
+    &quot;signals&quot;: [
+        {
+            &quot;key&quot;: &quot;below_market&quot;,
+            &quot;tone&quot;: &quot;positive&quot;,
+            &quot;value&quot;: 8
+        }
+    ],
+    &quot;stats&quot;: {
+        &quot;price_vs_market_pct&quot;: -8.2,
+        &quot;gross_yield_pct&quot;: 6.4,
+        &quot;demand_level&quot;: &quot;high&quot;,
+        &quot;area&quot;: &quot;Dubai Marina&quot;
+    },
+    &quot;source&quot;: &quot;ai&quot;,
+    &quot;teaser&quot;: &quot;Priced about 8% under similar Marina flats &mdash; want the details?&quot;,
+    &quot;points&quot;: [
+        &quot;Est. 6.4% gross rental yield&quot;,
+        &quot;High buyer demand in Dubai Marina&quot;,
+        &quot;Sea view with private balcony&quot;
+    ]
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Not found&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-chatbot-highlights--slug-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-chatbot-highlights--slug-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-chatbot-highlights--slug-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-chatbot-highlights--slug-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-chatbot-highlights--slug-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-chatbot-highlights--slug-" data-method="GET"
+      data-path="api/chatbot/highlights/{slug}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-chatbot-highlights--slug-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-chatbot-highlights--slug-"
+                    onclick="tryItOut('GETapi-chatbot-highlights--slug-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-chatbot-highlights--slug-"
+                    onclick="cancelTryOut('GETapi-chatbot-highlights--slug-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-chatbot-highlights--slug-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/chatbot/highlights/{slug}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-chatbot-highlights--slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-chatbot-highlights--slug-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="GETapi-chatbot-highlights--slug-"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>slug</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="slug"                data-endpoint="GETapi-chatbot-highlights--slug-"
+               value="virella-2"
+               data-component="url">
+    <br>
+<p>Example: <code>virella-2</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>language</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="language"                data-endpoint="GETapi-chatbot-highlights--slug-"
+               value="en"
+               data-component="query">
+    <br>
+<p>Chat language code. Example: <code>en</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>lang</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="lang"                data-endpoint="GETapi-chatbot-highlights--slug-"
+               value="en"
+               data-component="query">
+    <br>
+<p>Website language (listing text). Example: <code>en</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>language</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="language"                data-endpoint="GETapi-chatbot-highlights--slug-"
+               value="bngzmi"
+               data-component="body">
+    <br>
+<p>Must not be greater than 10 characters. Example: <code>bngzmi</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>lang</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="lang"                data-endpoint="GETapi-chatbot-highlights--slug-"
+               value="y"
+               data-component="body">
+    <br>
+<p>Must not be greater than 5 characters. Example: <code>y</code></p>
+        </div>
+        </form>
+
+                                <h2 id="website-assistant-activity">Activity</h2>
+                                                    <h2 id="website-assistant-POSTapi-chatbot-assist">Assistant action (activity)</h2>
+
+<p>
+</p>
+
+<p>Records something the assistant did for the user on the page — applied a search to the listing
+screen, opened a property's highlights, jumped to a section, started a viewing request — on
+their website activity (Lead Insights), so the agent sees what they were looking for.</p>
+
+<span id="example-requests-POSTapi-chatbot-assist">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "https://mw.realty.mightywarnersdemo.com/api/chatbot/assist" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --header "X-Device-Id: {DEVICE_ID}" \
+    --data "{
+    \"action\": \"filters_applied\",
+    \"title\": \"2 bed apartment · Dubai Marina · under AED 2,000,000\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "https://mw.realty.mightywarnersdemo.com/api/chatbot/assist"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "X-Device-Id": "{DEVICE_ID}",
+};
+
+let body = {
+    "action": "filters_applied",
+    "title": "2 bed apartment · Dubai Marina · under AED 2,000,000"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-chatbot-assist">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;ok&quot;: true
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-chatbot-assist" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-chatbot-assist"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-chatbot-assist"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-chatbot-assist" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-chatbot-assist">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-chatbot-assist" data-method="POST"
+      data-path="api/chatbot/assist"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-chatbot-assist', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-chatbot-assist"
+                    onclick="tryItOut('POSTapi-chatbot-assist');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-chatbot-assist"
+                    onclick="cancelTryOut('POSTapi-chatbot-assist');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-chatbot-assist"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/chatbot/assist</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-chatbot-assist"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-chatbot-assist"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>X-Device-Id</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="X-Device-Id"                data-endpoint="POSTapi-chatbot-assist"
+               value="{DEVICE_ID}"
+               data-component="header">
+    <br>
+<p>Example: <code>{DEVICE_ID}</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>action</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="action"                data-endpoint="POSTapi-chatbot-assist"
+               value="filters_applied"
+               data-component="body">
+    <br>
+<p>filters_applied, highlights_opened, section_opened, page_opened, viewing_requested, tour_started or walkthrough_played. Example: <code>filters_applied</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>title</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="title"                data-endpoint="POSTapi-chatbot-assist"
+               value="2 bed apartment · Dubai Marina · under AED 2,000,000"
+               data-component="body">
+    <br>
+<p>Short description. Example: <code>2 bed apartment · Dubai Marina · under AED 2,000,000</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>url</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="url"                data-endpoint="POSTapi-chatbot-assist"
+               value=""
+               data-component="body">
+    <br>
+<p>The page it happened on.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>property_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="property_id"                data-endpoint="POSTapi-chatbot-assist"
+               value=""
+               data-component="body">
+    <br>
+<p>On a property page.</p>
+        </div>
+        </form>
+
+            
+
+        
+    </div>
+    <div class="dark-box">
+                    <div class="lang-selector">
+                                                        <button type="button" class="lang-button" data-language-name="bash">bash</button>
+                                                        <button type="button" class="lang-button" data-language-name="javascript">javascript</button>
+                            </div>
+            </div>
+</div>
+</body>
+</html>

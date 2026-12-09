@@ -1,6 +1,6 @@
 {
-  "_AdBlock-DAHxEcS6.js": {
-    "file": "assets/AdBlock-DAHxEcS6.js",
+  "_AdBlock-DDx4IWOv.js": {
+    "file": "assets/AdBlock-DDx4IWOv.js",
     "name": "AdBlock",
     "imports": [
       "resources/js/app.js",
@@ -24,12 +24,12 @@
       "resources/js/crm/main.js"
     ]
   },
-  "_BlogDetails-fN2u58Gp.js": {
-    "file": "assets/BlogDetails-fN2u58Gp.js",
+  "_BlogDetails-BkAbmkxi.js": {
+    "file": "assets/BlogDetails-BkAbmkxi.js",
     "name": "BlogDetails",
     "isDynamicEntry": true,
     "imports": [
-      "_AdBlock-DAHxEcS6.js",
+      "_AdBlock-DDx4IWOv.js",
       "_useVoiceRecorder-Cd5SNfqf.js",
       "resources/js/app.js"
     ]
@@ -41,8 +41,8 @@
       "_useVoiceRecorder-Cd5SNfqf.js"
     ]
   },
-  "_CompareToggle-CIoHviRh.js": {
-    "file": "assets/CompareToggle-CIoHviRh.js",
+  "_CompareToggle-_4SqWcRi.js": {
+    "file": "assets/CompareToggle-_4SqWcRi.js",
     "name": "CompareToggle",
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
@@ -77,11 +77,11 @@
       "_useVoiceRecorder-Cd5SNfqf.js"
     ]
   },
-  "_EmptyState-CxekPcgT.js": {
-    "file": "assets/EmptyState-CxekPcgT.js",
+  "_EmptyState-CDQSLnTl.js": {
+    "file": "assets/EmptyState-CDQSLnTl.js",
     "name": "EmptyState",
     "imports": [
-      "_LocationAutocomplete-B4CpMyEr.js",
+      "_LocationAutocomplete-B5sx94-h.js",
       "_useVoiceRecorder-Cd5SNfqf.js",
       "resources/js/app.js"
     ]
@@ -104,8 +104,8 @@
       "_useVoiceRecorder-Cd5SNfqf.js"
     ]
   },
-  "_LocationAutocomplete-B4CpMyEr.js": {
-    "file": "assets/LocationAutocomplete-B4CpMyEr.js",
+  "_LocationAutocomplete-B5sx94-h.js": {
+    "file": "assets/LocationAutocomplete-B5sx94-h.js",
     "name": "LocationAutocomplete",
     "imports": [
       "__plugin-vue_export-helper-DlAUqK2U.js",
@@ -124,8 +124,8 @@
     "file": "assets/MarkerCluster-hTRphxZi.css",
     "src": "_MarkerCluster-hTRphxZi.css"
   },
-  "_MortgageCalculator-DsT4nHXo.js": {
-    "file": "assets/MortgageCalculator-DsT4nHXo.js",
+  "_MortgageCalculator-D2CEI4gR.js": {
+    "file": "assets/MortgageCalculator-D2CEI4gR.js",
     "name": "MortgageCalculator",
     "imports": [
       "resources/js/app.js",
@@ -170,8 +170,8 @@
       "_useVoiceRecorder-Cd5SNfqf.js"
     ]
   },
-  "_ProfileRequestForm-j79YCNyR.js": {
-    "file": "assets/ProfileRequestForm-j79YCNyR.js",
+  "_ProfileRequestForm-BsOjaTCo.js": {
+    "file": "assets/ProfileRequestForm-BsOjaTCo.js",
     "name": "ProfileRequestForm",
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
@@ -247,11 +247,11 @@
     "file": "assets/WithAdSidebar-CyYotk6V.css",
     "src": "_WithAdSidebar-CyYotk6V.css"
   },
-  "_WithAdSidebar-DYue443E.js": {
-    "file": "assets/WithAdSidebar-DYue443E.js",
+  "_WithAdSidebar-X6PKgX7U.js": {
+    "file": "assets/WithAdSidebar-X6PKgX7U.js",
     "name": "WithAdSidebar",
     "imports": [
-      "_AdBlock-DAHxEcS6.js",
+      "_AdBlock-DDx4IWOv.js",
       "_useVoiceRecorder-Cd5SNfqf.js"
     ],
     "css": [
@@ -338,8 +338,8 @@
       "_useReducedMotion-Ct93YsFB.js"
     ]
   },
-  "_useCalculatorLead-CHwLPN5V.js": {
-    "file": "assets/useCalculatorLead-CHwLPN5V.js",
+  "_useCalculatorLead-DtA32z04.js": {
+    "file": "assets/useCalculatorLead-DtA32z04.js",
     "name": "useCalculatorLead",
     "imports": [
       "resources/js/app.js",
@@ -347,8 +347,8 @@
       "_useVoiceRecorder-Cd5SNfqf.js"
     ]
   },
-  "_useCareers-1eeZ06WW.js": {
-    "file": "assets/useCareers-1eeZ06WW.js",
+  "_useCareers-BZKubcE5.js": {
+    "file": "assets/useCareers-BZKubcE5.js",
     "name": "useCareers",
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
@@ -367,8 +367,8 @@
       "_useVoiceRecorder-Cd5SNfqf.js"
     ]
   },
-  "_useMarketInsights-DbrsNlqk.js": {
-    "file": "assets/useMarketInsights-DbrsNlqk.js",
+  "_useMarketInsights-DTV9oBUc.js": {
+    "file": "assets/useMarketInsights-DTV9oBUc.js",
     "name": "useMarketInsights",
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
@@ -468,7 +468,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BrZ4QW4a.js",
+    "file": "assets/app-RX5uOKxh.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -486,7 +486,7 @@
       "resources/js/pages/Agencies.vue",
       "resources/js/pages/AgencyDetails.vue",
       "resources/js/pages/Blogs.vue",
-      "_BlogDetails-fN2u58Gp.js",
+      "_BlogDetails-BkAbmkxi.js",
       "resources/js/pages/MarketInsights.vue",
       "resources/js/pages/MarketInsightDetails.vue",
       "resources/js/pages/Careers.vue",
@@ -523,7 +523,7 @@
     ]
   },
   "resources/js/components/PropertyMap.vue": {
-    "file": "assets/PropertyMap-DJM8h5uf.js",
+    "file": "assets/PropertyMap-CQif0ctz.js",
     "name": "PropertyMap",
     "src": "resources/js/components/PropertyMap.vue",
     "isDynamicEntry": true,
@@ -1329,7 +1329,7 @@
     ]
   },
   "resources/js/pages/About.vue": {
-    "file": "assets/About-C71Br386.js",
+    "file": "assets/About-Cg4zMaBV.js",
     "name": "About",
     "src": "resources/js/pages/About.vue",
     "isDynamicEntry": true,
@@ -1340,78 +1340,78 @@
     ]
   },
   "resources/js/pages/Agencies.vue": {
-    "file": "assets/Agencies-C7yw4J8E.js",
+    "file": "assets/Agencies-Ch03ztBH.js",
     "name": "Agencies",
     "src": "resources/js/pages/Agencies.vue",
     "isDynamicEntry": true,
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
-      "_WithAdSidebar-DYue443E.js",
+      "_WithAdSidebar-X6PKgX7U.js",
       "resources/js/app.js",
-      "_AdBlock-DAHxEcS6.js",
+      "_AdBlock-DDx4IWOv.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_PhoneInput-CcVDKnRP.js"
     ]
   },
   "resources/js/pages/AgencyDetails.vue": {
-    "file": "assets/AgencyDetails-BIiSmUIo.js",
+    "file": "assets/AgencyDetails-NELEXYxt.js",
     "name": "AgencyDetails",
     "src": "resources/js/pages/AgencyDetails.vue",
     "isDynamicEntry": true,
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
-      "_AdBlock-DAHxEcS6.js",
+      "_AdBlock-DDx4IWOv.js",
       "resources/js/app.js",
-      "_ProfileRequestForm-j79YCNyR.js",
+      "_ProfileRequestForm-BsOjaTCo.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_PhoneInput-CcVDKnRP.js"
     ]
   },
   "resources/js/pages/AgentDetails.vue": {
-    "file": "assets/AgentDetails-Bm0oOWys.js",
+    "file": "assets/AgentDetails-CETpu-JY.js",
     "name": "AgentDetails",
     "src": "resources/js/pages/AgentDetails.vue",
     "isDynamicEntry": true,
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
-      "_AdBlock-DAHxEcS6.js",
+      "_AdBlock-DDx4IWOv.js",
       "resources/js/app.js",
-      "_ProfileRequestForm-j79YCNyR.js",
+      "_ProfileRequestForm-BsOjaTCo.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_PhoneInput-CcVDKnRP.js"
     ]
   },
   "resources/js/pages/Agents.vue": {
-    "file": "assets/Agents-BtGiYGiS.js",
+    "file": "assets/Agents-xCFYpQr6.js",
     "name": "Agents",
     "src": "resources/js/pages/Agents.vue",
     "isDynamicEntry": true,
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
-      "_WithAdSidebar-DYue443E.js",
+      "_WithAdSidebar-X6PKgX7U.js",
       "resources/js/app.js",
-      "_AdBlock-DAHxEcS6.js",
+      "_AdBlock-DDx4IWOv.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_PhoneInput-CcVDKnRP.js"
     ]
   },
   "resources/js/pages/Blogs.vue": {
-    "file": "assets/Blogs-BF0kB_0B.js",
+    "file": "assets/Blogs-B_ZbRLI7.js",
     "name": "Blogs",
     "src": "resources/js/pages/Blogs.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_WithAdSidebar-DYue443E.js",
+      "_WithAdSidebar-X6PKgX7U.js",
       "_usePageWindow-CDOsB1Tu.js",
       "resources/js/app.js",
       "_useVoiceRecorder-Cd5SNfqf.js",
-      "_AdBlock-DAHxEcS6.js",
+      "_AdBlock-DDx4IWOv.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_PhoneInput-CcVDKnRP.js"
     ]
   },
   "resources/js/pages/Calculator.vue": {
-    "file": "assets/Calculator-Bk1ovKjd.js",
+    "file": "assets/Calculator-Ds-A0j9S.js",
     "name": "Calculator",
     "src": "resources/js/pages/Calculator.vue",
     "isDynamicEntry": true,
@@ -1419,9 +1419,9 @@
       "_useVoiceRecorder-Cd5SNfqf.js",
       "resources/js/app.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_MortgageCalculator-DsT4nHXo.js",
+      "_MortgageCalculator-D2CEI4gR.js",
       "_PhoneInput-CcVDKnRP.js",
-      "_useCalculatorLead-CHwLPN5V.js"
+      "_useCalculatorLead-DtA32z04.js"
     ],
     "css": [
       "assets/Calculator-BleuVyDs.css",
@@ -1429,42 +1429,42 @@
     ]
   },
   "resources/js/pages/CareerDetails.vue": {
-    "file": "assets/CareerDetails-DJsSQxAm.js",
+    "file": "assets/CareerDetails-hsj0fE39.js",
     "name": "CareerDetails",
     "src": "resources/js/pages/CareerDetails.vue",
     "isDynamicEntry": true,
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
-      "_useCareers-1eeZ06WW.js",
+      "_useCareers-BZKubcE5.js",
       "resources/js/app.js",
       "_PhoneInput-CcVDKnRP.js"
     ]
   },
   "resources/js/pages/Careers.vue": {
-    "file": "assets/Careers-BOxbsrVj.js",
+    "file": "assets/Careers-DZF_7BTj.js",
     "name": "Careers",
     "src": "resources/js/pages/Careers.vue",
     "isDynamicEntry": true,
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
-      "_useCareers-1eeZ06WW.js",
+      "_useCareers-BZKubcE5.js",
       "resources/js/app.js",
       "_PhoneInput-CcVDKnRP.js"
     ]
   },
   "resources/js/pages/Commercial.vue": {
-    "file": "assets/Commercial-BuZVfto9.js",
+    "file": "assets/Commercial-DzM486pn.js",
     "name": "Commercial",
     "src": "resources/js/pages/Commercial.vue",
     "isDynamicEntry": true,
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
-      "_LocationAutocomplete-B4CpMyEr.js",
-      "_AdBlock-DAHxEcS6.js",
+      "_LocationAutocomplete-B5sx94-h.js",
+      "_AdBlock-DDx4IWOv.js",
       "_usePageWindow-CDOsB1Tu.js",
       "resources/js/app.js",
-      "_EmptyState-CxekPcgT.js",
-      "_CompareToggle-CIoHviRh.js",
+      "_EmptyState-CDQSLnTl.js",
+      "_CompareToggle-_4SqWcRi.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_PhoneInput-CcVDKnRP.js"
     ],
@@ -1473,14 +1473,14 @@
     ]
   },
   "resources/js/pages/Compare.vue": {
-    "file": "assets/Compare-DS0eCwsC.js",
+    "file": "assets/Compare-oajZf13B.js",
     "name": "Compare",
     "src": "resources/js/pages/Compare.vue",
     "isDynamicEntry": true,
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
       "resources/js/app.js",
-      "_useCalculatorLead-CHwLPN5V.js",
+      "_useCalculatorLead-DtA32z04.js",
       "_PhoneInput-CcVDKnRP.js"
     ],
     "css": [
@@ -1488,7 +1488,7 @@
     ]
   },
   "resources/js/pages/Contact.vue": {
-    "file": "assets/Contact-Dut2jztL.js",
+    "file": "assets/Contact-iCMdbBwu.js",
     "name": "Contact",
     "src": "resources/js/pages/Contact.vue",
     "isDynamicEntry": true,
@@ -1499,7 +1499,7 @@
     ]
   },
   "resources/js/pages/ForgotPassword.vue": {
-    "file": "assets/ForgotPassword-CdubIkd1.js",
+    "file": "assets/ForgotPassword-vr_LQWIe.js",
     "name": "ForgotPassword",
     "src": "resources/js/pages/ForgotPassword.vue",
     "isDynamicEntry": true,
@@ -1514,38 +1514,38 @@
     ]
   },
   "resources/js/pages/Home.vue": {
-    "file": "assets/Home-bxdbnXBT.js",
+    "file": "assets/Home-DWOXiM9j.js",
     "name": "Home",
     "src": "resources/js/pages/Home.vue",
     "isDynamicEntry": true,
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
-      "_LocationAutocomplete-B4CpMyEr.js",
+      "_LocationAutocomplete-B5sx94-h.js",
       "resources/js/app.js",
-      "_AdBlock-DAHxEcS6.js",
+      "_AdBlock-DDx4IWOv.js",
       "_PhoneInput-CcVDKnRP.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/pages/LandingOrNotFound.vue": {
-    "file": "assets/LandingOrNotFound-DPbB-rEd.js",
+    "file": "assets/LandingOrNotFound-AYq-Q-mf.js",
     "name": "LandingOrNotFound",
     "src": "resources/js/pages/LandingOrNotFound.vue",
     "isDynamicEntry": true,
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
-      "_BlogDetails-fN2u58Gp.js",
+      "_BlogDetails-BkAbmkxi.js",
       "resources/js/app.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_AdBlock-DAHxEcS6.js",
+      "_AdBlock-DDx4IWOv.js",
       "_PhoneInput-CcVDKnRP.js"
     ],
     "css": [
-      "assets/LandingOrNotFound-BFvXy2FZ.css"
+      "assets/LandingOrNotFound-3yUXfrDF.css"
     ]
   },
   "resources/js/pages/LegalPage.vue": {
-    "file": "assets/LegalPage-tdtHLDmq.js",
+    "file": "assets/LegalPage-D5_LZScU.js",
     "name": "LegalPage",
     "src": "resources/js/pages/LegalPage.vue",
     "isDynamicEntry": true,
@@ -1556,7 +1556,7 @@
     ]
   },
   "resources/js/pages/Login.vue": {
-    "file": "assets/Login-CZqLdD22.js",
+    "file": "assets/Login-rI11dwyW.js",
     "name": "Login",
     "src": "resources/js/pages/Login.vue",
     "isDynamicEntry": true,
@@ -1571,37 +1571,37 @@
     ]
   },
   "resources/js/pages/MarketInsightDetails.vue": {
-    "file": "assets/MarketInsightDetails-Bhlibz71.js",
+    "file": "assets/MarketInsightDetails-CPiHT9Mr.js",
     "name": "MarketInsightDetails",
     "src": "resources/js/pages/MarketInsightDetails.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_AdBlock-DAHxEcS6.js",
+      "_AdBlock-DDx4IWOv.js",
       "_useVoiceRecorder-Cd5SNfqf.js",
-      "_useMarketInsights-DbrsNlqk.js",
+      "_useMarketInsights-DTV9oBUc.js",
       "resources/js/app.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_PhoneInput-CcVDKnRP.js"
     ]
   },
   "resources/js/pages/MarketInsights.vue": {
-    "file": "assets/MarketInsights-EJU9yrXM.js",
+    "file": "assets/MarketInsights-DRwApv8K.js",
     "name": "MarketInsights",
     "src": "resources/js/pages/MarketInsights.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_WithAdSidebar-DYue443E.js",
+      "_WithAdSidebar-X6PKgX7U.js",
       "_usePageWindow-CDOsB1Tu.js",
       "_useVoiceRecorder-Cd5SNfqf.js",
-      "_useMarketInsights-DbrsNlqk.js",
+      "_useMarketInsights-DTV9oBUc.js",
       "resources/js/app.js",
-      "_AdBlock-DAHxEcS6.js",
+      "_AdBlock-DDx4IWOv.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_PhoneInput-CcVDKnRP.js"
     ]
   },
   "resources/js/pages/Profile.vue": {
-    "file": "assets/Profile-mFo725bX.js",
+    "file": "assets/Profile-Dvnh8u3L.js",
     "name": "Profile",
     "src": "resources/js/pages/Profile.vue",
     "isDynamicEntry": true,
@@ -1612,18 +1612,18 @@
     ]
   },
   "resources/js/pages/PropertiesDubai.vue": {
-    "file": "assets/PropertiesDubai-x3DUCFZj.js",
+    "file": "assets/PropertiesDubai-xgMC5Hc8.js",
     "name": "PropertiesDubai",
     "src": "resources/js/pages/PropertiesDubai.vue",
     "isDynamicEntry": true,
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
-      "_LocationAutocomplete-B4CpMyEr.js",
-      "_AdBlock-DAHxEcS6.js",
+      "_LocationAutocomplete-B5sx94-h.js",
+      "_AdBlock-DDx4IWOv.js",
       "_usePageWindow-CDOsB1Tu.js",
       "resources/js/app.js",
-      "_EmptyState-CxekPcgT.js",
-      "_CompareToggle-CIoHviRh.js",
+      "_EmptyState-CDQSLnTl.js",
+      "_CompareToggle-_4SqWcRi.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_PhoneInput-CcVDKnRP.js"
     ],
@@ -1635,18 +1635,18 @@
     ]
   },
   "resources/js/pages/PropertyDetails.vue": {
-    "file": "assets/PropertyDetails-DFm1mDjV.js",
+    "file": "assets/PropertyDetails-D96Tv6s2.js",
     "name": "PropertyDetails",
     "src": "resources/js/pages/PropertyDetails.vue",
     "isDynamicEntry": true,
     "imports": [
       "_useVoiceRecorder-Cd5SNfqf.js",
       "resources/js/app.js",
-      "_AdBlock-DAHxEcS6.js",
-      "_CompareToggle-CIoHviRh.js",
+      "_AdBlock-DDx4IWOv.js",
+      "_CompareToggle-_4SqWcRi.js",
       "_PhoneInput-CcVDKnRP.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_MortgageCalculator-DsT4nHXo.js"
+      "_MortgageCalculator-D2CEI4gR.js"
     ],
     "dynamicImports": [
       "_maplibre-gl-0YTIi8pk.js",
@@ -1666,7 +1666,7 @@
     ]
   },
   "resources/js/pages/PropertyWalkthrough.vue": {
-    "file": "assets/PropertyWalkthrough-VsjH_QQa.js",
+    "file": "assets/PropertyWalkthrough-CEl5t7Mx.js",
     "name": "PropertyWalkthrough",
     "src": "resources/js/pages/PropertyWalkthrough.vue",
     "isDynamicEntry": true,
@@ -1682,7 +1682,7 @@
     ]
   },
   "resources/js/pages/ResetPassword.vue": {
-    "file": "assets/ResetPassword-Ds1QIClM.js",
+    "file": "assets/ResetPassword-B4xSyf3K.js",
     "name": "ResetPassword",
     "src": "resources/js/pages/ResetPassword.vue",
     "isDynamicEntry": true,
@@ -1696,7 +1696,7 @@
     ]
   },
   "resources/js/pages/Signup.vue": {
-    "file": "assets/Signup-BYT_KDXe.js",
+    "file": "assets/Signup-Ce45agF2.js",
     "name": "Signup",
     "src": "resources/js/pages/Signup.vue",
     "isDynamicEntry": true,
@@ -1712,7 +1712,7 @@
     ]
   },
   "resources/js/pages/ThankYou.vue": {
-    "file": "assets/ThankYou-NZvrziz2.js",
+    "file": "assets/ThankYou-CeCnv2jr.js",
     "name": "ThankYou",
     "src": "resources/js/pages/ThankYou.vue",
     "isDynamicEntry": true,
@@ -1723,11 +1723,11 @@
       "_PhoneInput-CcVDKnRP.js"
     ],
     "css": [
-      "assets/ThankYou-BoUkS1Ug.css"
+      "assets/ThankYou-CBNv_J_-.css"
     ]
   },
   "resources/js/pages/VerifyOtp.vue": {
-    "file": "assets/VerifyOtp-C3y-j3BB.js",
+    "file": "assets/VerifyOtp-t4uYUH_M.js",
     "name": "VerifyOtp",
     "src": "resources/js/pages/VerifyOtp.vue",
     "isDynamicEntry": true,

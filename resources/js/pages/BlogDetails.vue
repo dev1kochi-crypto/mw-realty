@@ -65,7 +65,7 @@ const nextPost = computed(() => blogPost.value?.next || null);
             <div class="container-ctn">
                 <div class="mw-blog-details__layout">
 
-                    <article class="mw-blog-details__main">
+                    <article class="mw-blog-details__main" v-ai-guide="{ key: 'blog-article', order: 10, label: t('assistant_guide.targets.blog_article', 'The article.') }">
                         <div v-if="post.cover_image_url" class="mw-blog-details__cover">
                             <img :src="post.cover_image_url" :alt="post.cover_image_alt || post.title">
                         </div>
@@ -88,7 +88,7 @@ const nextPost = computed(() => blogPost.value?.next || null);
 
                         <div class="mw-blog-details__content" v-html="post.content"></div>
 
-                        <div class="mw-blog-details__share">
+                        <div class="mw-blog-details__share" v-ai-guide="{ key: 'blog-share', order: 20, label: t('assistant_guide.targets.blog_share', 'Share this article.') }">
                             <span>{{ t('blog_details.share_label') }}</span>
                             <a href="#" :aria-label="t('blog_details.share_facebook_aria')"><img src="/frontend/assets/images/icons/social-facebook.svg" alt=""></a>
                             <a href="#" :aria-label="t('blog_details.share_twitter_aria')"><img src="/frontend/assets/images/icons/social-twitter.svg" alt=""></a>
@@ -128,7 +128,7 @@ const nextPost = computed(() => blogPost.value?.next || null);
                         </nav>
                     </article>
 
-                    <aside class="mw-blog-details__aside" data-sticky-sidebar>
+                    <aside class="mw-blog-details__aside" data-sticky-sidebar v-ai-guide="{ key: 'blog-aside', order: 30, label: t('assistant_guide.targets.blog_aside', 'More articles you may like.') }">
                         <div class="mw-blog-details__aside-panel">
                             <h3 class="mw-blog-details__aside-title">{{ t('blog_details.recent_blogs_title') }}</h3>
                             <div class="mw-blog-details__recent">

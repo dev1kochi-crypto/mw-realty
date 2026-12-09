@@ -499,7 +499,7 @@ function amenityOverflow(amenities) {
 
         <section class="mw-commercial-filter">
             <div class="container-ctn">
-                <form class="mw-commercial-filter__bar" role="search" @submit.prevent="submitSearch">
+                <form class="mw-commercial-filter__bar" role="search" v-ai-guide="{ key: 'commercial-filters', order: 10, label: t('assistant_guide.targets.commercial_filters', 'Filters: area, commercial property type, buy or rent, and price. Or tell me what you need and I will set them for you.') }" @submit.prevent="submitSearch">
                     <div v-if="hasFilter('location')" class="mw-commercial-filter__field" :class="{ 'is-filled': locationQuery || cityFilter || communityFilter }">
                         <label for="commercial-location">{{ adminText('location', 'label', t('commercial.filter_bar.location_label')) }}</label>
                         <LocationAutocomplete id="commercial-location" name="location" scope="commercial" v-model="locationInput" :placeholder="adminText('location', 'placeholder', t('commercial.filter_bar.location_placeholder'))" @select="onPlacePicked" @enter="submitSearch" />
@@ -532,7 +532,7 @@ function amenityOverflow(amenities) {
                             <li v-for="opt in categoryOptions" :key="opt.value || 'all'"><button type="button" :class="{ 'is-selected': opt.value === listingCategory }" data-dropdown-option @click="selectListingCategory(opt.value)">{{ opt.label }}</button></li>
                         </ul>
                     </div>
-                    <button type="button" class="mw-commercial-filter__filter-btn" :aria-label="t('commercial.filter_bar.more_filters_aria')" data-bs-toggle="offcanvas" data-bs-target="#commercial-filter-panel" aria-controls="commercial-filter-panel">
+                    <button type="button" class="mw-commercial-filter__filter-btn" v-ai-guide="{ key: 'commercial-more', order: 14, label: t('assistant_guide.targets.listing_more', 'More filters: size, amenities, furnishing and other details.') }" :aria-label="t('commercial.filter_bar.more_filters_aria')" data-bs-toggle="offcanvas" data-bs-target="#commercial-filter-panel" aria-controls="commercial-filter-panel">
                         <img src="/frontend/assets/images/icons/filter.svg" alt="" width="24" height="24">
                         <span v-if="panelFilterCount > 0" class="mw-commercial-filter__badge">{{ panelFilterCount }}</span>
                     </button>
@@ -547,7 +547,7 @@ function amenityOverflow(amenities) {
         <div v-if="pagination || mapView" class="mw-commercial-toolbar">
             <div class="container-ctn">
                 <div class="mw-commercial-filter__actions">
-                    <div class="mw-dubai-toolbar__views" role="group" :aria-label="t('properties_listing.toolbar.views_aria', 'View')">
+                    <div class="mw-dubai-toolbar__views" role="group" v-ai-guide="{ key: 'commercial-views', order: 20, label: t('assistant_guide.targets.listing_views', 'Switch between the list and the map to see where each property is.') }" :aria-label="t('properties_listing.toolbar.views_aria', 'View')">
                         <router-link to="/commercial" @click="carryToOtherView" class="mw-dubai-toolbar__view-btn" :class="{ 'is-active': !mapView }" :aria-label="t('properties_listing.toolbar.grid_view_aria', 'Grid view')" :aria-pressed="!mapView">
                             <img src="/frontend/assets/images/agencies/icon-grid-view.svg" alt="" width="24" height="24">
                         </router-link>
@@ -574,7 +574,7 @@ function amenityOverflow(amenities) {
                     <h2 class="mw-commercial__title">{{ commercialListing?.title || t('commercial.hero.default_title') }}</h2>
                     <p class="mw-commercial__count">{{ resultsText }}</p>
                 </div>
-                <div class="mw-commercial__grid">
+                <div class="mw-commercial__grid" v-ai-guide="{ key: 'commercial-results', order: 30, label: t('assistant_guide.targets.commercial_results', 'Offices, shops, warehouses and more. Tap one to see the details and contact the agent.') }">
 
                     <article v-for="property in properties" :key="property.slug" class="mw-commercial-card" data-reveal v-track-impression="property.id">
                         <div class="mw-projects__media" data-card-gallery role="link" tabindex="0" @click="$router.push(`/property-details/${property.slug}`)" @keydown.enter="$router.push(`/property-details/${property.slug}`)" style="cursor: pointer;">

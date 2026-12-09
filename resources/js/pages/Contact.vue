@@ -18,7 +18,7 @@
         <section class="mw-page-contact">
             <div class="container-ctn">
                 <div class="mw-page-contact__layout">
-                    <div class="mw-page-contact__form-col" data-reveal="left">
+                    <div class="mw-page-contact__form-col" data-reveal="left" v-ai-guide="{ key: 'contact-form', order: 10, label: t('assistant_guide.targets.contact_form', 'Send us a message and our team will get back to you.') }">
                         <h2 class="mw-about-title mw-page-contact__title">{{ title }}</h2>
                         <p class="mw-page-contact__lead">{{ description }}</p>
                         <form class="mw-page-contact__form" novalidate @submit.prevent="handleSubmit">
@@ -43,7 +43,7 @@
                         </form>
                     </div>
 
-                    <div class="mw-page-contact__info-col" data-reveal="right">
+                    <div class="mw-page-contact__info-col" data-reveal="right" v-ai-guide="{ key: 'contact-info', order: 20, label: t('assistant_guide.targets.contact_info', 'Our phone, email and office address.') }">
                         <div class="mw-page-contact__details">
                             <div class="mw-page-contact__item" v-if="address">
                                 <p class="mw-page-contact__label">{{ t('contact_page.info.office_address_label') }}</p>

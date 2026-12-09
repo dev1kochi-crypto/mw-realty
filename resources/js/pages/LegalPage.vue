@@ -47,7 +47,7 @@ watch(legalPage, () => {
             </nav>
         </section>
 
-        <section class="mw-terms">
+        <section class="mw-terms" v-ai-guide="{ key: 'legal-text', order: 10, label: t('assistant_guide.targets.legal_text', 'The full text of this policy.') }">
             <div class="container-ctn">
                 <div v-if="legalPage.content" class="mw-blog-details__content" data-reveal v-html="legalPage.content"></div>
                 <p v-else>{{ t('legal_page.unpublished_message') }}</p>

@@ -154,7 +154,7 @@ const showBuilders = computed(() => (builders.value?.items || []).length > 0);
             </nav>
         </section>
 
-        <section v-if="showAboutIntro" class="mw-about-intro">
+        <section v-if="showAboutIntro" class="mw-about-intro" v-ai-guide="{ key: 'about-intro', order: 10, label: t('assistant_guide.targets.about_intro', 'Who we are and what MW Realty does for buyers, renters and owners.') }">
             <div class="container-ctn">
                 <div class="mw-about-intro__grid">
                     <div class="mw-about-intro__sticky">
@@ -169,7 +169,7 @@ const showBuilders = computed(() => (builders.value?.items || []).length > 0);
             </div>
         </section>
 
-        <section v-if="showDirector || showSteps" class="mw-about-stack">
+        <section v-if="showDirector || showSteps" class="mw-about-stack" v-ai-guide="{ key: 'about-steps', order: 20, label: t('assistant_guide.targets.about_steps', 'A word from our director, and how we help you step by step.') }">
             <div v-if="showDirector" class="mw-about-director mw-about-pin">
                 <div class="container-ctn">
                     <div class="mw-about-director__media">
@@ -234,7 +234,7 @@ const showBuilders = computed(() => (builders.value?.items || []).length > 0);
         </section>
 
         <div class="mw-about-stack">
-            <section v-if="showWhyChooseUs" class="mw-about-why mw-about-pin">
+            <section v-if="showWhyChooseUs" class="mw-about-why mw-about-pin" v-ai-guide="{ key: 'about-why', order: 30, label: t('assistant_guide.targets.about_why', 'Why people choose MW Realty.') }">
                 <div class="container-ctn">
                     <h2 class="mw-about-title" data-reveal>{{ t('about.why_choose_us.heading') }}</h2>
                     <div class="mw-about-why__layout">
@@ -272,7 +272,7 @@ const showBuilders = computed(() => (builders.value?.items || []).length > 0);
                 </div>
             </section>
 
-            <section v-if="showBuilders" class="mw-about-builders">
+            <section v-if="showBuilders" class="mw-about-builders" v-ai-guide="{ key: 'about-builders', order: 40, label: t('assistant_guide.targets.about_builders', 'The developers we work with.') }">
                 <div class="container-ctn">
                     <div class="mw-about-builders__row">
                         <h2 class="mw-about-title" data-reveal>{{ buildersTitle }}</h2>
@@ -285,7 +285,7 @@ const showBuilders = computed(() => (builders.value?.items || []).length > 0);
                 </div>
             </section>
 
-            <section class="mw-about-news">
+            <section class="mw-about-news" v-ai-guide="{ key: 'about-news', order: 50, label: t('assistant_guide.targets.about_news', 'Subscribe for new listings and market news by email.') }">
                 <div class="container-ctn">
                     <div class="mw-about-news__row">
                         <div data-reveal>

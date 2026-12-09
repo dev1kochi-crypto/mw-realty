@@ -69,7 +69,7 @@ function agencyAria(template, name) {
         <section class="mw-agency-detail">
             <div class="container-ctn">
 
-                <article class="mw-agency-profile" data-reveal>
+                <article class="mw-agency-profile" data-reveal v-ai-guide="{ key: 'agency-profile', order: 10, label: t('assistant_guide.targets.agency_profile', 'The agency: its agents, how many properties it has for sale and rent, and where it works.') }">
                     <div class="mw-agency-profile__logo">
                         <img :src="agency.logo_url || '/frontend/assets/images/placeholders/agency.svg'" :alt="agency.name" width="176" height="166">
                     </div>
@@ -79,7 +79,7 @@ function agencyAria(template, name) {
 
                         <div class="mw-agency-profile__head">
                             <h2 class="mw-agency-profile__name">{{ agency.name }}</h2>
-                            <div class="mw-agency-profile__contacts">
+                            <div class="mw-agency-profile__contacts" v-ai-guide="{ key: 'agency-contact', order: 12, label: t('assistant_guide.targets.agency_contact', 'Call, email or WhatsApp the agency.') }">
                                 <a v-if="agency.phone" :href="`tel:${agency.phone}`" class="mw-agency-profile__icon-btn" :aria-label="agencyAria('agency_details.call_aria', agency.name)">
                                     <img src="/frontend/assets/images/icons/phone.svg" alt="" width="24" height="24">
                                 </a>
@@ -113,7 +113,7 @@ function agencyAria(template, name) {
                     </div>
                 </article>
 
-                <div v-if="agency.properties.length" class="mw-agency-panel" data-reveal>
+                <div v-if="agency.properties.length" class="mw-agency-panel" data-reveal v-ai-guide="{ key: 'agency-listings', order: 20, label: t('assistant_guide.targets.agency_listings', 'Properties listed by this agency. Tap one to see it.') }">
                     <div class="mw-agency-panel__head">
                         <h2 class="mw-agency-panel__title">{{ t('agency_details.listings_by', 'Listings by') }} {{ agency.name }} <span class="mw-agent-more__count">({{ agency.total_properties_count }})</span></h2>
                         <div class="mw-agency-panel__actions">
@@ -184,7 +184,7 @@ function agencyAria(template, name) {
                     </div>
                 </div>
 
-                <div v-if="agency.agents.length" class="mw-agency-panel" data-reveal>
+                <div v-if="agency.agents.length" class="mw-agency-panel" data-reveal v-ai-guide="{ key: 'agency-agents', order: 30, label: t('assistant_guide.targets.agency_agents', 'The agents who work here. Tap one to contact them.') }">
                     <div class="mw-agency-panel__head">
                         <h2 class="mw-agency-panel__title">{{ t('agency_details.agents_panel_title') }}</h2>
                         <div class="mw-agency-panel__actions">

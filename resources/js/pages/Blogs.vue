@@ -80,7 +80,7 @@ const pageNumbers = usePageWindow(currentPage, computed(() => pagination.value?.
             </nav>
         </section>
 
-        <section v-if="blogListing" class="mw-blog-filter">
+        <section v-if="blogListing" class="mw-blog-filter" v-ai-guide="{ key: 'blogs-filter', order: 10, label: t('assistant_guide.targets.blogs_filter', 'Pick a topic to see only those articles.') }">
             <div class="container-ctn">
                 <div class="mw-pill-tabs">
                     <button v-for="opt in pillOptions" :key="opt.key" type="button" data-tab :class="{ 'is-active': activeCategory === opt.key }" @click="selectCategory(opt.key)">{{ opt.label }}</button>
@@ -88,7 +88,7 @@ const pageNumbers = usePageWindow(currentPage, computed(() => pagination.value?.
             </div>
         </section>
 
-        <section class="mw-blog">
+        <section class="mw-blog" v-ai-guide="{ key: 'blogs-list', order: 20, label: t('assistant_guide.targets.blogs_list', 'Guides and news about buying, renting and living in the UAE. Tap one to read it.') }">
             <div class="container-ctn">
                 <div class="mw-blog__head">
                     <h2 class="mw-blog__title" data-reveal>{{ heading }}</h2>

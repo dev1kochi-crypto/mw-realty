@@ -103,7 +103,7 @@ const confetti = Array.from({ length: 22 }, (_, i) => {
 
 <template>
     <main>
-        <section class="ty">
+        <section class="ty" v-ai-guide="{ key: 'thank-you', order: 10, label: t('assistant_guide.targets.thank_you', 'Your message has reached us. Our team will contact you soon.') }">
             <div class="ty__orb ty__orb--red" aria-hidden="true"></div>
             <div class="ty__orb ty__orb--navy" aria-hidden="true"></div>
 

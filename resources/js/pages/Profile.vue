@@ -160,7 +160,7 @@ watch(dashboard, () => {
                             <p class="mw-dashboard__email">{{ dashboard.profile.email }}</p>
                         </div>
 
-                        <nav class="mw-dashboard__nav" data-tab-group data-filter-target="#dashboard-panels" :aria-label="t('profile.nav_aria')">
+                        <nav class="mw-dashboard__nav" data-tab-group data-filter-target="#dashboard-panels" v-ai-guide="{ key: 'profile-nav', order: 10, label: t('assistant_guide.targets.profile_nav', 'Your account: saved properties, saved searches and settings.') }" :aria-label="t('profile.nav_aria')">
                             <button v-for="(tab, index) in navTabs" :key="tab.filter" type="button" :class="{ 'is-active': index === 0 }" data-tab :data-filter="tab.filter">
                                 <img :src="`/frontend/assets/images/icons/${tab.icon}`" alt="">
                                 {{ tab.label }}
@@ -176,7 +176,7 @@ watch(dashboard, () => {
                         </form>
                     </aside>
 
-                    <div class="mw-dashboard__content" id="dashboard-panels">
+                    <div class="mw-dashboard__content" id="dashboard-panels" v-ai-guide="{ key: 'profile-panels', order: 20, label: t('assistant_guide.targets.profile_panels', 'The selected section of your account.') }">
 
                         <div class="mw-dashboard__panel" data-category="overview">
                             <h1 class="mw-dashboard__panel-title">{{ t('profile.overview.welcome_back') }}, {{ dashboard.profile.name }}</h1>

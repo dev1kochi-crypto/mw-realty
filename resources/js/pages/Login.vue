@@ -145,7 +145,7 @@ onMounted(() => {
                     <div class="mw-login-panel__photo">
                         <img src="/frontend/assets/images/login/panel-photo.png" :alt="t('login.photo_alt')">
                     </div>
-                    <div class="mw-login-panel__form" ref="panelFormEl">
+                    <div class="mw-login-panel__form" ref="panelFormEl" v-ai-guide="{ key: 'login-form', order: 10, label: t('assistant_guide.targets.login_form', 'Log in with your email and password, or with Google.') }">
                         <AuthGlassAmbient />
                         <form v-if="step !== 'credentials'" class="mw-login-form" @submit.prevent="submitChallenge">
                             <template v-if="step === 'email'">

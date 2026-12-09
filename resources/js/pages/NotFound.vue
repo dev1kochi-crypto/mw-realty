@@ -68,7 +68,7 @@ function submitSearch() {
                 </p>
                 <code v-if="route.fullPath !== '/'" class="nf__path">{{ requestedPath }}</code>
 
-                <form class="nf__search" role="search" @submit.prevent="submitSearch">
+                <form class="nf__search" role="search" v-ai-guide="{ key: 'not-found-search', order: 10, label: t('assistant_guide.targets.not_found_search', 'This page was not found. Search for a property or area here.') }" @submit.prevent="submitSearch">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
                     <input v-model="search" type="search" maxlength="120" :placeholder="t('not_found.search_placeholder', 'Search by city, community or building')" :aria-label="t('not_found.search_placeholder', 'Search by city, community or building')">
                     <button type="submit">{{ t('not_found.search_button', 'Search') }}</button>

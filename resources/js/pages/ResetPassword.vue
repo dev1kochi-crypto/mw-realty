@@ -97,7 +97,7 @@ onMounted(() => playAuthEntrance(panelFormEl.value));
                     <div class="mw-login-panel__photo">
                         <img src="/frontend/assets/images/login/panel-photo.png" :alt="t('reset_password.photo_alt')">
                     </div>
-                    <div class="mw-login-panel__form" ref="panelFormEl">
+                    <div class="mw-login-panel__form" ref="panelFormEl" v-ai-guide="{ key: 'reset-form', order: 10, label: t('assistant_guide.targets.reset_form', 'Choose your new password here.') }">
                         <AuthGlassAmbient />
 
                         <template v-if="linkInvalid">

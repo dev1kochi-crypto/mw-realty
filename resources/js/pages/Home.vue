@@ -574,7 +574,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
             </div>
         </section>
 
-        <section class="mw-partners" v-if="displayLogos.length">
+        <section class="mw-partners" v-if="displayLogos.length" v-ai-guide="{ key: 'home-partners', order: 20, label: t('assistant_guide.targets.home_partners', 'The developers and partners we work with.') }">
             <div class="mw-partners__slider">
                 <div class="mw-partners__track">
                     <div class="mw-partners__group">
@@ -587,7 +587,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
             </div>
         </section>
 
-        <section class="mw-projects mw-section" id="projects" v-if="showDevelopments">
+        <section class="mw-projects mw-section" id="projects" v-if="showDevelopments" v-ai-guide="{ key: 'home-projects', order: 22, label: t('assistant_guide.targets.home_projects', 'New projects: pick a city to see the latest developments there.') }">
             <div class="container-ctn">
                 <div class="mw-section-head">
                     <p class="mw-eyebrow">{{ projectsEyebrow }}</p>
@@ -820,7 +820,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
             </div>
         </section>
 
-        <section class="mw-luxury mw-section" id="luxury" v-if="restReady && showLuxury">
+        <section class="mw-luxury mw-section" id="luxury" v-if="restReady && showLuxury" v-ai-guide="{ key: 'home-luxury', order: 36, label: t('assistant_guide.targets.home_luxury', 'Luxury projects: browse them with the arrows and open one for the details.') }">
             <div class="mw-luxury__mark" aria-hidden="true">
                 <img src="/frontend/assets/images/home/luxury-logo.png" alt="">
             </div>
@@ -898,7 +898,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
             </div>
         </section>
 
-        <section class="mw-why-choose-us mw-section" id="why-choose-us" v-if="restReady && showWhyChooseUs">
+        <section class="mw-why-choose-us mw-section" id="why-choose-us" v-if="restReady && showWhyChooseUs" v-ai-guide="{ key: 'home-why', order: 38, label: t('assistant_guide.targets.home_why', 'Why people choose MW Realty.') }">
             <div class="container-ctn">
                 <div class="mw-why-choose-us__inner">
                     <div class="mw-why-choose-us__visual">
@@ -930,7 +930,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
             </div>
         </section>
 
-        <section class="mw-realty mw-section" id="realty-property" v-if="restReady && showRealty">
+        <section class="mw-realty mw-section" id="realty-property" v-if="restReady && showRealty" v-ai-guide="{ key: 'home-realty', order: 42, label: t('assistant_guide.targets.home_realty', 'Featured properties from MW Realty. Tap one to see it.') }">
             <div class="container-ctn">
                 <div class="mw-realty__head">
                     <p class="mw-eyebrow">{{ realtyEyebrow }}</p>
@@ -1021,7 +1021,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
             </div>
         </section>
 
-        <section class="mw-find-properties mw-section mw-section--alt" id="find-properties" v-if="restReady && showFindProperties">
+        <section class="mw-find-properties mw-section mw-section--alt" id="find-properties" v-if="restReady && showFindProperties" v-ai-guide="{ key: 'home-find', order: 46, label: t('assistant_guide.targets.home_find', 'Find properties by type: tap a card to see all of them.') }">
             <div class="container-ctn">
                 <div class="mw-section-head">
                     <p class="mw-eyebrow">{{ findPropertiesEyebrow }}</p>
@@ -1049,7 +1049,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
             </div>
         </section>
 
-        <section class="mw-testimonials mw-section" id="testimonials" v-if="restReady && showTestimonials">
+        <section class="mw-testimonials mw-section" id="testimonials" v-if="restReady && showTestimonials" v-ai-guide="{ key: 'home-testimonials', order: 48, label: t('assistant_guide.targets.home_testimonials', 'What our clients say about us.') }">
             <div class="container-ctn">
                 <div class="mw-testimonials__header">
                     <div class="mw-section-head">

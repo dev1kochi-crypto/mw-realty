@@ -1,0 +1,962 @@
+openapi: 3.0.3
+info:
+  title: 'MW Realty — API Updates: AI Assistant & Walkthrough'
+  description: 'Only the endpoints added or changed after the voice-chat update: cinematic walkthrough video, CRM AI assistant, PDF / image auto-fill, photo editor preview, property highlights and the website assistant.'
+  version: 1.0.0
+servers:
+  -
+    url: 'https://mw.realty.mightywarnersdemo.com'
+tags:
+  -
+    name: 'Cinematic walkthrough'
+    description: "**An AI film of the listing, made from its gallery photos** (xAI Grok Imagine video). Each pair of consecutive photos becomes one 5-second clip; the clips are joined into **one MP4 on Cloudinary**.\n\n**Agent app — make one (Add / Edit Property › Images)**\n\n1. Open the panel → `GET /api/crm/properties/{id}/walkthrough`. Show `estimate` (clips, seconds) and `payment` (`plan` = included this month, `credits` = costs `payment.credits`, `free`).\n2. Create is allowed only when `can_create` is `true`; otherwise show `blocker` (`blocker_code`: `off`, `plan`, `running`, `photos`, `credits`). Ask the user to confirm the cost, then `POST /api/crm/properties/{id}/walkthrough`.\n3. Making it takes a few minutes: poll `GET` every 10–15 s while `walkthrough.status` is `queued` or `generating`; show `progress.done / progress.total`.\n4. `ready` → `walkthrough.clips` holds the video URL. `failed` → show `walkthrough.error`; the credits are refunded (`refunded: true`).\n5. Remove → `DELETE /api/crm/properties/{id}/walkthrough`.\n\n**Customer app — play it**\n\n- Property cards (home, listing, commercial, map, similar) have a new boolean **`walkthrough`** → show a play-icon badge on the photo.\n- `GET /api/properties/{slug}` has a new **`walkthrough`** object (`null` when none): `clips` (play back to back — new films have one URL), `poster`, `seconds`. Show a \"Watch walkthrough\" button.\n- When it plays → `POST /api/chatbot/assist` with `action: walkthrough_played` (shows on the agent's Lead Insights).\n\n**Also uses (connected):**\n\n* `POST /api/chatbot/assist` — see **Website assistant**"
+  -
+    name: 'CRM AI assistant'
+    description: "**The agent app's assistant** — answers \"how do I…\" from the Help Desk guides and can open a screen for the user.\n\n1. Send `message`, the earlier turns in `history` (`{role: user|model, text}`, oldest first, max 16), the current screen in `page` and **the app's own screens in `routes`** (`{name, title, nav, help}`) — the assistant only offers screens you list.\n2. Show `reply`. When `navigate` is set, open `navigate.route` (one of your `routes` names); `navigate.url` is a web-only screen (open in the browser or ignore); `navigate.help` = also show that screen's help.\n3. Without an AI key on the server the reply is \"The assistant is not set up yet…\" with `navigate: null` — show it as text, not as an error.\n\nLimit: 20 messages/min."
+  -
+    name: 'Listing form — auto-fill & photo editor'
+    description: "**Auto-fill from a PDF or photo.** The agent uploads a brochure, listing sheet, permit or a photo of one; the AI returns the form fields it found. **Nothing is saved** — show the values for review, fill the form, and the listing is saved with the existing create / update endpoints. A scanned PDF (no text inside) returns `422`: ask for photos of the pages instead. Limit: 10/min.\n\n**Photo editor.** After crop / compress on the device, upload the edited photo to preview it **exactly as the gallery will save it** (JPEG + the owner's watermark). The response is the image itself (`image/jpeg`), not JSON. Nothing is stored. Limit: 60/min."
+  -
+    name: 'Website assistant'
+    description: "**The customer chat now knows where the user is, can set the listing filters, and has a property card.**\n\n- **Page context** — `POST /api/chatbot/message` takes an optional `page` (`type`, `slug` on a property screen, `title`, `filters` on the listing screen), so \"is this one a good deal?\" works.\n- **Search → listing screen** — the reply has `listing_query` (listing filters: `listing_type`, `location`, `property_type`, `bedrooms`, `min_price`, `max_price`, `min_sqft`, `furnishing`, …). `open_listing: true` = open the listing screen with those filters. Then `POST /api/chatbot/assist` with `filters_applied`.\n- **\"Why this one\" card** on Property Details → `GET /api/chatbot/highlights/{slug}`. `source: ai` has `teaser` + `points`; `source: rules` has none — word `headline` / `signals` / `stats` yourself.\n- **Activity** — `POST /api/chatbot/assist` records what the assistant did (`filters_applied`, `highlights_opened`, `section_opened`, `page_opened`, `viewing_requested`, `tour_started`, `walkthrough_played`); the agent sees it as **\"AI assistant helped\"** (`ai_assist`) on Lead Insights.\n- `navigate` in the chat reply is for the website's guided tours (it needs `page.site_pages` / `page.sections`, which the app does not send) — the app can ignore it.\n\nNo other chat endpoint changed."
+components:
+  securitySchemes:
+    default:
+      type: http
+      scheme: bearer
+      description: 'Get a token from <code>POST /api/auth/login</code>, <code>/api/auth/verify-otp</code> or <code>/api/auth/google</code>, and send it as <code>Authorization: Bearer {token}</code>.'
+security:
+  -
+    default: []
+paths:
+  '/api/crm/properties/{id}/walkthrough':
+    get:
+      summary: 'Walkthrough status'
+      operationId: walkthroughStatus
+      description: '`walkthrough` is null when none was made. `can_create` / `blocker` say whether a new one can start.'
+      parameters:
+        -
+          in: header
+          name: X-Device-Id
+          description: ''
+          example: '{DEVICE_ID}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  enabled: true
+                  walkthrough:
+                    id: 3
+                    status: generating
+                    progress:
+                      done: 2
+                      total: 5
+                  can_create: false
+                  blocker: 'A walkthrough is already being made for this listing.'
+                  usage:
+                    included: true
+                    used: 5
+                    limit: 5
+                  payment:
+                    mode: credits
+                    credits: 3
+                    balance: 40
+                    usable: true
+                    can_buy: true
+                  photos: 6
+                  estimate:
+                    photos: 6
+                    clips: 5
+                    seconds: 25
+                    usd: 2
+                properties:
+                  enabled:
+                    type: boolean
+                    example: true
+                  walkthrough:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 3
+                      status:
+                        type: string
+                        example: generating
+                      progress:
+                        type: object
+                        properties:
+                          done:
+                            type: integer
+                            example: 2
+                          total:
+                            type: integer
+                            example: 5
+                  can_create:
+                    type: boolean
+                    example: false
+                  blocker:
+                    type: string
+                    example: 'A walkthrough is already being made for this listing.'
+                  usage:
+                    type: object
+                    properties:
+                      included:
+                        type: boolean
+                        example: true
+                      used:
+                        type: integer
+                        example: 5
+                      limit:
+                        type: integer
+                        example: 5
+                  payment:
+                    type: object
+                    properties:
+                      mode:
+                        type: string
+                        example: credits
+                      credits:
+                        type: integer
+                        example: 3
+                      balance:
+                        type: integer
+                        example: 40
+                      usable:
+                        type: boolean
+                        example: true
+                      can_buy:
+                        type: boolean
+                        example: true
+                  photos:
+                    type: integer
+                    example: 6
+                  estimate:
+                    type: object
+                    properties:
+                      photos:
+                        type: integer
+                        example: 6
+                      clips:
+                        type: integer
+                        example: 5
+                      seconds:
+                        type: integer
+                        example: 25
+                      usd:
+                        type: integer
+                        example: 2
+      tags:
+        - 'Cinematic walkthrough'
+      security: []
+    post:
+      summary: 'Create a walkthrough'
+      operationId: createAWalkthrough
+      description: 'Starts a new film (replacing the current one once it is ready).'
+      parameters:
+        -
+          in: header
+          name: X-Device-Id
+          description: ''
+          example: '{DEVICE_ID}'
+          schema:
+            type: string
+      responses:
+        422:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Add at least 2 photos to make a walkthrough.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Add at least 2 photos to make a walkthrough.'
+      tags:
+        - 'Cinematic walkthrough'
+      security: []
+    delete:
+      summary: 'Remove the walkthrough'
+      operationId: removeTheWalkthrough
+      description: 'Deletes the film from the listing (it no longer shows on the property page).'
+      parameters:
+        -
+          in: header
+          name: X-Device-Id
+          description: ''
+          example: '{DEVICE_ID}'
+          schema:
+            type: string
+      responses: {}
+      tags:
+        - 'Cinematic walkthrough'
+      security: []
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The ID of the property.'
+        example: 82
+        required: true
+        schema:
+          type: integer
+  '/api/properties/{slug}':
+    get:
+      summary: 'Property details'
+      operationId: propertyDetails
+      description: "The full listing: gallery, price, specs, description, amenities, location, agent/agency\ncontact, floor plans, open house days, similar listings, SEO and `walkthrough` (the AI cinematic\nfilm: `clips` to play back to back, `poster`, `seconds`; null when none). Use the property's `id`\nfrom here for wishlist and lead endpoints."
+      parameters:
+        -
+          in: query
+          name: lang
+          description: ''
+          example: en
+          required: false
+          schema:
+            type: string
+            description: ''
+            example: en
+        -
+          in: header
+          name: X-Device-Id
+          description: ''
+          example: '{DEVICE_ID}'
+          schema:
+            type: string
+      responses:
+        404:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not found'
+      tags:
+        - 'Cinematic walkthrough'
+      security: []
+    parameters:
+      -
+        in: path
+        name: slug
+        description: 'The listing slug from a property card.'
+        example: virella-2
+        required: true
+        schema:
+          type: string
+  /api/crm/assistant:
+    post:
+      summary: 'AI assistant'
+      operationId: aIAssistant
+      description: "The CRM's assistant: answers \"how do I…\" from the Help Desk guides and can open a screen for the\nuser (`navigate`: an in-app `route` name, or a `/portal` `url` for screens not in the app yet;\n`help` = also open that screen's help tour). Only screens on the account's menu are offered."
+      parameters:
+        -
+          in: header
+          name: X-Device-Id
+          description: ''
+          example: '{DEVICE_ID}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  reply: 'Opening Add Property — fill in the Core tab first.'
+                  navigate:
+                    route: properties.create
+                    title: 'Add Property'
+                properties:
+                  reply:
+                    type: string
+                    example: 'Opening Add Property — fill in the Core tab first.'
+                  navigate:
+                    type: object
+                    properties:
+                      route:
+                        type: string
+                        example: properties.create
+                      title:
+                        type: string
+                        example: 'Add Property'
+      tags:
+        - 'CRM AI assistant'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  description: ''
+                  example: 'How do I add a property?'
+                history:
+                  type: array
+                  description: 'Earlier turns, oldest first: {role: user|model, text}.'
+                  example: null
+                  items:
+                    type: object
+                    nullable: true
+                    properties:
+                      role:
+                        type: string
+                        description: ''
+                        example: user
+                        enum:
+                          - user
+                          - model
+                      text:
+                        type: string
+                        description: 'Must not be greater than 2000 characters.'
+                        example: m
+                    required:
+                      - role
+                      - text
+                page:
+                  type: object
+                  description: 'The current screen: {name, title, help}.'
+                  example: null
+                  properties:
+                    name:
+                      type: string
+                      description: 'Must not be greater than 80 characters.'
+                      example: 'n'
+                      nullable: true
+                    title:
+                      type: string
+                      description: 'Must not be greater than 120 characters.'
+                      example: g
+                      nullable: true
+                    help:
+                      type: string
+                      description: 'Must not be greater than 40 characters.'
+                      example: z
+                      nullable: true
+                  nullable: true
+                routes:
+                  type: array
+                  description: "The app's screens without URL parameters: {name, title, nav, help}."
+                  example: null
+                  items:
+                    type: object
+                    nullable: true
+                    properties:
+                      name:
+                        type: string
+                        description: 'Must not be greater than 80 characters.'
+                        example: i
+                      title:
+                        type: string
+                        description: 'Must not be greater than 120 characters.'
+                        example: 'y'
+                        nullable: true
+                      nav:
+                        type: string
+                        description: 'Must not be greater than 60 characters.'
+                        example: v
+                        nullable: true
+                      help:
+                        type: string
+                        description: 'Must not be greater than 40 characters.'
+                        example: d
+                        nullable: true
+                    required:
+                      - name
+              required:
+                - message
+      security: []
+  /api/crm/properties/autofill:
+    post:
+      summary: 'Auto-fill from a document'
+      operationId: autoFillFromADocument
+      description: "Reads a brochure, listing sheet, permit or a photo / scan of one with AI and returns the listing\nform's fields it found — nothing is saved; the form shows them for review before applying.\n`fields`: scalar and select fields (select values are the form's own option values);\n`translations`: title, description, key_features, address, community, city, country in `language`;\n`lists`: amenities / easy_access / property_attributes values. A scanned PDF (no text inside)\nis refused with a message — send its pages as images instead."
+      parameters:
+        -
+          in: header
+          name: X-Device-Id
+          description: ''
+          example: '{DEVICE_ID}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  fields:
+                    listing_type: sale
+                    property_type: apartment
+                    bedrooms: '2'
+                    price: '1450000'
+                  translations:
+                    title: 'Bright 2BR with Marina view'
+                  lists:
+                    amenities:
+                      - balcony
+                      - pool
+                  found: 7
+                  source: pdf
+                properties:
+                  fields:
+                    type: object
+                    properties:
+                      listing_type:
+                        type: string
+                        example: sale
+                      property_type:
+                        type: string
+                        example: apartment
+                      bedrooms:
+                        type: string
+                        example: '2'
+                      price:
+                        type: string
+                        example: '1450000'
+                  translations:
+                    type: object
+                    properties:
+                      title:
+                        type: string
+                        example: 'Bright 2BR with Marina view'
+                  lists:
+                    type: object
+                    properties:
+                      amenities:
+                        type: array
+                        example:
+                          - balcony
+                          - pool
+                        items:
+                          type: string
+                  found:
+                    type: integer
+                    example: 7
+                  source:
+                    type: string
+                    example: pdf
+        422:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'This PDF is a scan (no text inside). Upload the pages as photos or screenshots (JPG / PNG) instead.'
+                properties:
+                  message:
+                    type: string
+                    example: 'This PDF is a scan (no text inside). Upload the pages as photos or screenshots (JPG / PNG) instead.'
+      tags:
+        - 'Listing form — auto-fill & photo editor'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                document:
+                  type: string
+                  format: binary
+                  description: 'PDF, JPG, PNG or WebP, max 10 MB.'
+                language:
+                  type: string
+                  description: "The form's source language."
+                  example: en
+                  nullable: true
+              required:
+                - document
+      security: []
+  /api/crm/properties/images/preview:
+    post:
+      summary: 'Preview a photo as it will be saved'
+      operationId: previewAPhotoAsItWillBeSaved
+      description: "The listing form's photo editor (crop / compress) sends the edited photo here and shows the result:\nthe same JPEG conversion and watermark the gallery applies on upload (the listing owner's active\nwatermark, else MW Realty's default). Nothing is stored."
+      parameters:
+        -
+          in: header
+          name: X-Device-Id
+          description: ''
+          example: '{DEVICE_ID}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'The watermarked JPEG'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '(binary image/jpeg)'
+      tags:
+        - 'Listing form — auto-fill & photo editor'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: 'The photo (JPEG, PNG or WebP), max 8 MB.'
+                property_id:
+                  type: integer
+                  description: "When editing a saved listing — its owner's watermark is used."
+                  example: null
+                  nullable: true
+              required:
+                - image
+      security: []
+  /api/chatbot/message:
+    post:
+      summary: 'Send a message'
+      operationId: sendAMessage
+      description: "Ask the AI assistant. The reply may include matching property cards. Limited to 8\nmessages/minute and 150/day per IP."
+      parameters:
+        -
+          in: header
+          name: X-Device-Id
+          description: ''
+          example: '{DEVICE_ID}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  reply: 'Here are some 2-bedroom apartments in Dubai Marina:'
+                  properties:
+                    -
+                      id: 111
+                      slug: virella-2
+                      image: 'https://.../photo.jpg'
+                      match:
+                        score: 92
+                        reasons:
+                          - 'Within budget'
+                          - '2 bedrooms'
+                          - 'Near school'
+                        misses: []
+                      '...': 'same card shape as GET /api/properties'
+                  pagination:
+                    current_page: 1
+                    last_page: 1
+                    total: 6
+                  requirements:
+                    location: 'Dubai Marina'
+                    bedrooms: '2'
+                    max_price: 2000000
+                    nearby:
+                      - school
+                    purpose: invest
+                  error: false
+                  conversation_id: 44
+                  details_required: false
+                properties:
+                  reply:
+                    type: string
+                    example: 'Here are some 2-bedroom apartments in Dubai Marina:'
+                  properties:
+                    type: array
+                    example:
+                      -
+                        id: 111
+                        slug: virella-2
+                        image: 'https://.../photo.jpg'
+                        match:
+                          score: 92
+                          reasons:
+                            - 'Within budget'
+                            - '2 bedrooms'
+                            - 'Near school'
+                          misses: []
+                        '...': 'same card shape as GET /api/properties'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 111
+                        slug:
+                          type: string
+                          example: virella-2
+                        image:
+                          type: string
+                          example: 'https://.../photo.jpg'
+                        match:
+                          type: object
+                          properties:
+                            score:
+                              type: integer
+                              example: 92
+                            reasons:
+                              type: array
+                              example:
+                                - 'Within budget'
+                                - '2 bedrooms'
+                                - 'Near school'
+                              items:
+                                type: string
+                            misses:
+                              type: array
+                              example: []
+                        '...':
+                          type: string
+                          example: 'same card shape as GET /api/properties'
+                  pagination:
+                    type: object
+                    properties:
+                      current_page:
+                        type: integer
+                        example: 1
+                      last_page:
+                        type: integer
+                        example: 1
+                      total:
+                        type: integer
+                        example: 6
+                  requirements:
+                    type: object
+                    properties:
+                      location:
+                        type: string
+                        example: 'Dubai Marina'
+                      bedrooms:
+                        type: string
+                        example: '2'
+                      max_price:
+                        type: integer
+                        example: 2000000
+                      nearby:
+                        type: array
+                        example:
+                          - school
+                        items:
+                          type: string
+                      purpose:
+                        type: string
+                        example: invest
+                  error:
+                    type: boolean
+                    example: false
+                  conversation_id:
+                    type: integer
+                    example: 44
+                  details_required:
+                    type: boolean
+                    example: false
+        422:
+          description: 'Guest must share details first'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  details_required: true
+                  message: 'Please share your details to keep chatting.'
+                properties:
+                  details_required:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'Please share your details to keep chatting.'
+      tags:
+        - 'Website assistant'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  description: ''
+                  example: 'Show me 2 bedroom apartments in Dubai Marina under 2M'
+                conversation_id:
+                  type: integer
+                  description: 'From open chat / share details.'
+                  example: null
+                  nullable: true
+                lang:
+                  type: string
+                  description: 'Website language — the listing text on the cards.'
+                  example: en
+                  nullable: true
+                language:
+                  type: string
+                  description: 'Chat language the user picked (a `languages` code from Open chat) — the assistant replies in it whatever language the message is in.'
+                  example: ar
+                  nullable: true
+                page:
+                  type: object
+                  description: 'Where the user is in the app/website, so "this property" questions and page-specific help work.'
+                  example: null
+                  properties:
+                    type:
+                      type: string
+                      description: 'One of: home, listing, map, property, commercial, agents, agent, agencies, agency, calculator, market_insights, compare, blog, contact, other.'
+                      example: property
+                    slug:
+                      type: string
+                      description: 'On a property page: the listing slug.'
+                      example: virella-2
+                    filters:
+                      type: object
+                      description: "On the listing page: the filters it shows (its URL query keys). \n\n`page.site_pages` ([{path, title}], the website's pages) and `page.sections` ([{key, label}], parts of the\ncurrent screen) make the assistant a guide: then a reply may carry `navigate` ({path} to open a page,\nor {section} to point at part of the current one) — the assistant's own words are in `reply`.\n\nWhen a search runs, `listing_query` is that search as listing-page filters (the same query keys as\nthe /properties page: listing_type, location, property_type, bedrooms, min_price, …) — apply them to\nthe listing screen. `open_listing: true` means the user asked to see the results there.\n\nThe buyer can describe what they want in their own words (budget, area, near schools,\nrental income, commute, …): `requirements` is everything captured so far in this\nconversation, and the cards are ranked against it — each has `match` with a 0-100 `score`\n(null when there's nothing to score on), `reasons` and `misses`."
+                      example: null
+                      properties: {}
+                  nullable: true
+              required:
+                - message
+      security: []
+  '/api/chatbot/highlights/{slug}':
+    get:
+      summary: 'Property highlights'
+      operationId: propertyHighlights
+      description: "The assistant's \"why this one\" card for a property page: the automated market verdict\n(`headline`, `signals` — same keys as the Market & investment insights endpoint), key `stats`\n(price vs market %, estimated gross yield, 1-year price change, buyer demand level) and, when\nAI is available, `teaser` (one inviting line) and `points` (up to 3 highlights) written in the\nchat `language` from those facts only. `source` is `ai` or `rules` (word the signals yourself).\nCached per listing and language. Free — no lead details needed."
+      parameters:
+        -
+          in: query
+          name: language
+          description: 'Chat language code.'
+          example: en
+          required: false
+          schema:
+            type: string
+            description: 'Chat language code.'
+            example: en
+        -
+          in: query
+          name: lang
+          description: 'Website language (listing text).'
+          example: en
+          required: false
+          schema:
+            type: string
+            description: 'Website language (listing text).'
+            example: en
+        -
+          in: header
+          name: X-Device-Id
+          description: ''
+          example: '{DEVICE_ID}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  slug: virella-2
+                  purpose: sale
+                  headline:
+                    key: below_market
+                    tone: positive
+                  signals:
+                    -
+                      key: below_market
+                      tone: positive
+                      value: 8
+                  stats:
+                    price_vs_market_pct: -8.2
+                    gross_yield_pct: 6.4
+                    demand_level: high
+                    area: 'Dubai Marina'
+                  source: ai
+                  teaser: 'Priced about 8% under similar Marina flats — want the details?'
+                  points:
+                    - 'Est. 6.4% gross rental yield'
+                    - 'High buyer demand in Dubai Marina'
+                    - 'Sea view with private balcony'
+                properties:
+                  slug:
+                    type: string
+                    example: virella-2
+                  purpose:
+                    type: string
+                    example: sale
+                  headline:
+                    type: object
+                    properties:
+                      key:
+                        type: string
+                        example: below_market
+                      tone:
+                        type: string
+                        example: positive
+                  signals:
+                    type: array
+                    example:
+                      -
+                        key: below_market
+                        tone: positive
+                        value: 8
+                    items:
+                      type: object
+                      properties:
+                        key:
+                          type: string
+                          example: below_market
+                        tone:
+                          type: string
+                          example: positive
+                        value:
+                          type: integer
+                          example: 8
+                  stats:
+                    type: object
+                    properties:
+                      price_vs_market_pct:
+                        type: number
+                        example: -8.2
+                      gross_yield_pct:
+                        type: number
+                        example: 6.4
+                      demand_level:
+                        type: string
+                        example: high
+                      area:
+                        type: string
+                        example: 'Dubai Marina'
+                  source:
+                    type: string
+                    example: ai
+                  teaser:
+                    type: string
+                    example: 'Priced about 8% under similar Marina flats — want the details?'
+                  points:
+                    type: array
+                    example:
+                      - 'Est. 6.4% gross rental yield'
+                      - 'High buyer demand in Dubai Marina'
+                      - 'Sea view with private balcony'
+                    items:
+                      type: string
+        404:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not found'
+      tags:
+        - 'Website assistant'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                language:
+                  type: string
+                  description: 'Must not be greater than 10 characters.'
+                  example: bngzmi
+                  nullable: true
+                lang:
+                  type: string
+                  description: 'Must not be greater than 5 characters.'
+                  example: 'y'
+                  nullable: true
+      security: []
+    parameters:
+      -
+        in: path
+        name: slug
+        description: ''
+        example: virella-2
+        required: true
+        schema:
+          type: string
+  /api/chatbot/assist:
+    post:
+      summary: 'Assistant action (activity)'
+      operationId: assistantActionactivity
+      description: "Records something the assistant did for the user on the page — applied a search to the listing\nscreen, opened a property's highlights, jumped to a section, started a viewing request — on\ntheir website activity (Lead Insights), so the agent sees what they were looking for."
+      parameters:
+        -
+          in: header
+          name: X-Device-Id
+          description: ''
+          example: '{DEVICE_ID}'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  ok: true
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+      tags:
+        - 'Website assistant'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  description: 'filters_applied, highlights_opened, section_opened, page_opened, viewing_requested, tour_started or walkthrough_played.'
+                  example: filters_applied
+                title:
+                  type: string
+                  description: 'Short description.'
+                  example: '2 bed apartment · Dubai Marina · under AED 2,000,000'
+                  nullable: true
+                url:
+                  type: string
+                  description: 'The page it happened on.'
+                  example: null
+                  nullable: true
+                property_id:
+                  type: integer
+                  description: 'On a property page.'
+                  example: null
+                  nullable: true
+              required:
+                - action
+      security: []

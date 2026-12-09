@@ -177,7 +177,7 @@ onMounted(() => playAuthEntrance(cardEl.value));
                     <div class="mw-login-panel__photo">
                         <img src="/frontend/assets/images/login/panel-photo.png" :alt="t('signup.photo_alt')">
                     </div>
-                    <div class="mw-login-panel__form" ref="cardEl">
+                    <div class="mw-login-panel__form" ref="cardEl" v-ai-guide="{ key: 'signup-form', order: 10, label: t('assistant_guide.targets.signup_form', 'Create your account to save properties and searches, or to list your own.') }">
                         <AuthGlassAmbient :class="{ 'is-submitting': submitting }" />
                         <div class="mw-signup-card__head">
                             <span class="mw-signup-card__badge">

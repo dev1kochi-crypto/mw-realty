@@ -1,0 +1,218 @@
+name: 'CRM AI assistant'
+description: |-
+  **The agent app's assistant** — answers "how do I…" from the Help Desk guides and can open a screen for the user.
+
+  1. Send `message`, the earlier turns in `history` (`{role: user|model, text}`, oldest first, max 16), the current screen in `page` and **the app's own screens in `routes`** (`{name, title, nav, help}`) — the assistant only offers screens you list.
+  2. Show `reply`. When `navigate` is set, open `navigate.route` (one of your `routes` names); `navigate.url` is a web-only screen (open in the browser or ignore); `navigate.help` = also show that screen's help.
+  3. Without an AI key on the server the reply is "The assistant is not set up yet…" with `navigate: null` — show it as text, not as an error.
+
+  Limit: 20 messages/min.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/crm/assistant
+    metadata:
+      custom: []
+      groupName: 'CRM AI assistant'
+      groupDescription: |-
+        **The agent app's assistant** — answers "how do I…" from the Help Desk guides and can open a screen for the user.
+
+        1. Send `message`, the earlier turns in `history` (`{role: user|model, text}`, oldest first, max 16), the current screen in `page` and **the app's own screens in `routes`** (`{name, title, nav, help}`) — the assistant only offers screens you list.
+        2. Show `reply`. When `navigate` is set, open `navigate.route` (one of your `routes` names); `navigate.url` is a web-only screen (open in the browser or ignore); `navigate.help` = also show that screen's help.
+        3. Without an AI key on the server the reply is "The assistant is not set up yet…" with `navigate: null` — show it as text, not as an error.
+
+        Limit: 20 messages/min.
+      subgroup: 'Assistant (floating button)'
+      subgroupDescription: ''
+      title: 'AI assistant'
+      description: |-
+        The CRM's assistant: answers "how do I…" from the Help Desk guides and can open a screen for the
+        user (`navigate`: an in-app `route` name, or a `/portal` `url` for screens not in the app yet;
+        `help` = also open that screen's help tour). Only screens on the account's menu are offered.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      message:
+        custom: []
+        name: message
+        description: ''
+        required: true
+        example: 'How do I add a property?'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      history:
+        custom: []
+        name: history
+        description: 'Earlier turns, oldest first: {role: user|model, text}.'
+        required: false
+        example: null
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'The current screen: {name, title, help}.'
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page.name:
+        custom: []
+        name: page.name
+        description: 'Must not be greater than 80 characters.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page.title:
+        custom: []
+        name: page.title
+        description: 'Must not be greater than 120 characters.'
+        required: false
+        example: g
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      page.help:
+        custom: []
+        name: page.help
+        description: 'Must not be greater than 40 characters.'
+        required: false
+        example: z
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      routes:
+        custom: []
+        name: routes
+        description: "The app's screens without URL parameters: {name, title, nav, help}."
+        required: false
+        example: null
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      'history[].role':
+        custom: []
+        name: 'history[].role'
+        description: ''
+        required: true
+        example: user
+        type: string
+        enumValues:
+          - user
+          - model
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'history[].text':
+        custom: []
+        name: 'history[].text'
+        description: 'Must not be greater than 2000 characters.'
+        required: true
+        example: m
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'routes[].name':
+        custom: []
+        name: 'routes[].name'
+        description: 'Must not be greater than 80 characters.'
+        required: true
+        example: i
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      'routes[].title':
+        custom: []
+        name: 'routes[].title'
+        description: 'Must not be greater than 120 characters.'
+        required: false
+        example: 'y'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      'routes[].nav':
+        custom: []
+        name: 'routes[].nav'
+        description: 'Must not be greater than 60 characters.'
+        required: false
+        example: v
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      'routes[].help':
+        custom: []
+        name: 'routes[].help'
+        description: 'Must not be greater than 40 characters.'
+        required: false
+        example: d
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      message: 'How do I add a property?'
+      page:
+        name: 'n'
+        title: g
+        help: z
+      history:
+        -
+          role: user
+          text: m
+      routes:
+        -
+          name: i
+          title: 'y'
+          nav: v
+          help: d
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"reply": "Opening Add Property — fill in the Core tab first.", "navigate": {"route": "properties.create", "title": "Add Property"}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null

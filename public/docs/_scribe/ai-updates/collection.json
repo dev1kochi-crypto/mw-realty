@@ -1,0 +1,597 @@
+{
+    "variable": [
+        {
+            "id": "baseUrl",
+            "key": "baseUrl",
+            "type": "string",
+            "name": "string",
+            "value": "https:\/\/mw.realty.mightywarnersdemo.com\/"
+        }
+    ],
+    "info": {
+        "name": "MW Realty \u2014 API Updates: AI Assistant & Walkthrough",
+        "_postman_id": "413c9cd1-d21c-45b7-8168-dbf374bc8668",
+        "description": "Only the endpoints added or changed after the voice-chat update: cinematic walkthrough video, CRM AI assistant, PDF \/ image auto-fill, photo editor preview, property highlights and the website assistant.",
+        "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
+    },
+    "item": [
+        {
+            "name": "Cinematic walkthrough",
+            "description": "**An AI film of the listing, made from its gallery photos** (xAI Grok Imagine video). Each pair of consecutive photos becomes one 5-second clip; the clips are joined into **one MP4 on Cloudinary**.\n\n**Agent app \u2014 make one (Add \/ Edit Property \u203a Images)**\n\n1. Open the panel \u2192 `GET \/api\/crm\/properties\/{id}\/walkthrough`. Show `estimate` (clips, seconds) and `payment` (`plan` = included this month, `credits` = costs `payment.credits`, `free`).\n2. Create is allowed only when `can_create` is `true`; otherwise show `blocker` (`blocker_code`: `off`, `plan`, `running`, `photos`, `credits`). Ask the user to confirm the cost, then `POST \/api\/crm\/properties\/{id}\/walkthrough`.\n3. Making it takes a few minutes: poll `GET` every 10\u201315 s while `walkthrough.status` is `queued` or `generating`; show `progress.done \/ progress.total`.\n4. `ready` \u2192 `walkthrough.clips` holds the video URL. `failed` \u2192 show `walkthrough.error`; the credits are refunded (`refunded: true`).\n5. Remove \u2192 `DELETE \/api\/crm\/properties\/{id}\/walkthrough`.\n\n**Customer app \u2014 play it**\n\n- Property cards (home, listing, commercial, map, similar) have a new boolean **`walkthrough`** \u2192 show a play-icon badge on the photo.\n- `GET \/api\/properties\/{slug}` has a new **`walkthrough`** object (`null` when none): `clips` (play back to back \u2014 new films have one URL), `poster`, `seconds`. Show a \"Watch walkthrough\" button.\n- When it plays \u2192 `POST \/api\/chatbot\/assist` with `action: walkthrough_played` (shows on the agent's Lead Insights).\n\n**Also uses (connected):**\n\n* `POST \/api\/chatbot\/assist` \u2014 see **Website assistant**",
+            "item": [
+                {
+                    "name": "Agent app \u2014 Images tab",
+                    "description": "",
+                    "item": [
+                        {
+                            "name": "Walkthrough status",
+                            "request": {
+                                "url": {
+                                    "host": "{{baseUrl}}",
+                                    "path": "api\/crm\/properties\/:id\/walkthrough",
+                                    "query": [],
+                                    "raw": "{{baseUrl}}\/api\/crm\/properties\/:id\/walkthrough",
+                                    "variable": [
+                                        {
+                                            "id": "id",
+                                            "key": "id",
+                                            "value": 82,
+                                            "description": "The ID of the property."
+                                        }
+                                    ]
+                                },
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "X-Device-Id",
+                                        "value": "{DEVICE_ID}"
+                                    }
+                                ],
+                                "body": null,
+                                "description": "`walkthrough` is null when none was made. `can_create` \/ `blocker` say whether a new one can start.",
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": [
+                                {
+                                    "header": [],
+                                    "code": 200,
+                                    "body": "{\"enabled\": true, \"walkthrough\": {\"id\": 3, \"status\": \"generating\", \"progress\": {\"done\": 2, \"total\": 5}}, \"can_create\": false, \"blocker\": \"A walkthrough is already being made for this listing.\", \"usage\": {\"included\": true, \"used\": 5, \"limit\": 5}, \"payment\": {\"mode\": \"credits\", \"credits\": 3, \"balance\": 40, \"usable\": true, \"can_buy\": true}, \"photos\": 6, \"estimate\": {\"photos\": 6, \"clips\": 5, \"seconds\": 25, \"usd\": 2}}",
+                                    "name": ""
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Create a walkthrough",
+                            "request": {
+                                "url": {
+                                    "host": "{{baseUrl}}",
+                                    "path": "api\/crm\/properties\/:id\/walkthrough",
+                                    "query": [],
+                                    "raw": "{{baseUrl}}\/api\/crm\/properties\/:id\/walkthrough",
+                                    "variable": [
+                                        {
+                                            "id": "id",
+                                            "key": "id",
+                                            "value": 82,
+                                            "description": "The ID of the property."
+                                        }
+                                    ]
+                                },
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "X-Device-Id",
+                                        "value": "{DEVICE_ID}"
+                                    }
+                                ],
+                                "body": null,
+                                "description": "Starts a new film (replacing the current one once it is ready).",
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": [
+                                {
+                                    "header": [],
+                                    "code": 422,
+                                    "body": "{\"message\": \"Add at least 2 photos to make a walkthrough.\"}",
+                                    "name": ""
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Remove the walkthrough",
+                            "request": {
+                                "url": {
+                                    "host": "{{baseUrl}}",
+                                    "path": "api\/crm\/properties\/:id\/walkthrough",
+                                    "query": [],
+                                    "raw": "{{baseUrl}}\/api\/crm\/properties\/:id\/walkthrough",
+                                    "variable": [
+                                        {
+                                            "id": "id",
+                                            "key": "id",
+                                            "value": 82,
+                                            "description": "The ID of the property."
+                                        }
+                                    ]
+                                },
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "X-Device-Id",
+                                        "value": "{DEVICE_ID}"
+                                    }
+                                ],
+                                "body": null,
+                                "description": "Deletes the film from the listing (it no longer shows on the property page).",
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": []
+                        }
+                    ]
+                },
+                {
+                    "name": "Customer app \u2014 Property Details",
+                    "description": "",
+                    "item": [
+                        {
+                            "name": "Property details",
+                            "request": {
+                                "url": {
+                                    "host": "{{baseUrl}}",
+                                    "path": "api\/properties\/:slug",
+                                    "query": [
+                                        {
+                                            "key": "lang",
+                                            "value": "en",
+                                            "description": "",
+                                            "disabled": false
+                                        }
+                                    ],
+                                    "raw": "{{baseUrl}}\/api\/properties\/:slug?lang=en",
+                                    "variable": [
+                                        {
+                                            "id": "slug",
+                                            "key": "slug",
+                                            "value": "virella-2",
+                                            "description": "The listing slug from a property card."
+                                        }
+                                    ]
+                                },
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "X-Device-Id",
+                                        "value": "{DEVICE_ID}"
+                                    }
+                                ],
+                                "body": null,
+                                "description": "The full listing: gallery, price, specs, description, amenities, location, agent\/agency\ncontact, floor plans, open house days, similar listings, SEO and `walkthrough` (the AI cinematic\nfilm: `clips` to play back to back, `poster`, `seconds`; null when none). Use the property's `id`\nfrom here for wishlist and lead endpoints.",
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": [
+                                {
+                                    "header": [],
+                                    "code": 404,
+                                    "body": "{\"message\": \"Not found\"}",
+                                    "name": ""
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "CRM AI assistant",
+            "description": "**The agent app's assistant** \u2014 answers \"how do I\u2026\" from the Help Desk guides and can open a screen for the user.\n\n1. Send `message`, the earlier turns in `history` (`{role: user|model, text}`, oldest first, max 16), the current screen in `page` and **the app's own screens in `routes`** (`{name, title, nav, help}`) \u2014 the assistant only offers screens you list.\n2. Show `reply`. When `navigate` is set, open `navigate.route` (one of your `routes` names); `navigate.url` is a web-only screen (open in the browser or ignore); `navigate.help` = also show that screen's help.\n3. Without an AI key on the server the reply is \"The assistant is not set up yet\u2026\" with `navigate: null` \u2014 show it as text, not as an error.\n\nLimit: 20 messages\/min.",
+            "item": [
+                {
+                    "name": "Assistant (floating button)",
+                    "description": "",
+                    "item": [
+                        {
+                            "name": "AI assistant",
+                            "request": {
+                                "url": {
+                                    "host": "{{baseUrl}}",
+                                    "path": "api\/crm\/assistant",
+                                    "query": [],
+                                    "raw": "{{baseUrl}}\/api\/crm\/assistant"
+                                },
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "X-Device-Id",
+                                        "value": "{DEVICE_ID}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\"message\":\"How do I add a property?\",\"page\":{\"name\":\"n\",\"title\":\"g\",\"help\":\"z\"},\"history\":[{\"role\":\"user\",\"text\":\"m\"}],\"routes\":[{\"name\":\"i\",\"title\":\"y\",\"nav\":\"v\",\"help\":\"d\"}]}"
+                                },
+                                "description": "The CRM's assistant: answers \"how do I\u2026\" from the Help Desk guides and can open a screen for the\nuser (`navigate`: an in-app `route` name, or a `\/portal` `url` for screens not in the app yet;\n`help` = also open that screen's help tour). Only screens on the account's menu are offered.",
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": [
+                                {
+                                    "header": [],
+                                    "code": 200,
+                                    "body": "{\"reply\": \"Opening Add Property \u2014 fill in the Core tab first.\", \"navigate\": {\"route\": \"properties.create\", \"title\": \"Add Property\"}}",
+                                    "name": ""
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Listing form \u2014 auto-fill & photo editor",
+            "description": "**Auto-fill from a PDF or photo.** The agent uploads a brochure, listing sheet, permit or a photo of one; the AI returns the form fields it found. **Nothing is saved** \u2014 show the values for review, fill the form, and the listing is saved with the existing create \/ update endpoints. A scanned PDF (no text inside) returns `422`: ask for photos of the pages instead. Limit: 10\/min.\n\n**Photo editor.** After crop \/ compress on the device, upload the edited photo to preview it **exactly as the gallery will save it** (JPEG + the owner's watermark). The response is the image itself (`image\/jpeg`), not JSON. Nothing is stored. Limit: 60\/min.",
+            "item": [
+                {
+                    "name": "Auto-fill",
+                    "description": "",
+                    "item": [
+                        {
+                            "name": "Auto-fill from a document",
+                            "request": {
+                                "url": {
+                                    "host": "{{baseUrl}}",
+                                    "path": "api\/crm\/properties\/autofill",
+                                    "query": [],
+                                    "raw": "{{baseUrl}}\/api\/crm\/properties\/autofill"
+                                },
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "multipart\/form-data"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "X-Device-Id",
+                                        "value": "{DEVICE_ID}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "formdata",
+                                    "formdata": [
+                                        {
+                                            "key": "language",
+                                            "value": "en",
+                                            "type": "text",
+                                            "description": "The form's source language."
+                                        },
+                                        {
+                                            "key": "document",
+                                            "src": [],
+                                            "type": "file"
+                                        }
+                                    ]
+                                },
+                                "description": "Reads a brochure, listing sheet, permit or a photo \/ scan of one with AI and returns the listing\nform's fields it found \u2014 nothing is saved; the form shows them for review before applying.\n`fields`: scalar and select fields (select values are the form's own option values);\n`translations`: title, description, key_features, address, community, city, country in `language`;\n`lists`: amenities \/ easy_access \/ property_attributes values. A scanned PDF (no text inside)\nis refused with a message \u2014 send its pages as images instead.",
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": [
+                                {
+                                    "header": [],
+                                    "code": 200,
+                                    "body": "{\"fields\": {\"listing_type\": \"sale\", \"property_type\": \"apartment\", \"bedrooms\": \"2\", \"price\": \"1450000\"}, \"translations\": {\"title\": \"Bright 2BR with Marina view\"}, \"lists\": {\"amenities\": [\"balcony\", \"pool\"]}, \"found\": 7, \"source\": \"pdf\"}",
+                                    "name": ""
+                                },
+                                {
+                                    "header": [],
+                                    "code": 422,
+                                    "body": "{\"message\": \"This PDF is a scan (no text inside). Upload the pages as photos or screenshots (JPG \/ PNG) instead.\"}",
+                                    "name": ""
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Photo editor",
+                    "description": "",
+                    "item": [
+                        {
+                            "name": "Preview a photo as it will be saved",
+                            "request": {
+                                "url": {
+                                    "host": "{{baseUrl}}",
+                                    "path": "api\/crm\/properties\/images\/preview",
+                                    "query": [],
+                                    "raw": "{{baseUrl}}\/api\/crm\/properties\/images\/preview"
+                                },
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "multipart\/form-data"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "X-Device-Id",
+                                        "value": "{DEVICE_ID}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "formdata",
+                                    "formdata": [
+                                        {
+                                            "key": "image",
+                                            "src": [],
+                                            "type": "file"
+                                        }
+                                    ]
+                                },
+                                "description": "The listing form's photo editor (crop \/ compress) sends the edited photo here and shows the result:\nthe same JPEG conversion and watermark the gallery applies on upload (the listing owner's active\nwatermark, else MW Realty's default). Nothing is stored.",
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": [
+                                {
+                                    "header": [],
+                                    "code": 200,
+                                    "body": "(binary image\/jpeg)",
+                                    "name": "The watermarked JPEG"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Website assistant",
+            "description": "**The customer chat now knows where the user is, can set the listing filters, and has a property card.**\n\n- **Page context** \u2014 `POST \/api\/chatbot\/message` takes an optional `page` (`type`, `slug` on a property screen, `title`, `filters` on the listing screen), so \"is this one a good deal?\" works.\n- **Search \u2192 listing screen** \u2014 the reply has `listing_query` (listing filters: `listing_type`, `location`, `property_type`, `bedrooms`, `min_price`, `max_price`, `min_sqft`, `furnishing`, \u2026). `open_listing: true` = open the listing screen with those filters. Then `POST \/api\/chatbot\/assist` with `filters_applied`.\n- **\"Why this one\" card** on Property Details \u2192 `GET \/api\/chatbot\/highlights\/{slug}`. `source: ai` has `teaser` + `points`; `source: rules` has none \u2014 word `headline` \/ `signals` \/ `stats` yourself.\n- **Activity** \u2014 `POST \/api\/chatbot\/assist` records what the assistant did (`filters_applied`, `highlights_opened`, `section_opened`, `page_opened`, `viewing_requested`, `tour_started`, `walkthrough_played`); the agent sees it as **\"AI assistant helped\"** (`ai_assist`) on Lead Insights.\n- `navigate` in the chat reply is for the website's guided tours (it needs `page.site_pages` \/ `page.sections`, which the app does not send) \u2014 the app can ignore it.\n\nNo other chat endpoint changed.",
+            "item": [
+                {
+                    "name": "Chat",
+                    "description": "",
+                    "item": [
+                        {
+                            "name": "Send a message",
+                            "request": {
+                                "url": {
+                                    "host": "{{baseUrl}}",
+                                    "path": "api\/chatbot\/message",
+                                    "query": [],
+                                    "raw": "{{baseUrl}}\/api\/chatbot\/message"
+                                },
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "X-Device-Id",
+                                        "value": "{DEVICE_ID}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\"message\":\"Show me 2 bedroom apartments in Dubai Marina under 2M\",\"lang\":\"en\",\"language\":\"ar\",\"page\":{\"type\":\"property\",\"slug\":\"virella-2\"}}"
+                                },
+                                "description": "Ask the AI assistant. The reply may include matching property cards. Limited to 8\nmessages\/minute and 150\/day per IP.",
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": [
+                                {
+                                    "header": [],
+                                    "code": 200,
+                                    "body": "{\"reply\": \"Here are some 2-bedroom apartments in Dubai Marina:\", \"properties\": [{\"id\": 111, \"slug\": \"virella-2\", \"image\": \"https:\/\/...\/photo.jpg\", \"match\": {\"score\": 92, \"reasons\": [\"Within budget\", \"2 bedrooms\", \"Near school\"], \"misses\": []}, \"...\": \"same card shape as GET \/api\/properties\"}], \"pagination\": {\"current_page\": 1, \"last_page\": 1, \"total\": 6}, \"requirements\": {\"location\": \"Dubai Marina\", \"bedrooms\": \"2\", \"max_price\": 2000000, \"nearby\": [\"school\"], \"purpose\": \"invest\"}, \"error\": false, \"conversation_id\": 44, \"details_required\": false}",
+                                    "name": ""
+                                },
+                                {
+                                    "header": [],
+                                    "code": 422,
+                                    "body": "{\"details_required\": true, \"message\": \"Please share your details to keep chatting.\"}",
+                                    "name": "Guest must share details first"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Property Details",
+                    "description": "",
+                    "item": [
+                        {
+                            "name": "Property highlights",
+                            "request": {
+                                "url": {
+                                    "host": "{{baseUrl}}",
+                                    "path": "api\/chatbot\/highlights\/:slug",
+                                    "query": [
+                                        {
+                                            "key": "language",
+                                            "value": "en",
+                                            "description": "Chat language code.",
+                                            "disabled": false
+                                        },
+                                        {
+                                            "key": "lang",
+                                            "value": "en",
+                                            "description": "Website language (listing text).",
+                                            "disabled": false
+                                        }
+                                    ],
+                                    "raw": "{{baseUrl}}\/api\/chatbot\/highlights\/:slug?language=en&lang=en",
+                                    "variable": [
+                                        {
+                                            "id": "slug",
+                                            "key": "slug",
+                                            "value": "virella-2",
+                                            "description": ""
+                                        }
+                                    ]
+                                },
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "X-Device-Id",
+                                        "value": "{DEVICE_ID}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\"language\":\"bngzmi\",\"lang\":\"y\"}"
+                                },
+                                "description": "The assistant's \"why this one\" card for a property page: the automated market verdict\n(`headline`, `signals` \u2014 same keys as the Market & investment insights endpoint), key `stats`\n(price vs market %, estimated gross yield, 1-year price change, buyer demand level) and, when\nAI is available, `teaser` (one inviting line) and `points` (up to 3 highlights) written in the\nchat `language` from those facts only. `source` is `ai` or `rules` (word the signals yourself).\nCached per listing and language. Free \u2014 no lead details needed.",
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": [
+                                {
+                                    "header": [],
+                                    "code": 200,
+                                    "body": "{\"slug\": \"virella-2\", \"purpose\": \"sale\", \"headline\": {\"key\": \"below_market\", \"tone\": \"positive\"}, \"signals\": [{\"key\": \"below_market\", \"tone\": \"positive\", \"value\": 8}], \"stats\": {\"price_vs_market_pct\": -8.2, \"gross_yield_pct\": 6.4, \"demand_level\": \"high\", \"area\": \"Dubai Marina\"}, \"source\": \"ai\", \"teaser\": \"Priced about 8% under similar Marina flats \u2014 want the details?\", \"points\": [\"Est. 6.4% gross rental yield\", \"High buyer demand in Dubai Marina\", \"Sea view with private balcony\"]}",
+                                    "name": ""
+                                },
+                                {
+                                    "header": [],
+                                    "code": 404,
+                                    "body": "{\"message\": \"Not found\"}",
+                                    "name": ""
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Activity",
+                    "description": "",
+                    "item": [
+                        {
+                            "name": "Assistant action (activity)",
+                            "request": {
+                                "url": {
+                                    "host": "{{baseUrl}}",
+                                    "path": "api\/chatbot\/assist",
+                                    "query": [],
+                                    "raw": "{{baseUrl}}\/api\/chatbot\/assist"
+                                },
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application\/json"
+                                    },
+                                    {
+                                        "key": "X-Device-Id",
+                                        "value": "{DEVICE_ID}"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\"action\":\"filters_applied\",\"title\":\"2 bed apartment \u00b7 Dubai Marina \u00b7 under AED 2,000,000\"}"
+                                },
+                                "description": "Records something the assistant did for the user on the page \u2014 applied a search to the listing\nscreen, opened a property's highlights, jumped to a section, started a viewing request \u2014 on\ntheir website activity (Lead Insights), so the agent sees what they were looking for.",
+                                "auth": {
+                                    "type": "noauth"
+                                }
+                            },
+                            "response": [
+                                {
+                                    "header": [],
+                                    "code": 200,
+                                    "body": "{\"ok\": true}",
+                                    "name": ""
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "Authorization",
+                "type": "string"
+            }
+        ]
+    }
+}

@@ -94,7 +94,7 @@ async function shareToInstagram() {
 
         <section class="mw-agent-detail">
             <div class="container-ctn">
-                <article class="mw-agent-profile" data-reveal>
+                <article class="mw-agent-profile" data-reveal v-ai-guide="{ key: 'agent-profile', order: 10, label: t('assistant_guide.targets.agent_profile', 'The agent: experience, the areas they cover and how many properties they have for sale and rent.') }">
                     <div class="mw-agent-profile__top">
                         <div class="mw-agent-profile__avatar">
                             <img :src="agent.avatar_url || '/frontend/assets/images/placeholders/avatar.svg'" :alt="agent.name" width="80" height="80">
@@ -123,7 +123,7 @@ async function shareToInstagram() {
                         <span class="mw-agent-profile__chip">{{ t('agent_details.preferred_areas_prefix') }}: {{ preferredAreasText }}</span>
                         <span class="mw-agent-profile__chip mw-agent-profile__chip--stat">{{ t('agent_details.rent_prefix') }} : {{ agent.rent_count }}</span>
                         <span class="mw-agent-profile__chip mw-agent-profile__chip--stat">{{ t('agent_details.sell_prefix') }} : {{ agent.sell_count }}</span>
-                        <div class="mw-agent-profile__actions">
+                        <div class="mw-agent-profile__actions" v-ai-guide="{ key: 'agent-contact', order: 12, label: t('assistant_guide.targets.agent_contact', 'Email, call or WhatsApp the agent directly.') }">
                             <a v-if="agent.email" class="mw-agent-cta mw-agent-cta--email" :href="`mailto:${agent.email}`">
                                 <img src="/frontend/assets/images/icons/email.svg" alt="" width="18" height="18">
                                 {{ t('agent_details.email') }}
@@ -141,7 +141,7 @@ async function shareToInstagram() {
                     </div>
                 </article>
 
-                <div class="mw-agent-detail__tabs" data-agent-tabs>
+                <div class="mw-agent-detail__tabs" data-agent-tabs v-ai-guide="{ key: 'agent-tabs', order: 20, label: t('assistant_guide.targets.agent_tabs', 'About the agent, and their listings.') }">
                     <button type="button" class="mw-agent-detail__tab is-active" data-agent-tab="about">{{ t('agent_details.tabs.about') }}</button>
                     <button type="button" class="mw-agent-detail__tab" data-agent-tab="listings">{{ t('agent_details.tabs.listings') }}</button>
                 </div>
@@ -152,7 +152,7 @@ async function shareToInstagram() {
             </div>
         </section>
 
-        <section v-if="agent.properties.length" class="mw-agent-more">
+        <section v-if="agent.properties.length" class="mw-agent-more" v-ai-guide="{ key: 'agent-listings', order: 30, label: t('assistant_guide.targets.agent_listings', 'Properties this agent is selling or renting out. Tap one to see it.') }">
             <div class="container-ctn">
                 <div class="mw-agent-more__head">
                     <!-- Listings whose property page shows this agent (Property::scopeShownUnderAgent). -->

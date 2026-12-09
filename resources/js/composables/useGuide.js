@@ -52,11 +52,58 @@ const rect = ref(null);  // where the current target is on screen
 
 let tracking = null;
 
+/** Height the site header covers at the top of the screen (0 when it scrolls away with the page). */
+function headerOffset() {
+    const header = document.querySelector('.mw-header');
+    if (!header) return 0;
+    const { position } = getComputedStyle(header);
+    return position === 'fixed' || position === 'sticky' ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+}
+
+// Only the part of the target that is on screen is lit up: a long list or section taller than the
+// screen is shown from its top, never centred with its top cut off above the screen.
 function measure() {
     const el = steps.value[index.value]?.el;
     if (!el || !el.isConnected) { rect.value = null; return; }
     const r = el.getBoundingClientRect();
-    rect.value = { top: r.top, left: r.left, width: r.width, height: r.height };
+    const top = Math.max(r.top, headerOffset());
+    const bottom = Math.min(r.bottom, window.innerHeight);
+    rect.value = bottom > top
+        ? { top, left: r.left, width: r.width, height: bottom - top }
+        : { top: r.top, left: r.left, width: r.width, height: r.height };
+}
+
+/** Where the page should be scrolled for the target: centred below the header when it fits, else its top just under the header. */
+function targetScrollY(el) {
+    const r = el.getBoundingClientRect();
+    const offset = headerOffset() + 16;
+    const room = window.innerHeight - offset;
+    const top = r.height <= room - 24 ? offset + (room - r.height) / 2 : offset;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    return Math.round(Math.min(Math.max(0, window.scrollY + r.top - top), Math.max(0, max)));
+}
+
+let settling = null;
+
+/**
+ * Brings the target on screen. The page can change height while it scrolls (images and sections
+ * loading on the way), which leaves a long scroll short of the target or past it — so once the
+ * scroll stops, the position is checked again and corrected (a few times at most).
+ */
+function scrollToTarget(el, i, corrections = 3) {
+    window.clearTimeout(settling);
+    window.scrollTo({ top: targetScrollY(el), behavior: 'smooth' });
+    let last = -1;
+    let still = 0;
+    const check = () => {
+        if (!active.value || index.value !== i || !el.isConnected) return;
+        const y = Math.round(window.scrollY);
+        still = y === last ? still + 1 : 0;
+        last = y;
+        if (still < 2) { settling = window.setTimeout(check, 120); return; }
+        if (corrections > 0 && Math.abs(targetScrollY(el) - y) > 24) scrollToTarget(el, i, corrections - 1);
+    };
+    settling = window.setTimeout(check, 200);
 }
 
 function track() {
@@ -71,7 +118,7 @@ function show(i) {
     rect.value = null;
     // A property section goes through its tab (keeps the sticky-header offset right).
     if (step.tab) step.tab.click();
-    else step.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    else scrollToTarget(step.el, i);
     window.cancelAnimationFrame(tracking);
     // Let the scroll settle before the helper flies over, then follow the element while it moves.
     window.setTimeout(() => { if (active.value && index.value === i) track(); }, 450);
@@ -113,6 +160,7 @@ function stop() {
     steps.value = [];
     rect.value = null;
     window.cancelAnimationFrame(tracking);
+    window.clearTimeout(settling);
 }
 
 /** Runs `fn` once the page after a navigation has drawn (lazy page chunks, data loading). */

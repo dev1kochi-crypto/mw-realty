@@ -1,0 +1,308 @@
+name: 'Cinematic walkthrough'
+description: |-
+  **An AI film of the listing, made from its gallery photos** (xAI Grok Imagine video). Each pair of consecutive photos becomes one 5-second clip; the clips are joined into **one MP4 on Cloudinary**.
+
+  **Agent app — make one (Add / Edit Property › Images)**
+
+  1. Open the panel → `GET /api/crm/properties/{id}/walkthrough`. Show `estimate` (clips, seconds) and `payment` (`plan` = included this month, `credits` = costs `payment.credits`, `free`).
+  2. Create is allowed only when `can_create` is `true`; otherwise show `blocker` (`blocker_code`: `off`, `plan`, `running`, `photos`, `credits`). Ask the user to confirm the cost, then `POST /api/crm/properties/{id}/walkthrough`.
+  3. Making it takes a few minutes: poll `GET` every 10–15 s while `walkthrough.status` is `queued` or `generating`; show `progress.done / progress.total`.
+  4. `ready` → `walkthrough.clips` holds the video URL. `failed` → show `walkthrough.error`; the credits are refunded (`refunded: true`).
+  5. Remove → `DELETE /api/crm/properties/{id}/walkthrough`.
+
+  **Customer app — play it**
+
+  - Property cards (home, listing, commercial, map, similar) have a new boolean **`walkthrough`** → show a play-icon badge on the photo.
+  - `GET /api/properties/{slug}` has a new **`walkthrough`** object (`null` when none): `clips` (play back to back — new films have one URL), `poster`, `seconds`. Show a "Watch walkthrough" button.
+  - When it plays → `POST /api/chatbot/assist` with `action: walkthrough_played` (shows on the agent's Lead Insights).
+
+  **Also uses (connected):**
+
+  * `POST /api/chatbot/assist` — see **Website assistant**
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/crm/properties/{id}/walkthrough'
+    metadata:
+      custom: []
+      groupName: 'Cinematic walkthrough'
+      groupDescription: |-
+        **An AI film of the listing, made from its gallery photos** (xAI Grok Imagine video). Each pair of consecutive photos becomes one 5-second clip; the clips are joined into **one MP4 on Cloudinary**.
+
+        **Agent app — make one (Add / Edit Property › Images)**
+
+        1. Open the panel → `GET /api/crm/properties/{id}/walkthrough`. Show `estimate` (clips, seconds) and `payment` (`plan` = included this month, `credits` = costs `payment.credits`, `free`).
+        2. Create is allowed only when `can_create` is `true`; otherwise show `blocker` (`blocker_code`: `off`, `plan`, `running`, `photos`, `credits`). Ask the user to confirm the cost, then `POST /api/crm/properties/{id}/walkthrough`.
+        3. Making it takes a few minutes: poll `GET` every 10–15 s while `walkthrough.status` is `queued` or `generating`; show `progress.done / progress.total`.
+        4. `ready` → `walkthrough.clips` holds the video URL. `failed` → show `walkthrough.error`; the credits are refunded (`refunded: true`).
+        5. Remove → `DELETE /api/crm/properties/{id}/walkthrough`.
+
+        **Customer app — play it**
+
+        - Property cards (home, listing, commercial, map, similar) have a new boolean **`walkthrough`** → show a play-icon badge on the photo.
+        - `GET /api/properties/{slug}` has a new **`walkthrough`** object (`null` when none): `clips` (play back to back — new films have one URL), `poster`, `seconds`. Show a "Watch walkthrough" button.
+        - When it plays → `POST /api/chatbot/assist` with `action: walkthrough_played` (shows on the agent's Lead Insights).
+
+        **Also uses (connected):**
+
+        * `POST /api/chatbot/assist` — see **Website assistant**
+      subgroup: 'Agent app — Images tab'
+      subgroupDescription: ''
+      title: 'Walkthrough status'
+      description: '`walkthrough` is null when none was made. `can_create` / `blocker` say whether a new one can start.'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the property.'
+        required: true
+        example: 82
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 82
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"enabled": true, "walkthrough": {"id": 3, "status": "generating", "progress": {"done": 2, "total": 5}}, "can_create": false, "blocker": "A walkthrough is already being made for this listing.", "usage": {"included": true, "used": 5, "limit": 5}, "payment": {"mode": "credits", "credits": 3, "balance": 40, "usable": true, "can_buy": true}, "photos": 6, "estimate": {"photos": 6, "clips": 5, "seconds": 25, "usd": 2}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/crm/properties/{id}/walkthrough'
+    metadata:
+      custom: []
+      groupName: 'Cinematic walkthrough'
+      groupDescription: |-
+        **An AI film of the listing, made from its gallery photos** (xAI Grok Imagine video). Each pair of consecutive photos becomes one 5-second clip; the clips are joined into **one MP4 on Cloudinary**.
+
+        **Agent app — make one (Add / Edit Property › Images)**
+
+        1. Open the panel → `GET /api/crm/properties/{id}/walkthrough`. Show `estimate` (clips, seconds) and `payment` (`plan` = included this month, `credits` = costs `payment.credits`, `free`).
+        2. Create is allowed only when `can_create` is `true`; otherwise show `blocker` (`blocker_code`: `off`, `plan`, `running`, `photos`, `credits`). Ask the user to confirm the cost, then `POST /api/crm/properties/{id}/walkthrough`.
+        3. Making it takes a few minutes: poll `GET` every 10–15 s while `walkthrough.status` is `queued` or `generating`; show `progress.done / progress.total`.
+        4. `ready` → `walkthrough.clips` holds the video URL. `failed` → show `walkthrough.error`; the credits are refunded (`refunded: true`).
+        5. Remove → `DELETE /api/crm/properties/{id}/walkthrough`.
+
+        **Customer app — play it**
+
+        - Property cards (home, listing, commercial, map, similar) have a new boolean **`walkthrough`** → show a play-icon badge on the photo.
+        - `GET /api/properties/{slug}` has a new **`walkthrough`** object (`null` when none): `clips` (play back to back — new films have one URL), `poster`, `seconds`. Show a "Watch walkthrough" button.
+        - When it plays → `POST /api/chatbot/assist` with `action: walkthrough_played` (shows on the agent's Lead Insights).
+
+        **Also uses (connected):**
+
+        * `POST /api/chatbot/assist` — see **Website assistant**
+      subgroup: 'Agent app — Images tab'
+      subgroupDescription: ''
+      title: 'Create a walkthrough'
+      description: 'Starts a new film (replacing the current one once it is ready).'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the property.'
+        required: true
+        example: 82
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 82
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 422
+        content: '{"message": "Add at least 2 photos to make a walkthrough."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/crm/properties/{id}/walkthrough'
+    metadata:
+      custom: []
+      groupName: 'Cinematic walkthrough'
+      groupDescription: |-
+        **An AI film of the listing, made from its gallery photos** (xAI Grok Imagine video). Each pair of consecutive photos becomes one 5-second clip; the clips are joined into **one MP4 on Cloudinary**.
+
+        **Agent app — make one (Add / Edit Property › Images)**
+
+        1. Open the panel → `GET /api/crm/properties/{id}/walkthrough`. Show `estimate` (clips, seconds) and `payment` (`plan` = included this month, `credits` = costs `payment.credits`, `free`).
+        2. Create is allowed only when `can_create` is `true`; otherwise show `blocker` (`blocker_code`: `off`, `plan`, `running`, `photos`, `credits`). Ask the user to confirm the cost, then `POST /api/crm/properties/{id}/walkthrough`.
+        3. Making it takes a few minutes: poll `GET` every 10–15 s while `walkthrough.status` is `queued` or `generating`; show `progress.done / progress.total`.
+        4. `ready` → `walkthrough.clips` holds the video URL. `failed` → show `walkthrough.error`; the credits are refunded (`refunded: true`).
+        5. Remove → `DELETE /api/crm/properties/{id}/walkthrough`.
+
+        **Customer app — play it**
+
+        - Property cards (home, listing, commercial, map, similar) have a new boolean **`walkthrough`** → show a play-icon badge on the photo.
+        - `GET /api/properties/{slug}` has a new **`walkthrough`** object (`null` when none): `clips` (play back to back — new films have one URL), `poster`, `seconds`. Show a "Watch walkthrough" button.
+        - When it plays → `POST /api/chatbot/assist` with `action: walkthrough_played` (shows on the agent's Lead Insights).
+
+        **Also uses (connected):**
+
+        * `POST /api/chatbot/assist` — see **Website assistant**
+      subgroup: 'Agent app — Images tab'
+      subgroupDescription: ''
+      title: 'Remove the walkthrough'
+      description: 'Deletes the film from the listing (it no longer shows on the property page).'
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the property.'
+        required: true
+        example: 82
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 82
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/properties/{slug}'
+    metadata:
+      custom: []
+      groupName: 'Cinematic walkthrough'
+      groupDescription: |-
+        **An AI film of the listing, made from its gallery photos** (xAI Grok Imagine video). Each pair of consecutive photos becomes one 5-second clip; the clips are joined into **one MP4 on Cloudinary**.
+
+        **Agent app — make one (Add / Edit Property › Images)**
+
+        1. Open the panel → `GET /api/crm/properties/{id}/walkthrough`. Show `estimate` (clips, seconds) and `payment` (`plan` = included this month, `credits` = costs `payment.credits`, `free`).
+        2. Create is allowed only when `can_create` is `true`; otherwise show `blocker` (`blocker_code`: `off`, `plan`, `running`, `photos`, `credits`). Ask the user to confirm the cost, then `POST /api/crm/properties/{id}/walkthrough`.
+        3. Making it takes a few minutes: poll `GET` every 10–15 s while `walkthrough.status` is `queued` or `generating`; show `progress.done / progress.total`.
+        4. `ready` → `walkthrough.clips` holds the video URL. `failed` → show `walkthrough.error`; the credits are refunded (`refunded: true`).
+        5. Remove → `DELETE /api/crm/properties/{id}/walkthrough`.
+
+        **Customer app — play it**
+
+        - Property cards (home, listing, commercial, map, similar) have a new boolean **`walkthrough`** → show a play-icon badge on the photo.
+        - `GET /api/properties/{slug}` has a new **`walkthrough`** object (`null` when none): `clips` (play back to back — new films have one URL), `poster`, `seconds`. Show a "Watch walkthrough" button.
+        - When it plays → `POST /api/chatbot/assist` with `action: walkthrough_played` (shows on the agent's Lead Insights).
+
+        **Also uses (connected):**
+
+        * `POST /api/chatbot/assist` — see **Website assistant**
+      subgroup: 'Customer app — Property Details'
+      subgroupDescription: ''
+      title: 'Property details'
+      description: |-
+        The full listing: gallery, price, specs, description, amenities, location, agent/agency
+        contact, floor plans, open house days, similar listings, SEO and `walkthrough` (the AI cinematic
+        film: `clips` to play back to back, `poster`, `seconds`; null when none). Use the property's `id`
+        from here for wishlist and lead endpoints.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+      X-Device-Id: '{DEVICE_ID}'
+    urlParameters:
+      slug:
+        custom: []
+        name: slug
+        description: 'The listing slug from a property card.'
+        required: true
+        example: virella-2
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      slug: virella-2
+    queryParameters:
+      lang:
+        custom: []
+        name: lang
+        description: ''
+        required: false
+        example: en
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      lang: en
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 404
+        content: '{"message": "Not found"}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
