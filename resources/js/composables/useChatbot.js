@@ -162,7 +162,7 @@ function clearMessages() {
     pendingMessage = null;
     freshConversation();
     conversationId.value = null;
-    if (!identified.value) return;
+    // Guests included — otherwise the server still hands the old anonymous chat back on reload.
     window.axios.post('/chatbot/reset')
         .then(({ data }) => { conversationId.value = data.conversation_id; })
         .catch(() => {});

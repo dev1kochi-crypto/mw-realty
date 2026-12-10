@@ -49,6 +49,8 @@ const steps = ref([]);   // [{ key, label, text, el }]
 const index = ref(0);
 const active = ref(false);
 const rect = ref(null);  // where the current target is on screen
+// The first-visit hello on phones (AssistantGuide) is on screen — the chat's page nudge stays away meanwhile.
+const welcomeShown = ref(false);
 
 let tracking = null;
 
@@ -172,5 +174,5 @@ function afterPageSettles(fn, tries = 12) {
 }
 
 export function useGuide() {
-    return { steps, index, active, rect, pointAt, startTour, next, back, stop, afterPageSettles };
+    return { steps, index, active, rect, welcomeShown, pointAt, startTour, next, back, stop, afterPageSettles };
 }

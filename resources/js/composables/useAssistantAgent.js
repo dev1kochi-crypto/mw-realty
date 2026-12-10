@@ -89,7 +89,8 @@ function scheduleNudge() {
     if (!NUDGE_DELAY[type] || nudgeSeen(path)) return;
 
     nudgeTimer = window.setTimeout(async () => {
-        if (isOpen.value || route.value.path !== path) return;
+        // Never a second card next to the guide's first-visit hello (phones) or during a tour.
+        if (isOpen.value || route.value.path !== path || guide.welcomeShown.value || guide.active.value) return;
         let next = null;
         if (type === 'property') {
             const card = await fetchHighlights(String(route.value.params.slug || ''));
@@ -156,6 +157,8 @@ function bookViewing() {
 
 // --- Chips: what one tap can do on this page.
 const guide = useGuide();
+// The guide's first-visit hello (phones) or a tour takes over — any page nudge already up steps aside.
+watch(() => guide.welcomeShown.value || guide.active.value, (busy) => { if (busy) nudge.value = null; });
 function showMeAround() {
     trackAssist('tour_started', { title: document.title });
     guide.startTour(t('assistant_guide.tour_intro', 'Let me show you around.'));

@@ -9,7 +9,7 @@ import { useStaticText } from '../composables/useStaticText';
 // (one step from the chat — "here's the calculator" — or a tour for someone new), and greets
 // first-time visitors. The chat panel (ChatWidget) is the other half; both are the same assistant.
 
-const { steps, index, active, rect, startTour, next, back, stop } = useGuide();
+const { steps, index, active, rect, welcomeShown, startTour, next, back, stop } = useGuide();
 const { isOpen, open } = useChatbot();
 const { t } = useStaticText();
 const botName = window.MW_CHATBOT_NAME || 'Noor';
@@ -111,6 +111,8 @@ function askMe() {
 // --- First visit (phones): the helper comes out, waves and offers to show them around.
 const WELCOME_KEY = 'mw-ai-welcomed';
 const welcome = ref(false);
+// Shared with the chat widget, so its page nudge doesn't pop up behind this card.
+watch(welcome, (w) => { welcomeShown.value = w; });
 let welcomeTimer = null;
 
 function welcomed() {

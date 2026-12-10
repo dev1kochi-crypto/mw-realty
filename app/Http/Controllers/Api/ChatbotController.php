@@ -126,7 +126,14 @@ class ChatbotController extends Controller
     {
         $lead = $this->tracker->currentLead($request);
 
-        return response()->json(['conversation_id' => $lead ? $this->newConversation($request, $lead)->id : null]);
+        // Guests too: an empty anonymous conversation becomes this browser's latest, so a reload
+        // doesn't bring the cleared chat back. The free-question limit counts every anonymous
+        // conversation of the browser, so clearing doesn't reset it.
+        if (!$lead && !$this->tracker->browser($request)) {
+            return response()->json(['conversation_id' => null]);
+        }
+
+        return response()->json(['conversation_id' => $this->newConversation($request, $lead)->id]);
     }
 
     /**

@@ -1810,7 +1810,20 @@ async function submitEnquiry() {
 }
 @keyframes mwPanelPop { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
 @media (max-width: 767px) {
-    .mw-chatbot .mw-chatbot__panel { width: calc(100vw - 24px); height: calc(100vh - 32px); height: calc(100dvh - 32px); }
+    /* Phones: a sheet pinned to the visible screen. Hanging it off the launcher (raised 78px over the
+       bottom nav) with a viewport-tall height pushed the header off the top. Covers the bottom nav
+       while open; × closes it. */
+    .mw-chatbot .mw-chatbot__panel {
+        position: fixed;
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        right: 8px;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        left: 8px;
+        width: auto;
+        height: auto;
+        max-height: none;
+        border-radius: 20px;
+    }
 }
 /* Header: the name shortens, the buttons stay — the × is always visible. */
 .mw-chatbot .mw-chatbot__header { gap: 8px; }
@@ -2176,7 +2189,12 @@ async function submitEnquiry() {
 .mw-chatbot .mw-chatbot__bubble-row--model .mw-chatbot__text span,
 .mw-chatbot .mw-chatbot__bubble-row--model .mw-chatbot__text li { color: #2a2d45; }
 .mw-chatbot .mw-chatbot__text--rich strong { font-weight: 800; }
-.mw-chatbot .mw-chatbot__text--rich .mw-chatbot__money { color: #b9233c; font-weight: 800; }
+.mw-chatbot .mw-chatbot__bubble-row--model .mw-chatbot__text .mw-chatbot__money { color: #b9233c; font-weight: 800; }
+/* Dark theme — must out-rank the span/li colour above, or reply text stays navy on the dark bubble. */
+.mw-chatbot .mw-chatbot__panel--dark .mw-chatbot__bubble-row--model .mw-chatbot__text,
+.mw-chatbot .mw-chatbot__panel--dark .mw-chatbot__bubble-row--model .mw-chatbot__text span,
+.mw-chatbot .mw-chatbot__panel--dark .mw-chatbot__bubble-row--model .mw-chatbot__text li { color: #e8eaed; }
+.mw-chatbot .mw-chatbot__panel--dark .mw-chatbot__bubble-row--model .mw-chatbot__text .mw-chatbot__money { color: #b9233c; }
 
 /* ==== Look & feel: header, welcome card, message bubbles, chips, input (overrides the base chat styles). ==== */
 .mw-chatbot .mw-chatbot__panel {
@@ -2463,4 +2481,13 @@ async function submitEnquiry() {
 }
 .mw-chatbot__welcome-hint span { color: #c1263f; }
 .mw-chatbot__panel--dark .mw-chatbot__welcome-hint { color: #f0b9c3; }
+@media (max-width: 767px) {
+    /* Messages: use the width — narrower padding, wider bubbles, a smaller bot avatar. */
+    .mw-chatbot .mw-chatbot__messages { padding-left: 10px; padding-right: 10px; }
+    .mw-chatbot .mw-chatbot__bubble-row { gap: 6px; }
+    .mw-chatbot .mw-chatbot__msg-avatar { width: 24px; height: 24px; flex: 0 0 24px; }
+    .mw-chatbot .mw-chatbot__msg-avatar svg { width: 16px; height: 16px; }
+    .mw-chatbot .mw-chatbot__text { max-width: 88%; padding: 9px 12px; }
+    .mw-chatbot .mw-chatbot__bubble-row--model .mw-chatbot__text { max-width: calc(100% - 30px); }
+}
 </style>
