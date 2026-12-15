@@ -11,7 +11,7 @@ use RuntimeException;
 /**
  * "Auto-fill from a document" on the CRM listing form: a brochure / listing sheet / permit as a PDF
  * or a photo / scan is read by AI (xAI Grok, GROK_API_KEY — vision for images, the PDF's text for
- * PDFs) and turned into the form's own fields. Choices are checked against the form's real options
+ * PDFs) and turned into the form's own fields. A pasted / typed description works the same way. Choices are checked against the form's real options
  * (ListingFormData selects and option lists) so only valid values come back; nothing is saved.
  */
 class PropertyAutofill
@@ -82,22 +82,46 @@ class PropertyAutofill
      */
     public function extract(UploadedFile $file, string $language = 'en'): array
     {
+        $isPdf = $file->getMimeType() === 'application/pdf' || strtolower($file->getClientOriginalExtension()) === 'pdf';
+        $content = $isPdf ? $this->pdfContent($file) : $this->imageContent($file);
+
+        return $this->run($content, $language, $isPdf ? 'pdf' : 'image');
+    }
+
+    /**
+     * Same as extract(), for a description the agent pasted / typed (an owner's message, a portal
+     * listing text, WhatsApp notes…).
+     *
+     * @return array{fields: array, translations: array, lists: array, found: int, source: string}
+     * @throws RuntimeException with a message for the user
+     */
+    public function extractText(string $text, string $language = 'en'): array
+    {
+        $text = trim(preg_replace("/[ \t]+/", ' ', preg_replace("/\n{3,}/", "\n\n", strip_tags($text))));
+        if (mb_strlen($text) < 20) {
+            throw new RuntimeException('Please paste a longer description — a few lines about the property.');
+        }
+
+        return $this->run([['type' => 'text', 'text' => "PROPERTY DESCRIPTION:\n" . mb_substr($text, 0, self::MAX_TEXT)]], $language, 'text');
+    }
+
+    private function run(array $content, string $language, string $source): array
+    {
         // The form's option data (collections / arrays of arrays) as plain arrays.
         $options = json_decode(json_encode($this->form->for(null)), true);
         $selects = $this->selectOptions($options['selects'] ?? []);
         $lists = $this->listOptions($options['option_lists'] ?? []);
         $languageName = collect($options['languages'] ?? [])->firstWhere('code', $language)['name'] ?? 'English';
 
-        $isPdf = $file->getMimeType() === 'application/pdf' || strtolower($file->getClientOriginalExtension()) === 'pdf';
-        $content = $isPdf ? $this->pdfContent($file) : $this->imageContent($file);
-
         $raw = $this->ask($this->prompt($selects, $lists, $languageName), $content);
         $data = json_decode($this->stripFences($raw), true);
         if (!is_array($data)) {
-            throw new RuntimeException('The document could not be read. Try a clearer photo or another file.');
+            throw new RuntimeException($source === 'text'
+                ? 'The description could not be read. Please add a few more details and try again.'
+                : 'The document could not be read. Try a clearer photo or another file.');
         }
 
-        return $this->clean($data, $selects, $lists, $isPdf ? 'pdf' : 'image');
+        return $this->clean($data, $selects, $lists, $source);
     }
 
     // --- Document → message content -------------------------------------------------------------
@@ -164,8 +188,8 @@ class PropertyAutofill
         $listLines = collect($lists)->map(fn ($opts, $k) => "- {$k}: any of [" . collect($opts)->map(fn ($l, $v) => "{$v}={$l}")->implode(', ') . ']')->implode("\n");
 
         return <<<TXT
-You extract real-estate listing details from a document (brochure, listing sheet, permit, floor plan or photo of one) for a property listing form in the UAE.
-Use ONLY information visible in the document. Never guess or invent: leave a field out (or null) when the document doesn't say it.
+You extract real-estate listing details from a document (brochure, listing sheet, permit, floor plan, photo of one, or a property description an agent pasted) for a property listing form in the UAE.
+Use ONLY information given in the document. Never guess or invent: leave a field out (or null) when the document doesn't say it.
 Reply with ONE JSON object only, no other text, using these keys:
 
 NUMBERS / SHORT TEXT:

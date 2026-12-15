@@ -10,8 +10,8 @@
                 <p class="text-muted small mb-0">{{ isEdit ? f.state.property.title : 'Fill in the details below — you can always come back and edit them later.' }}</p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
-                <button type="button" class="btn btn-sm property-autofill-btn" title="Read a brochure, listing sheet or permit (PDF or photo) and fill in the form" @click="autofillOpen = true">
-                    <i class="fas fa-wand-magic-sparkles me-1"></i>Auto-fill from PDF / image
+                <button type="button" class="btn btn-sm property-autofill-btn" title="Read a brochure, listing sheet, permit (PDF or photo) or a pasted description and fill in the form" @click="autofillOpen = true">
+                    <i class="fas fa-wand-magic-sparkles me-1"></i>Auto-fill from PDF / image / text
                 </button>
                 <RouterLink :to="{ name: section.routes.index }" class="btn portal-btn-ghost btn-sm">Cancel</RouterLink>
                 <button type="button" class="btn btn-portal-primary btn-sm px-4" :disabled="f.state.saving" @click="submit">
@@ -154,7 +154,7 @@ const router = useRouter();
 const { success, error: toastError } = useToast();
 
 const f = shallowRef(null);
-const autofillOpen = ref(false); // "Auto-fill from PDF / image" (AutofillModal)
+const autofillOpen = ref(false); // "Auto-fill from PDF / image / text" (AutofillModal)
 const loadError = ref('');
 const coreTab = ref(null);
 const isEdit = computed(() => props.id !== null);

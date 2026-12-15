@@ -1,18 +1,36 @@
 <template>
-    <CrmModal :open="open" title="Auto-fill from a document" size="lg" scrollable @close="close">
-        <!-- 1. Pick the document -->
+    <CrmModal :open="open" title="Auto-fill with AI" size="lg" scrollable @close="close">
+        <!-- 1. Pick the document, or paste a description -->
         <div v-if="step === 'pick'">
-            <p class="text-muted small mb-3">
+            <div class="property-segmented property-segmented--wide mb-3" role="radiogroup" aria-label="Read from">
+                <input id="autofillModeFile" v-model="mode" type="radio" class="btn-check" value="file"><label for="autofillModeFile"><i class="fas fa-file-arrow-up me-1"></i>PDF / image</label>
+                <input id="autofillModeText" v-model="mode" type="radio" class="btn-check" value="text"><label for="autofillModeText"><i class="fas fa-align-left me-1"></i>Paste a description</label>
+            </div>
+            <p v-if="mode === 'file'" class="text-muted small mb-3">
                 Upload a brochure, listing sheet, permit or floor plan — as a <strong>PDF</strong> or a <strong>photo / scan</strong> (JPG, PNG).
                 The AI reads it and fills in the matching fields. You check everything before it goes into the form; nothing is saved until you save the listing.
             </p>
-            <label class="autofill-drop" :class="{ 'is-hover': hover }" @dragover.prevent="hover = true" @dragleave="hover = false" @drop.prevent="onDrop">
+            <p v-else class="text-muted small mb-3">
+                Paste or type a description of the property — an owner's message, a listing text, your notes.
+                The AI reads it and fills in the matching fields (price, size, bedrooms, location, features…). You check everything before it goes into the form; nothing is saved until you save the listing.
+            </p>
+            <template v-if="mode === 'text'">
+                <textarea v-model="text" class="form-control autofill-text" rows="9" maxlength="24000"
+                    placeholder="e.g. Spacious 2 bedroom apartment for sale in Dubai Marina, 1,250 sq.ft, high floor with full sea view, 2 bathrooms, 1 parking, furnished. Pool, gym and 24h security. AED 1,450,000."></textarea>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-muted">{{ text.length.toLocaleString('en-US') }} / 24,000 characters</small>
+                    <button type="button" class="btn btn-portal-primary btn-sm" :disabled="text.trim().length < 20" @click="readText">
+                        <i class="fas fa-wand-magic-sparkles me-1"></i>Read description
+                    </button>
+                </div>
+            </template>
+            <label v-else class="autofill-drop" :class="{ 'is-hover': hover }" @dragover.prevent="hover = true" @dragleave="hover = false" @drop.prevent="onDrop">
                 <input type="file" class="d-none" accept=".pdf,image/jpeg,image/png,image/webp" @change="pick($event.target.files[0]); $event.target.value = ''">
                 <span class="autofill-drop-icon"><i class="fas fa-file-arrow-up"></i></span>
                 <strong>Drop a PDF or image here, or click to choose</strong>
                 <small>PDF, JPG, PNG or WebP · max 10 MB</small>
             </label>
-            <div class="autofill-tips">
+            <div v-if="mode === 'file'" class="autofill-tips">
                 <span><i class="fas fa-check"></i>Brochures &amp; listing sheets</span>
                 <span><i class="fas fa-check"></i>Permit / Trakheesi documents</span>
                 <span><i class="fas fa-check"></i>Photos of printed sheets</span>
@@ -22,21 +40,21 @@
 
         <!-- 2. Reading -->
         <div v-else-if="step === 'reading'" class="autofill-reading">
-            <div class="autofill-scan"><i class="fas" :class="file?.type === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image'"></i><span class="autofill-scan-line"></span></div>
-            <div class="fw-semibold mt-3">Reading {{ file?.name }}…</div>
+            <div class="autofill-scan"><i class="fas" :class="!file ? 'fa-file-lines' : file.type === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image'"></i><span class="autofill-scan-line"></span></div>
+            <div class="fw-semibold mt-3">Reading {{ sourceName }}…</div>
             <div class="text-muted small">Finding the price, size, bedrooms, location, features and more. This takes a few seconds.</div>
         </div>
 
         <!-- 3. Review -->
         <div v-else-if="step === 'review'">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                <div class="small"><strong>{{ rows.length }}</strong> details found in <strong>{{ file?.name }}</strong>. Untick anything you don't want.</div>
+                <div class="small"><strong>{{ rows.length }}</strong> details found in <strong>{{ sourceName }}</strong>. Untick anything you don't want.</div>
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-sm portal-btn-ghost" @click="rows.forEach((r) => (r.on = true))">Select all</button>
                     <button type="button" class="btn btn-sm portal-btn-ghost" @click="rows.forEach((r) => (r.on = false))">Clear</button>
                 </div>
             </div>
-            <div v-if="!rows.length" class="alert alert-warning small">No listing details could be found in this document. Try another file or a clearer photo.</div>
+            <div v-if="!rows.length" class="alert alert-warning small">No listing details could be found in {{ file ? 'this document. Try another file or a clearer photo.' : 'this description. Add more details (price, size, bedrooms, location) and try again.' }}</div>
             <div v-for="group in groups" :key="group.name" class="autofill-group">
                 <div class="autofill-group-title">{{ group.name }}</div>
                 <label v-for="row in group.rows" :key="row.id" class="autofill-row" :class="{ 'is-off': !row.on }">
@@ -53,7 +71,7 @@
 
         <template #footer>
             <template v-if="step === 'review'">
-                <button type="button" class="btn portal-btn-ghost me-auto" @click="reset"><i class="fas fa-rotate-left me-1"></i>Another document</button>
+                <button type="button" class="btn portal-btn-ghost me-auto" @click="reset"><i class="fas fa-rotate-left me-1"></i>{{ file ? 'Another document' : 'Edit description' }}</button>
                 <button type="button" class="btn portal-btn-ghost" @click="close">Cancel</button>
                 <button type="button" class="btn btn-portal-primary" :disabled="!selectedCount" @click="apply">
                     <i class="fas fa-wand-magic-sparkles me-1"></i>Fill {{ selectedCount }} {{ selectedCount === 1 ? 'field' : 'fields' }}
@@ -66,8 +84,8 @@
 
 <script setup>
 /**
- * Listing form › "Auto-fill from a document" (POST /properties/autofill → PropertyAutofill): upload a
- * PDF or a photo of a brochure / listing sheet / permit, review what the AI found (with what each one
+ * Listing form › "Auto-fill with AI" (POST /properties/autofill → PropertyAutofill): upload a
+ * PDF or a photo of a brochure / listing sheet / permit — or paste a description — review what the AI found (with what each one
  * replaces), then fill the ticked ones into the form. Text goes into the form's source language and
  * is auto-translated like typing it would be; feature lists are added to what's already ticked.
  */
@@ -88,6 +106,9 @@ const file = ref(null);
 const error = ref('');
 const hover = ref(false);
 const rows = ref([]);
+const mode = ref('file'); // 'file' | 'text' (pasted description)
+const text = ref('');
+const sourceName = computed(() => file.value?.name ?? 'your description');
 
 const LABELS = {
     listing_type: 'Purpose', completion_status: 'Completion', property_type: 'Property type', category: 'Category', location: 'Location',
@@ -123,16 +144,29 @@ async function pick(chosen) {
     error.value = '';
     if (chosen.size > 10 * 1024 * 1024) { error.value = 'That file is over 10 MB — please choose a smaller one.'; return; }
     file.value = chosen;
+    const body = new FormData();
+    body.append('document', chosen);
+    await read(body, 'The document could not be read. Please try again.');
+}
+
+async function readText() {
+    if (text.value.trim().length < 20) return;
+    error.value = '';
+    file.value = null;
+    const body = new FormData();
+    body.append('text', text.value);
+    await read(body, 'The description could not be read. Please try again.');
+}
+
+async function read(body, fallback) {
     step.value = 'reading';
     try {
-        const body = new FormData();
-        body.append('document', chosen);
         body.append('language', f.state.source);
         const { data } = await http.post('/properties/autofill', body);
         rows.value = buildRows(data);
         step.value = 'review';
     } catch (e) {
-        error.value = e.response?.data?.message || 'The document could not be read. Please try again.';
+        error.value = e.response?.data?.message || fallback;
         step.value = 'pick';
     }
 }
@@ -181,7 +215,7 @@ function apply() {
         }
         count += 1;
     });
-    toastSuccess(`Filled ${count} ${count === 1 ? 'field' : 'fields'} from ${file.value?.name}. Check the tabs, add photos, then save.`);
+    toastSuccess(`Filled ${count} ${count === 1 ? 'field' : 'fields'} from ${sourceName.value}. Check the tabs, add photos, then save.`);
     close();
 }
 
@@ -193,6 +227,8 @@ function reset() {
 }
 function close() {
     reset();
+    mode.value = 'file';
+    text.value = '';
     emit('close');
 }
 </script>
@@ -204,6 +240,7 @@ function close() {
 .autofill-drop small { color: #6b7094; }
 .autofill-tips { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .8rem; font-size: .76rem; color: #5b6070; }
 .autofill-tips i { color: #10b981; margin-right: .3rem; }
+.autofill-text { font-size: .86rem; resize: vertical; min-height: 180px; }
 .autofill-reading { text-align: center; padding: 2rem 1rem; }
 .autofill-scan { position: relative; width: 74px; height: 92px; margin: 0 auto; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: #6d5dfc; background: #f3f1ff; overflow: hidden; }
 .autofill-scan-line { position: absolute; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, #2fa4ff, transparent); box-shadow: 0 0 12px #2fa4ff; animation: autofill-scan 1.4s ease-in-out infinite; }

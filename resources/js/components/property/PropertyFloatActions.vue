@@ -1,0 +1,219 @@
+<template>
+    <Teleport to="body">
+        <!-- One frosted dock on the screen's side, halfway down — 360° video on top, Compare below. -->
+        <nav class="mw-dock" :aria-label="t('property_details.quick_actions', 'Quick actions')">
+            <a v-if="hasVideo" :href="videoHref" target="_blank" rel="noopener" class="mw-dock__btn mw-dock__btn--video"
+                :title="t('property_details.walkthrough_360', '360° video')" :aria-label="t('property_details.walkthrough_360', '360° video')" v-ai-guide="guide">
+                <span class="mw-dock__ic" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <!-- 360° ring: an arc with an arrowhead, turning slowly around the play button. -->
+                        <g class="mw-dock__orbit" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.2 9.2A8.6 8.6 0 1 0 20.6 13.6"/>
+                            <path d="M17.6 8.7l2.7.6.5-2.8"/>
+                        </g>
+                        <path fill="currentColor" d="M10 8.6v6.8a.7.7 0 0 0 1.06.6l5.4-3.4a.7.7 0 0 0 0-1.2l-5.4-3.4A.7.7 0 0 0 10 8.6z"/>
+                    </svg>
+                </span>
+                <span class="mw-dock__cap">360°</span>
+            </a>
+
+            <button ref="cmpBtn" type="button" class="mw-dock__btn mw-dock__btn--compare"
+                :class="{ 'is-on': inCompare, 'is-sending': sending, 'is-shake': shake }"
+                :title="inCompare ? t('compare.added', 'Comparing') : t('compare.add', 'Compare')"
+                :aria-label="inCompare ? t('compare.added', 'Comparing') : t('compare.add', 'Compare')"
+                :aria-pressed="String(inCompare)" @click="onCompare">
+                <span class="mw-dock__ic" aria-hidden="true">
+                    <svg v-if="!inCompare" viewBox="0 0 24 24">
+                        <path class="mw-dock__arrow-a" fill="currentColor" d="M14.99 13v-3H22V8h-7.01V5L11 9l3.99 4z"/>
+                        <path class="mw-dock__arrow-b" fill="currentColor" d="M9.01 14H2v2h7.01v3L13 15l-3.99-4v3z"/>
+                    </svg>
+                    <svg v-else class="mw-dock__tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+                </span>
+                <span :key="count" class="mw-dock__cap mw-dock__count">{{ count }}/{{ COMPARE_MAX }}</span>
+            </button>
+        </nav>
+    </Teleport>
+</template>
+
+<script setup>
+/**
+ * Property page › "360° video" + "Compare" in one frosted dock on the left edge of the screen
+ * (right edge in Arabic), halfway down, always visible. The video opens the cinematic walkthrough page
+ * in a new tab; its icon is a play button inside a slowly turning 360° ring. Compare adds / removes the
+ * listing and shows the count; on add, the button bounces and sparks, and a little card of the listing
+ * flies into its slot in the compare tray. When the list is full the button shakes.
+ */
+import { computed, nextTick, ref } from 'vue';
+import { COMPARE_MAX, useCompare } from '../../composables/useCompare';
+import { useStaticText } from '../../composables/useStaticText';
+
+const props = defineProps({
+    property: { type: Object, required: true },
+    hasVideo: { type: Boolean, default: false },
+    videoHref: { type: String, default: '#' },
+});
+
+const { t } = useStaticText();
+const { items, has, toggle } = useCompare();
+
+const cmpBtn = ref(null);
+const sending = ref(false);
+const shake = ref(false);
+
+const count = computed(() => items.value.length);
+const inCompare = computed(() => !!props.property?.slug && has(props.property.slug));
+const guide = computed(() => ({ key: 'property-walkthrough', order: 9, label: t('assistant_guide.targets.property_walkthrough', 'Take a cinematic walk through this home — a short film made from its photos.') }));
+
+const SPARK_COLORS = ['#c1263f', '#1fa85a', '#f5b400', '#2b5286'];
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+function pulse(flag, ms) {
+    flag.value = false;
+    requestAnimationFrame(() => {
+        flag.value = true;
+        setTimeout(() => { flag.value = false; }, ms);
+    });
+}
+
+async function onCompare() {
+    const adding = !inCompare.value;
+    const ok = toggle(props.property);
+    if (!ok) { pulse(shake, 500); return; } // list full
+    if (!adding) return;
+
+    pulse(sending, 750);
+    if (reducedMotion()) return;
+    const origin = iconCentre();
+    sparks(origin);
+    await nextTick();
+    flyToTray(origin);
+}
+
+function iconCentre() {
+    const r = cmpBtn.value?.querySelector('.mw-dock__ic')?.getBoundingClientRect();
+    return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+}
+
+/** A ring of coloured sparks bursting out of the compare icon. */
+function sparks(origin) {
+    if (!origin) return;
+    for (let i = 0; i < 10; i++) {
+        const s = document.createElement('span');
+        s.className = 'mw-dock-spark';
+        s.style.background = SPARK_COLORS[i % SPARK_COLORS.length];
+        s.style.left = `${origin.x - 3.5}px`;
+        s.style.top = `${origin.y - 3.5}px`;
+        document.body.appendChild(s);
+        const a = (i / 10) * Math.PI * 2;
+        const r = 34 + Math.random() * 14;
+        s.animate([
+            { transform: 'translate(0,0) scale(1)', opacity: 1 },
+            { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px) scale(.3)`, opacity: 0 },
+        ], { duration: 650, easing: 'ease-out' }).onfinish = () => s.remove();
+    }
+}
+
+/** A small card of the listing flies in an arc from the button into its slot in the compare tray. */
+function flyToTray(origin) {
+    if (!origin) return;
+    const slots = document.querySelectorAll('.mw-compare-tray__item:not(.mw-compare-tray__item--empty)');
+    const slot = slots[slots.length - 1];
+    const to = slot ? slot.getBoundingClientRect() : { left: window.innerWidth / 2 - 24, top: window.innerHeight - 70, width: 48, height: 48 };
+
+    const image = props.property.image || props.property.images?.[0];
+    const card = document.createElement('div');
+    card.className = 'mw-dock-fly';
+    if (image) card.style.backgroundImage = `url("${String(image).replace(/"/g, '%22')}")`;
+    document.body.appendChild(card);
+
+    const half = 28;
+    const x0 = origin.x - half;
+    const y0 = origin.y - half;
+    const x1 = to.left + 24 - half;
+    const y1 = to.top + to.height / 2 - half;
+
+    if (slot) slot.style.opacity = '0'; // revealed when the card lands
+
+    card.animate([
+        { transform: `translate(${x0}px, ${y0}px) scale(.4)`, opacity: 0, borderRadius: '50%' },
+        { transform: `translate(${x0 + 24}px, ${y0 - 30}px) scale(1.12) rotate(-8deg)`, opacity: 1, borderRadius: '50%', offset: 0.18 },
+        { transform: `translate(${x0 + (x1 - x0) * 0.45}px, ${Math.min(y0, y1) - 120}px) scale(1) rotate(10deg)`, opacity: 1, borderRadius: '30%', offset: 0.55 },
+        { transform: `translate(${x1}px, ${y1}px) scale(.72)`, opacity: 1, borderRadius: '10px' },
+    ], { duration: 950, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' }).onfinish = () => {
+        card.remove();
+        if (!slot) return;
+        slot.style.opacity = '';
+        slot.animate([
+            { transform: 'scale(.85)', boxShadow: '0 0 0 0 rgba(31,168,90,.55)' },
+            { transform: 'scale(1.06)', boxShadow: '0 0 0 8px rgba(31,168,90,0)', offset: 0.6 },
+            { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(31,168,90,0)' },
+        ], { duration: 550, easing: 'ease-out' });
+    };
+}
+</script>
+
+<style>
+/* ---------- Two separate bubbles (no card behind them) ---------- */
+.mw-dock{--navy:#203f68;--video-bg:linear-gradient(140deg,#ef5470,#a3172f);--cmp-bg:linear-gradient(140deg,#3566a6,#132a4a);--ok-bg:linear-gradient(140deg,#34c97a,#138346);--ok:#1fa85a;position:fixed;left:14px;top:50%;z-index:3800;display:flex;flex-direction:column;gap:20px;font-family:"Plus Jakarta Sans",sans-serif;transform:translateY(-50%);animation:mw-dock-in .55s cubic-bezier(.3,1.4,.5,1) .2s both}
+
+.mw-dock__btn{position:relative;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:transparent;color:var(--navy);font-family:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mw-dock__btn:hover,.mw-dock__btn:focus-visible{color:var(--navy);outline:none}
+.mw-dock__btn:focus-visible .mw-dock__ic{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--navy),0 10px 24px rgba(10,20,35,.3)}
+
+.mw-dock__ic{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.92),0 10px 24px rgba(10,20,35,.3);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.mw-dock__btn:hover .mw-dock__ic{transform:scale(1.08)}
+.mw-dock__ic svg{display:block;width:20px;height:20px}
+/* Icons always pure white (site styles must not recolour them). */
+.mw-dock__ic svg path{fill:#fff !important}
+.mw-dock__ic svg .mw-dock__orbit path,.mw-dock__ic svg.mw-dock__tick path{fill:none !important;stroke:#fff !important}
+/* Caption chip overlapping the bubble's bottom edge — readable on any photo. */
+.mw-dock__cap{position:relative;z-index:1;margin-top:-9px;padding:2px 7px;border-radius:999px;background:#fff;color:var(--navy);font-size:10px;font-weight:800;line-height:1.4;letter-spacing:.02em;box-shadow:0 3px 8px rgba(10,20,35,.22)}
+
+/* 360° video: play button inside a turning 360° ring. */
+.mw-dock__btn--video .mw-dock__ic{background:var(--video-bg)}
+.mw-dock__btn--video .mw-dock__ic svg{width:30px;height:30px}
+.mw-dock__btn--video .mw-dock__cap{color:#c1263f}
+.mw-dock__orbit{transform-origin:12px 12px;animation:mw-dock-spin 4s linear infinite}
+
+/* Compare: arrows swap; green with a tick once added. */
+.mw-dock__btn--compare .mw-dock__ic{background:var(--cmp-bg)}
+.mw-dock__arrow-a{animation:mw-dock-swap-a 2s ease-in-out infinite}
+.mw-dock__arrow-b{animation:mw-dock-swap-b 2s ease-in-out infinite}
+.mw-dock__btn--compare.is-on .mw-dock__ic{background:var(--ok-bg)}
+.mw-dock__btn--compare.is-on .mw-dock__count{color:var(--ok)}
+.mw-dock__tick path{stroke-dasharray:24;animation:mw-dock-draw .45s ease-out both}
+.mw-dock__count{animation:mw-dock-pop .45s cubic-bezier(.3,1.8,.5,1) both}
+
+/* Click → bounce; list full → shake. */
+.mw-dock__btn.is-sending .mw-dock__ic{animation:mw-dock-send .7s cubic-bezier(.3,1.5,.5,1)}
+.mw-dock__btn.is-shake .mw-dock__ic{animation:mw-dock-shake .5s ease-in-out}
+
+/* Sparks + flying listing card (live on <body>). */
+.mw-dock-spark{position:fixed;z-index:4001;width:7px;height:7px;border-radius:50%;pointer-events:none}
+.mw-dock-fly{position:fixed;left:0;top:0;z-index:4000;width:56px;height:56px;border:3px solid #fff;border-radius:50%;background:linear-gradient(140deg,#3566a6,#132a4a) center/cover no-repeat;box-shadow:0 14px 30px rgba(16,28,45,.35),0 0 0 4px rgba(31,168,90,.35);pointer-events:none;will-change:transform}
+
+@keyframes mw-dock-in{from{opacity:0;transform:translate(-30px,-50%) scale(.85)}to{opacity:1;transform:translateY(-50%)}}
+@keyframes mw-dock-spin{to{transform:rotate(360deg)}}
+@keyframes mw-dock-swap-a{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(1.5px)}}
+@keyframes mw-dock-swap-b{0%,100%{transform:translateX(1.5px)}50%{transform:translateX(-1.5px)}}
+@keyframes mw-dock-draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes mw-dock-pop{from{transform:scale(.4)}to{transform:scale(1)}}
+@keyframes mw-dock-send{0%{transform:scale(1)}25%{transform:scale(.78)}55%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes mw-dock-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+
+/* Arabic: on the right edge. */
+[dir="rtl"] .mw-dock{left:auto;right:14px;animation-name:mw-dock-in-rtl}
+@keyframes mw-dock-in-rtl{from{opacity:0;transform:translate(30px,-50%) scale(.85)}to{opacity:1;transform:translateY(-50%)}}
+
+@media (max-width:767px){
+    .mw-dock{left:10px;gap:16px}
+    [dir="rtl"] .mw-dock{right:10px}
+    .mw-dock__ic{width:42px;height:42px}
+    .mw-dock__btn--video .mw-dock__ic svg{width:26px;height:26px}
+    .mw-dock__ic svg{width:17px;height:17px}
+    .mw-dock__cap{font-size:9.5px;margin-top:-8px}
+}
+@media (prefers-reduced-motion:reduce){
+    .mw-dock,.mw-dock *{animation:none !important;transition:none !important}
+}
+</style>

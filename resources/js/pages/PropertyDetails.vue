@@ -8,6 +8,7 @@ import { useStaticText } from '../composables/useStaticText';
 import { useCurrency } from '../composables/useCurrency';
 import AdBlock from '../components/AdBlock.vue';
 import CompareToggle from '../components/compare/CompareToggle.vue';
+import PropertyFloatActions from '../components/property/PropertyFloatActions.vue';
 import { useWishlist } from '../composables/useWishlist';
 import PhoneInput from '../components/PhoneInput.vue';
 import PropertyNearbyMap from '../components/PropertyNearbyMap.vue';
@@ -566,13 +567,6 @@ function agentAria(template, name) {
                     <button type="button" class="mw-property__gallery-arrow mw-property__gallery-arrow--next" data-property-gallery-next :aria-label="t('property_details.gallery_next_aria')">
                         <img src="/frontend/assets/images/icons/chevron.svg" alt="" width="18" height="18">
                     </button>
-                    <!-- Cinematic walkthrough (AI film from the photos, CRM › Images): opens its own page in a new tab. -->
-                    <a v-if="walkthrough" :href="walkthroughHref" target="_blank" rel="noopener" class="mw-property__wt-launch"
-                       :title="t('property_details.walkthrough_title', 'Cinematic walkthrough')"
-                       v-ai-guide="{ key: 'property-walkthrough', order: 9, label: t('assistant_guide.targets.property_walkthrough', 'Take a cinematic walk through this home — a short film made from its photos.') }">
-                        <span class="mw-property__wt-launch-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="#fff" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span>
-                        <span class="mw-property__wt-launch-text">{{ t('property_details.walkthrough_watch', 'Watch walkthrough') }}</span>
-                    </a>
                 </div>
             </div>
 
@@ -1061,6 +1055,8 @@ function agentAria(template, name) {
         </section>
     </main>
 
+    <!-- Floating 360° video + Compare, always on screen on this page. -->
+    <PropertyFloatActions v-if="property" :property="property" :has-video="!!walkthrough" :video-href="walkthroughHref" />
     <Teleport to="body">
         <div v-if="viewing.open" class="mw-brochure-overlay" @click.self="closeViewing" @keydown.esc="closeViewing">
             <section class="mw-brochure-dialog mw-viewing-dialog" role="dialog" aria-modal="true" aria-labelledby="viewing-title">
@@ -1252,15 +1248,6 @@ function agentAria(template, name) {
 .mw-property__wt-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mw-property__wt-head .mw-property__section-title{margin-bottom:0}
 .mw-property__wt-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#b9233c,#e2556b);color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.mw-property__wt-launch{position:absolute;left:24px;bottom:22px;z-index:5;display:inline-flex;align-items:center;gap:10px;padding:6px 18px 6px 6px;border-radius:999px;background:rgba(255,255,255,.94);color:#203f68;font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 10px 28px rgba(16,28,45,.28);backdrop-filter:blur(6px);transition:transform .2s ease,box-shadow .2s ease}
-.mw-property__wt-launch:hover{transform:translateY(-2px);color:#203f68;box-shadow:0 14px 34px rgba(16,28,45,.34)}
-.mw-property__wt-launch-icon{position:relative;flex:none;width:34px;height:34px;padding-left:2px;border-radius:50%;display:grid;place-items:center;background:#c1263f}
-.mw-property__wt-launch-icon svg{display:block}
-.mw-property__wt-launch-icon::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(193,38,63,.55);animation:mw-wt-pulse 2s ease-out infinite;pointer-events:none}
-@keyframes mw-wt-pulse{from{transform:scale(1);opacity:.9}to{transform:scale(1.55);opacity:0}}
-[dir="rtl"] .mw-property__wt-launch{left:auto;right:24px;padding:6px 6px 6px 18px}
-@media (max-width:640px){.mw-property__wt-launch{left:14px;bottom:14px;padding:5px 14px 5px 5px;font-size:13px}.mw-property__wt-launch-icon{width:30px;height:30px}[dir="rtl"] .mw-property__wt-launch{right:14px;padding:5px 5px 5px 14px}}
-@media (prefers-reduced-motion:reduce){.mw-property__wt-launch-icon::after{animation:none}}
 .mw-property__tours{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(20px,2vw,26px)}
 .mw-property__tour-link{display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 8px;border-radius:999px;border:1px solid #e1e8ed;background:#fff;color:#35373c;font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;font-weight:600;text-decoration:none;transition:border-color .2s,color .2s}
 .mw-property__tour-link:hover{border-color:#b9233c;color:#b9233c}

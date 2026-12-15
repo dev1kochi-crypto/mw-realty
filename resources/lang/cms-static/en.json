@@ -970,6 +970,7 @@
         "walkthrough_text": "Walk through the property from room to room, as if you were there.",
         "walkthrough_play": "Start the walkthrough",
         "walkthrough_watch": "Watch walkthrough",
+        "walkthrough_360": "360° video",
         "walkthrough_back": "View property",
         "walkthrough_loading": "Loading the walkthrough…",
         "walkthrough_missing": "This property has no walkthrough yet.",
