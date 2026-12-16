@@ -3,13 +3,17 @@
             :class="{ 'mw-cmp--pill': standalone, 'mw-cmp--lg': large, 'is-on': on, 'is-pop': pop }"
             :aria-pressed="String(on)" :aria-label="label" :title="standalone ? null : label"
             @click.stop.prevent="onClick">
-        <!-- Comparison icon: two opposite half-arrows (drawn in white, see compare.css). -->
-        <svg class="mw-cmp__ic" viewBox="0 0 512 512" aria-hidden="true" fill="none" stroke="currentColor"
-             stroke-width="64" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Property page: a checkbox ("Compare" ticked once added). -->
+        <span v-if="standalone" class="mw-cmp__box" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        </span>
+        <!-- Cards: comparison icon, two opposite half-arrows (colours in compare.css). -->
+        <svg v-else class="mw-cmp__ic" viewBox="0 0 512 512" aria-hidden="true" fill="none" stroke="currentColor"
+             stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
             <path d="M48 192h416L336 64" />
             <path d="M464 320H48l128 128" />
         </svg>
-        <span v-if="standalone">{{ on ? t('compare.added', 'Comparing') : t('compare.add', 'Compare') }}</span>
+        <span v-if="standalone" class="mw-cmp__lbl">{{ on ? t('compare.added', 'Comparing') : t('compare.add', 'Compare') }}</span>
         <template v-else>
             <span class="mw-cmp__tip">{{ label }}</span>
             <span v-if="on" class="mw-cmp__n">{{ items.length }}</span>

@@ -68,6 +68,8 @@ class PropertyRequest extends FormRequest
             'upgraded' => 'nullable|boolean',
             'video_tour_url' => 'nullable|url|max:2048',
             'cheques' => 'nullable|integer|min:1|max:12',
+            'payment_plan' => 'nullable|json|max:5000',
+            'handover_date' => 'nullable|string|max:40',
             'year_built' => 'nullable|integer|min:1800|max:2200',
             'floor' => 'nullable|string|max:255',
             'parking' => 'nullable|integer|min:0|max:10000',

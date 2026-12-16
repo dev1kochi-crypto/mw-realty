@@ -1,0 +1,63 @@
+/* Property page "Mosaic Clean" design (PropertyDetails.vue, <main class="mw-pd">): soft grey page,
+   sections as white cards, rounded tab buttons, a red bar beside each heading, and the similar-property
+   cards. The previous design (PropertyDetailsOld.vue) doesn't use any of this. */
+
+.mw-pd .mw-property{background:#f4f7fb!important}
+.mw-pd .mw-property.mw-property--top{padding-top:clamp(20px,2vw,32px)}
+.mw-pd .mw-pdt{background:#fff}
+
+/* ── tab bar: one scrollable row of rounded buttons ── */
+.mw-pd .mw-property__tabs-bar{background:#f4f7fb!important}
+.mw-pd .mw-property__tabs{flex-wrap:nowrap!important;gap:8px!important;padding:12px 0!important;border-bottom:0!important;overflow-x:auto;scrollbar-width:none}
+.mw-pd .mw-property__tabs::-webkit-scrollbar{display:none}
+.mw-pd .mw-property__tab{flex:none;white-space:nowrap;padding:10px 16px!important;border-radius:999px;background:#e9eef5;font-size:14px!important;font-weight:600!important;line-height:1!important;color:#244373!important;transition:background .2s,color .2s}
+.mw-pd .mw-property__tab:hover{background:#dde5ef}
+.mw-pd .mw-property__tab.is-active{background:#244373!important;color:#fff!important}
+.mw-pd .mw-property__tab::after{display:none!important}
+/* the AI tab's gradient text would clip the button's background: plain text on a filled button */
+.mw-pd .mw-property__tab.mw-property__tab--ai{-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor!important}
+.mw-pd .mw-property__tab.mw-property__tab--ai:not(.is-active){background:#e9eef5!important;color:#244373!important}
+.mw-pd .mw-property__tab.mw-property__tab--ai:not(.is-active):hover{background:#dde5ef!important}
+.mw-pd .mw-property__tab.mw-property__tab--ai span{-webkit-text-fill-color:#c1263f!important}
+.mw-pd .mw-property__tab.mw-property__tab--ai.is-active span{-webkit-text-fill-color:#fff!important}
+
+/* ── sections as white cards ── */
+.mw-pd .mw-property__main>.mw-property__section:not(#ai-overview){padding:clamp(20px,2.2vw,32px)!important;margin-top:clamp(16px,1.6vw,24px)!important;border:1px solid #e1e8ed!important;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(20,30,50,.06)}
+.mw-pd .mw-property__main>.mw-property__section:first-child{margin-top:0!important}
+.mw-pd .mw-property__main>.mw-property__section#ai-overview{padding-top:0!important;border-top:0!important}
+.mw-pd .mw-contact-card,.mw-pd .mw-property-enquiry{border-radius:18px!important;box-shadow:0 10px 30px rgba(20,30,50,.06)}
+
+/* ── headings: red bar on the left ── */
+.mw-pd .mw-property__section-title{position:relative;padding-left:14px;color:#244373!important;font-weight:700!important}
+.mw-pd .mw-property__section-title::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:4px;border-radius:4px;background:#b9233c}
+
+/* ── similar properties ── */
+.mw-pd .mw-agent-more{background:#f4f7fb;padding-top:clamp(8px,1vw,16px)}
+.mw-sim{display:flex;flex-direction:column;height:100%;margin:6px 0 24px;border:1px solid #e1e8ed;border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 10px 30px rgba(20,30,50,.06);transition:transform .25s,box-shadow .25s;font-family:"Plus Jakarta Sans",sans-serif}
+.mw-sim:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(20,30,50,.12)}
+.mw-sim__media{position:relative;height:230px;background:#eef2f5}
+.mw-sim__photo{display:block;width:100%;height:100%;overflow:hidden}
+.mw-sim__photo img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.mw-sim:hover .mw-sim__photo img{transform:scale(1.06)}
+.mw-sim__tag{position:absolute;left:14px;top:14px;padding:5px 11px;border-radius:999px;background:#b9233c;color:#fff;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.mw-sim__count{position:absolute;left:14px;bottom:14px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(20,20,21,.6);color:#fff;font-size:12px;font-weight:700}
+.mw-sim__count img{filter:brightness(0) invert(1)}
+/* Favourite and Compare: white round buttons with black icons, stacked top-right (same as the home cards). */
+.mw-sim__fav{position:absolute;top:14px;right:14px;z-index:4;display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer;opacity:1!important;transition:transform .2s}
+.mw-sim__fav:hover{transform:scale(1.08)}
+.mw-sim__fav img{width:20px;height:20px;opacity:1!important}
+.mw-sim .mw-cmp{--cmp-bg:#fff;--cmp-fg:#141415;--cmp-size:38px;--cmp-top:60px;--cmp-right:14px;--cmp-shadow:0 2px 8px rgba(0,0,0,.15)}
+.mw-sim__body{display:flex;flex-direction:column;flex:1;padding:16px 18px 18px}
+.mw-sim__type{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#b9233c}
+.mw-sim__name{margin:6px 0 6px;font-size:17px;font-weight:700;line-height:1.35}
+.mw-sim__name a{color:#141415;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mw-sim__name a:hover{color:#244373}
+.mw-sim__loc{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:13.5px;color:#6b7785;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mw-sim__stats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.mw-sim__stats li{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:#f2f5f9;font-size:13px;font-weight:600;color:#35373c}
+.mw-sim__foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:14px;border-top:1px solid #eef1f4}
+.mw-sim__price{font-size:18px;font-weight:800;color:#244373}
+.mw-sim__go{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:#244373;color:#fff!important;transition:background .2s,transform .2s}
+.mw-sim__go:hover{background:#b9233c;transform:translateX(2px)}
+.mw-sim__go svg{opacity:1!important}
+.mw-sim__go svg,.mw-sim__go svg *{stroke:#fff!important;fill:none!important}

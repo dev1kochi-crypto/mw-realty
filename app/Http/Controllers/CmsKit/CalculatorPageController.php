@@ -70,6 +70,20 @@ class CalculatorPageController extends Controller
                 'settings.lenders' => 'nullable|string|max:5000',
             ];
         }
+        if ($calculator->key === 'mortgage') {
+            $rules += [
+                'settings.buying.resident_down_pct' => 'required|numeric|min:0|max:100',
+                'settings.buying.resident_down_pct_over_limit' => 'required|numeric|min:0|max:100',
+                'settings.buying.national_down_pct' => 'required|numeric|min:0|max:100',
+                'settings.buying.national_down_pct_over_limit' => 'required|numeric|min:0|max:100',
+                'settings.buying.non_resident_down_pct' => 'required|numeric|min:0|max:100',
+                'settings.buying.price_limit' => 'required|numeric|min:0|max:1000000000',
+                'settings.buying.mortgage_rate_pct' => 'required|numeric|min:0|max:30',
+                'settings.buying.mortgage_years' => 'required|integer|min:1|max:35',
+                'settings.buying.default_offplan_plan' => 'nullable|string|max:2000',
+                'settings.buying.notes' => 'nullable|string|max:2000',
+            ];
+        }
         $request->validate($rules, [], [
             "translations.{$default}.title" => 'title',
             "translations.{$default}.heading" => 'heading',
@@ -88,6 +102,14 @@ class CalculatorPageController extends Controller
                 unset($settings['rate'], $settings['max_ltv']);
                 $settings['lenders'] = collect(preg_split('/\r\n|\r|\n/', (string) $request->input('settings.lenders')))
                     ->map(fn ($l) => trim($l))->filter()->unique()->values()->all();
+            }
+            // Buying rules for the property page's AI Overview (down payments, example mortgage, default off-plan plan).
+            if ($calculator->key === 'mortgage') {
+                $settings['buying'] = collect((array) $request->input('settings.buying', []))
+                    ->only(array_keys(config('ai_overview.buying_rules')))
+                    ->map(fn ($v, $k) => in_array($k, ['default_offplan_plan', 'notes'], true) ? trim((string) $v) : (float) $v)
+                    ->all();
+                \Illuminate\Support\Facades\Cache::forget('ai-overview:buying-rules');
             }
 
             $calculator->update([

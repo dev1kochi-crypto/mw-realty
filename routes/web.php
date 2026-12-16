@@ -897,6 +897,7 @@ Route::get('/premium-properties/map', [SpaController::class, 'staticPage'])->def
 Route::get('/marketing-properties', [SpaController::class, 'staticPage'])->defaults('pageKey', 'marketing-properties');
 Route::get('/marketing-properties/map', [SpaController::class, 'staticPage'])->defaults('pageKey', 'marketing-properties');
 Route::get('/property-details/{slug}', [SpaController::class, 'propertyDetails']);
+Route::get('/old-property-details/{slug}', [SpaController::class, 'propertyDetails']); // backup of the previous design
 // The listing's cinematic walkthrough on its own page (opened in a new tab from the gallery).
 Route::get('/property-details/{slug}/walkthrough', [SpaController::class, 'propertyDetails']);
 // The visitor's own pick of listings (?slugs=…) — nothing to index.
@@ -920,7 +921,7 @@ Route::post('/{slug}/enquiry', [\App\Http\Controllers\LandingPageEnquiryControll
 // must always get first chance to match. The (?!...) guard is a belt-and-braces exclusion of the
 // app's other top-level path segments, in case any of them is ever reached without a deeper segment.
 Route::get('/{slug}', [\App\Http\Controllers\LandingPageController::class, 'show'])
-    ->where('slug', '^(?!(admin|portal|crm|api|storage|about|commercial|agents|agent-details|agent-login|agent-signup|agencies|agency-details|agency-login|agency-signup|blogs|blog-details|market-insights|careers|contact|mortgage-calculator|eligibility-calculator|rent-vs-buy-calculator|refinance-calculator|login|signup|verify-email|forgot-password|reset-password|profile|properties|premium-properties|marketing-properties|property-details|terms-and-conditions|privacy-policy|security-policy|cookie-settings|thank-you)$).+$')
+    ->where('slug', '^(?!(admin|portal|crm|api|storage|about|commercial|agents|agent-details|agent-login|agent-signup|agencies|agency-details|agency-login|agency-signup|blogs|blog-details|market-insights|careers|contact|mortgage-calculator|eligibility-calculator|rent-vs-buy-calculator|refinance-calculator|login|signup|verify-email|forgot-password|reset-password|profile|properties|premium-properties|marketing-properties|property-details|old-property-details|terms-and-conditions|privacy-policy|security-policy|cookie-settings|thank-you)$).+$')
     ->name('landing-pages.show');
 
 // Anything no route above claims (e.g. /some/unknown/page) — the site's own 404 page, served with a

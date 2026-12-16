@@ -71,6 +71,7 @@
                     <div v-show="f.state.tab === 'tab-easy-access'" id="tab-easy-access" class="tab-pane fade show active" role="tabpanel"><OptionListTab list-key="easy_access" title="Easy Access" hint="What is close by and easy to reach." /></div>
                     <div v-show="f.state.tab === 'tab-attributes'" id="tab-attributes" class="tab-pane fade show active" role="tabpanel"><OptionListTab list-key="property_attribute" title="Attributes" hint="Other notable features of this unit." /></div>
                     <div v-show="f.state.tab === 'tab-floorplans'" id="tab-floorplans" class="tab-pane fade show active" role="tabpanel"><FloorPlansTab /></div>
+                    <div v-show="f.state.tab === 'tab-payment-plan'" id="tab-payment-plan" class="tab-pane fade show active" role="tabpanel"><PaymentPlanTab /></div>
                     <div v-show="f.state.tab === 'tab-images'" id="tab-images" class="tab-pane fade show active" role="tabpanel"><ImagesTab /></div>
                     <div v-show="f.state.tab === 'tab-brochure'" id="tab-brochure" class="tab-pane fade show active" role="tabpanel">
                         <div class="property-tab-pane-head">
@@ -112,6 +113,7 @@ import AgentTab from './form/AgentTab.vue';
 import CoreTab from './form/CoreTab.vue';
 import DetailsTab from './form/DetailsTab.vue';
 import FloorPlansTab from './form/FloorPlansTab.vue';
+import PaymentPlanTab from './form/PaymentPlanTab.vue';
 import ImagesTab from './form/ImagesTab.vue';
 import AutofillModal from './form/AutofillModal.vue';
 import LangBar from './form/LangBar.vue';
@@ -139,6 +141,7 @@ const TABS = [
         { id: 'tab-easy-access', icon: 'fa-route', label: 'Easy Access' },
         { id: 'tab-attributes', icon: 'fa-star', label: 'Attributes' },
         { id: 'tab-floorplans', icon: 'fa-border-all', label: 'Floor Plans' },
+        { id: 'tab-payment-plan', icon: 'fa-calendar-check', label: 'Payment Plan' },
     ] },
     { label: 'Media & Publishing', tabs: [
         { id: 'tab-images', icon: 'fa-images', label: 'Images' },

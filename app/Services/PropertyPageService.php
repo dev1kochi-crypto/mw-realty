@@ -103,6 +103,10 @@ class PropertyPageService
                     'security_deposit' => $details?->security_deposit ? (float) $details->security_deposit : null,
                 ],
                 'availability' => $this->availability($property),
+                // Payment plan (CRM › Payment Plan): schedule in AED for the price, sale listings only.
+                'payment_plan' => $property->listing_type !== 'rent' && $property->price > 0 && ($plan = \App\Support\PaymentPlan::normalize($details?->payment_plan))
+                    ? [...\App\Support\PaymentPlan::schedule($plan, (float) $property->price), 'handover' => $details?->handover_date]
+                    : null,
                 'tours' => array_filter([
                     'video' => $this->videoEmbed($details?->video_tour_url),
                     'virtual_url' => $details?->virtual_tour_url,

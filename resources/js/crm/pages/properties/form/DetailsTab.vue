@@ -152,6 +152,7 @@
             <input v-model="form.security_deposit" type="number" step="0.01" class="form-control">
         </div>
     </div>
+
 </template>
 
 <script setup>
@@ -165,6 +166,7 @@ const f = inject('listingForm');
 const form = f.form;
 const auto = (code, field) => !!f.state.autoFilled[code]?.[field];
 const aiOpen = ref(false);
+
 
 function typed(code, field) {
     if (f.state.invalid === `translations.${code}.${field}`) f.state.invalid = null;

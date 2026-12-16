@@ -420,6 +420,8 @@ class PropertyController extends Controller
                 ...collect(['developer', 'unit_number', 'owner_name', 'video_tour_url', 'cheques', 'year_built', 'floor', 'parking', 'garage', 'furnished', 'direct_from_owner', 'security_deposit', 'virtual_tour_url', 'view'])
                     ->mapWithKeys(fn ($f) => [$f => $details?->{$f}])->all(),
                 'upgraded' => (bool) $details?->upgraded,
+                'handover_date' => $details?->handover_date,
+                'payment_plan' => \App\Support\PaymentPlan::normalize($details?->payment_plan),
                 ...collect(Filter::ICON_LISTS)->mapWithKeys(fn ($column) => [$column => collect($details?->{$column} ?? [])->pluck('key')->filter()->map(fn ($v) => (string) $v)->values()])->all(),
                 'nearby_places' => $property->nearbyPlaces->map(fn ($place) => ['id' => $place->id, 'name' => $place->getTranslation('name')])->values(),
                 'floor_plans' => $property->floorPlans->map(fn ($fp) => [
@@ -930,7 +932,16 @@ class PropertyController extends Controller
             'security_deposit' => $request->input('security_deposit'),
             'virtual_tour_url' => $request->input('virtual_tour_url'),
             'view' => $request->input('view'),
+            // Sale listings only: milestones for the property page's AI Overview.
+            'payment_plan' => $request->input('listing_type') === 'rent' ? null : $this->paymentPlan($request),
+            'handover_date' => $request->input('listing_type') === 'rent' ? null : (trim((string) $request->input('handover_date')) ?: null),
         ];
+    }
+
+    /** Payment plan from the form (JSON string) — instalments or milestones, see App\Support\PaymentPlan. */
+    private function paymentPlan(Request $request): ?array
+    {
+        return \App\Support\PaymentPlan::normalize((string) $request->input('payment_plan'));
     }
 
     /**

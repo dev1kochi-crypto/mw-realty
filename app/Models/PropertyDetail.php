@@ -29,6 +29,8 @@ class PropertyDetail extends Model
         'upgraded',
         'video_tour_url',
         'cheques',
+        'payment_plan',
+        'handover_date',
     ];
 
     protected $casts = [
@@ -39,6 +41,7 @@ class PropertyDetail extends Model
         'extra_attributes' => 'array',
         'upgraded' => 'boolean',
         'cheques' => 'integer',
+        'payment_plan' => 'array',
     ];
 
     /** Value that means "not furnished" in the furnishing option list; every other set value counts as furnished. */

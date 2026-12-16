@@ -15,9 +15,11 @@
 }
 .mw-cmp:hover { transform: scale(1.08); }
 .mw-cmp:focus-visible { outline: 2px solid #c92844; outline-offset: 2px; }
-.mw-cmp .mw-cmp__ic { width: calc(var(--cmp-size, 40px) * 0.46); height: calc(var(--cmp-size, 40px) * 0.46); color: var(--cmp-fg, #fff); opacity: 1; display: block; flex: none; }
-.mw-cmp .mw-cmp__ic * { stroke: currentColor; fill: none; }
-.mw-cmp.is-on .mw-cmp__ic, .mw-cmp--pill .mw-cmp__ic { color: #fff; }
+.mw-cmp .mw-cmp__ic { width: calc(var(--cmp-size, 40px) * 0.52); height: calc(var(--cmp-size, 40px) * 0.52); color: var(--cmp-fg, #fff); opacity: 1; display: block; flex: none; }
+/* Icon colour: black on a white button, white on a dark / see-through one (forced, so page styles can't change it). */
+.mw-cmp .mw-cmp__ic, .mw-cmp .mw-cmp__ic * { opacity: 1 !important; }
+.mw-cmp .mw-cmp__ic * { stroke: var(--cmp-fg, #fff) !important; fill: none !important; }
+.mw-cmp.is-on .mw-cmp__ic * { stroke: #fff !important; }
 .mw-cmp.is-on { background: #1f9d55; color: #fff; }
 .mw-cmp.is-pop { animation: mwCmpPop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes mwCmpPop { 30% { transform: scale(0.85); } 65% { transform: scale(1.12); } }
@@ -26,8 +28,8 @@
 .mw-cmp:hover .mw-cmp__tip, .mw-cmp:focus-visible .mw-cmp__tip { opacity: 1; transform: translate(0, -50%); }
 
 /* Same look as each card's heart. */
-.mw-projects__card .mw-cmp { --cmp-bg: #fff; --cmp-fg: #244373; } /* same as its heart */                                   /* home: projects */
-.mw-realty__card .mw-cmp { --cmp-bg: rgba(255, 255, 255, 0.94); --cmp-fg: #244374; --cmp-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+.mw-projects__card .mw-cmp { --cmp-bg: #fff; --cmp-fg: #141415; } /* same as its heart */                                   /* home: projects */
+.mw-realty__card .mw-cmp { --cmp-bg: rgba(255, 255, 255, 0.94); --cmp-fg: #141415; --cmp-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
 .mw-highlight__card .mw-cmp { --cmp-bg: rgba(0, 0, 0, 0.42); --cmp-fg: #fff; --cmp-shadow: none; }
 .mw-luxury__card .mw-cmp { --cmp-bg: rgba(0, 0, 0, 0.42); --cmp-fg: #fff; --cmp-shadow: none; --cmp-top: 267px; --cmp-right: 63px; } /* beside its heart */
 .mw-dubai-card .mw-cmp { --cmp-bg: rgba(0, 0, 0, 0.35); --cmp-fg: #fff; --cmp-shadow: none; --cmp-size: 36px; --cmp-top: 56px; }  /* listing */
@@ -36,12 +38,21 @@
 .mw-agent-prop > .mw-cmp { --cmp-top: 14px; --cmp-right: 14px; }                                   /* similar / agent / agency: no heart */
 .mw-cmp.is-on { --cmp-shadow: 0 4px 12px rgba(31, 157, 85, 0.4); }
 
-/* Property page: a labelled pill. */
-.mw-cmp--pill { position: static; width: auto; height: auto; gap: 8px; padding: 8px 14px; border: 1.5px solid #244373; border-radius: 999px; background: #244373; color: #fff; box-shadow: none; font-size: 13px; font-weight: 800; white-space: nowrap; }
-.mw-cmp--pill .mw-cmp__ic { width: 15px; height: 15px; }
-.mw-cmp--pill:hover { transform: none; background: #1a3358; color: #fff; }
-.mw-cmp--pill.is-on { background: #1f9d55; border-color: #1f9d55; color: #fff; }
-.mw-cmp--pill.mw-cmp--lg { padding: 10px 18px; font-size: 14px; }
+/* Property page: white pill with a checkbox, same size as the Save button next to it. */
+.mw-cmp--pill { position: static; width: auto; height: auto; gap: 8px; padding: 8px 14px; border: 1px solid transparent; border-radius: 999px; background: #fff; color: #244373; box-shadow: none; font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.mw-cmp--pill.mw-cmp--lg { padding: 8px 14px; font-size: 14px; }
+.mw-cmp--pill:hover { transform: none; background: #fff; border-color: #244373; }
+.mw-cmp--pill.is-on { background: #fff; border-color: transparent; color: #1f7a45; box-shadow: none; }
+.mw-cmp--pill.is-on:hover { border-color: #1f9d55; }
+.mw-property__quick .mw-cmp--pill .mw-cmp__lbl, .mw-cmp--pill .mw-cmp__lbl { color: #244373 !important; opacity: 1 !important; font: inherit; }
+.mw-cmp--pill.is-on .mw-cmp__lbl { color: #1f7a45 !important; }
+.mw-cmp__box { display: grid; place-items: center; width: 18px; height: 18px; flex: none; border: 2px solid #244373; border-radius: 5px; background: #fff; transition: background 0.2s, border-color 0.2s, transform 0.2s; }
+.mw-cmp__box svg { display: block; width: 13px; height: 13px; overflow: visible; }
+.mw-cmp__box svg path { fill: none !important; stroke: #fff !important; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset 0.3s ease 0.05s; }
+.mw-cmp--pill:hover .mw-cmp__box { transform: scale(1.08); }
+.mw-cmp--pill.is-on .mw-cmp__box { background: #1f9d55; border-color: #1f9d55; animation: mwCmpBox 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.mw-cmp--pill.is-on .mw-cmp__box svg path { stroke-dashoffset: 0; }
+@keyframes mwCmpBox { 40% { transform: scale(0.8); } 75% { transform: scale(1.15); } }
 .mw-property__price .mw-cmp--pill { margin-top: 8px; }
 
 /* Photo flying to the tray. */

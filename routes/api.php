@@ -124,6 +124,8 @@ Route::get('/properties/{slug}/insights', [PropertyController::class, 'insights'
 // Its Buyer Demand block (anonymised marketplace demand), then the AI overview of it.
 Route::get('/properties/{slug}/demand', [PropertyController::class, 'demand'])->middleware('throttle:60,1');
 Route::get('/properties/{slug}/demand/summary', [PropertyController::class, 'demandSummary'])->middleware('throttle:ai-demand');
+// The AI Overview at the top of the listing (why buy, investment, payment plan, nearby).
+Route::get('/properties/{slug}/ai-overview', [PropertyController::class, 'aiOverview'])->middleware('throttle:ai-overview');
 
 // Public, read-only — the /compare page: 2–5 listings side by side, then its written (AI) summary.
 Route::get('/compare', [\App\Http\Controllers\Api\PropertyCompareController::class, 'index'])->middleware('throttle:60,1');

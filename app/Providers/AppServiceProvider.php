@@ -86,6 +86,11 @@ class AppServiceProvider extends ServiceProvider
             \Illuminate\Cache\RateLimiting\Limit::perMinute(20)->by($request->ip()),
             \Illuminate\Cache\RateLimiting\Limit::perDay(300)->by($request->ip()),
         ]);
+        // Property AI Overviews — cached per listing + language, so this only limits fresh AI calls.
+        \Illuminate\Support\Facades\RateLimiter::for('ai-overview', fn ($request) => [
+            \Illuminate\Cache\RateLimiting\Limit::perMinute(20)->by($request->ip()),
+            \Illuminate\Cache\RateLimiting\Limit::perDay(300)->by($request->ip()),
+        ]);
         // Covers both verify (a 4-digit code is brute-forceable) and resend (don't let one
         // signup spam its own inbox) — keyed by IP, same as the other auth limiters above.
         \Illuminate\Support\Facades\RateLimiter::for('otp-verify', fn ($request) => [

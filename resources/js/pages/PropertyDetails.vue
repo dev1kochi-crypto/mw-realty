@@ -9,6 +9,10 @@ import { useCurrency } from '../composables/useCurrency';
 import AdBlock from '../components/AdBlock.vue';
 import CompareToggle from '../components/compare/CompareToggle.vue';
 import PropertyFloatActions from '../components/property/PropertyFloatActions.vue';
+import PropertyAiOverview from '../components/property/PropertyAiOverview.vue';
+import PropertyPaymentPlan from '../components/property/PropertyPaymentPlan.vue';
+import PropertyTopLayout from '../components/property/PropertyTopLayout.vue';
+import '../components/property/property-page.css';
 import { useWishlist } from '../composables/useWishlist';
 import PhoneInput from '../components/PhoneInput.vue';
 import PropertyNearbyMap from '../components/PropertyNearbyMap.vue';
@@ -29,6 +33,9 @@ const { getRecaptchaToken } = useRecaptcha();
 const { t } = useStaticText();
 // Prices arrive in AED (price_value) and are shown in the visitor's chosen currency.
 const { selectedCurrency, formatAmount, formatPrice } = useCurrency();
+// AED amount → "<currency> <amount>" in the visitor's currency (AI Overview figures).
+const aiMoney = (aed) => (aed === null || aed === undefined ? '—' : `${selectedCurrency.value.code} ${formatAmount(aed)}`);
+const botName = window.MW_CHATBOT_NAME || 'Noor';
 
 // Cinematic walkthrough (AI film from the photos) — null when the listing has none.
 const walkthrough = computed(() => (property.value?.walkthrough?.clips?.length ? property.value.walkthrough : null));
@@ -240,17 +247,6 @@ async function saveFile(url, fallbackName, onProgress) {
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
 
-// The hero slider shows 3 slides on desktop and slick only scrolls when it has
-// more slides than that, so repeat short galleries (even a single photo) until
-// there are at least 6 slides to keep it moving.
-const gallerySlides = computed(() => {
-    const images = (property.value && property.value.images) || [];
-    if (!images.length || images.length >= 6) return images;
-    const slides = [];
-    while (slides.length < 6) slides.push(...images);
-    return slides;
-});
-
 const pills = computed(() => {
     if (!property.value) return [];
     const p = property.value;
@@ -425,6 +421,29 @@ watch(() => property.value?.slug, (slug) => {
         .finally(() => { if (id === insightsRequest) insightsLoading.value = false; });
 }, { immediate: true });
 const assessmentBadge = computed(() => insights.value?.assessment?.headline || null);
+
+const topPrice = computed(() => {
+    const p = property.value;
+    if (!p?.price) return { currency: '', amount: t('property_details.price_on_request') };
+    return p.price_value
+        ? { currency: selectedCurrency.value.code, amount: formatAmount(p.price_value) }
+        : { currency: p.currency || '', amount: p.price };
+});
+const planSummary = computed(() => {
+    const plan = property.value?.payment_plan;
+    if (!plan) return '';
+    if (plan.type === 'installments') {
+        const per = { monthly: 'month', quarterly: 'quarter', half_yearly: 'half-year', yearly: 'year' }[plan.frequency] || plan.frequency;
+        return `${t('property_details.pp.top_plan', 'Payment plan')}: ${plan.down_percent}% ${t('property_details.pp.top_down', 'down')}, ${aiMoney(plan.payment)} / ${per}`;
+    }
+    return `${plan.label} ${t('property_details.pp.top_plan_lower', 'payment plan')}`;
+});
+function scrollToEnquiry() {
+    const el = document.querySelector('.mw-property-enquiry');
+    if (!el) return;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' });
+    setTimeout(() => el.querySelector('input')?.focus({ preventScroll: true }), 700);
+}
 const demandTitle = computed(() => (property.value?.listing_type === 'rent' ? t('property_details.tab_demand_rent', 'Tenant Demand') : t('property_details.tab_demand', 'Buyer Demand')));
 
 // Buyer Demand (GET /api/properties/{slug}/demand): anonymised area demand. Its AI overview
@@ -535,84 +554,25 @@ function agentAria(template, name) {
 </script>
 
 <template>
-    <main v-if="property" :key="renderKey">
+    <main v-if="property" :key="renderKey" class="mw-pd">
         <div class="mw-about-progress" aria-hidden="true"><span></span></div>
 
-        <section class="mw-about-hero">
-            <div class="mw-about-hero__band">
-                <div class="container-ctn">
-                    <h1 class="mw-about-title" data-reveal>{{ property.name }}</h1>
-                </div>
-            </div>
-            <nav class="mw-about-crumb" :aria-label="t('property_details.breadcrumb_aria')">
-                <div class="container-ctn">
-                    <p><router-link to="/">{{ t('property_details.breadcrumb_home') }}</router-link><span class="mw-about-crumb__sep"> / </span><router-link to="/properties">{{ t('property_details.breadcrumb_properties') }}</router-link><span class="mw-about-crumb__sep"> / </span><span>{{ property.name }}</span></p>
-                </div>
-            </nav>
-        </section>
+        <PropertyTopLayout :property="property"
+            :price-label="priceLabel" :price-currency="topPrice.currency" :price-amount="topPrice.amount" :plan-summary="planSummary"
+            :saved="isWishlisted(property.id)" :saving="saving"
+            :insight-label="assessmentBadge?.tone === 'positive' ? badgeLabel(t, assessmentBadge.key) : ''"
+            :open-house="viewingDates.length ? `${t('property_details.open_house_short', 'Open house')} · ${viewingDates[0].short}${viewingDates.length > 1 ? ` +${viewingDates.length - 1}` : ''}` : ''"
+            :tour-links="tourLinks"
+            @save="toggleSave" @brochure="openDownload('brochure')" @market="scrollToMarket" @availability="scrollToAvailability" @contact="scrollToEnquiry" />
 
-        <section class="mw-property">
-            <div class="mw-property__gallery-bleed" data-reveal>
-                <div class="mw-property__gallery" v-ai-guide="{ key: 'property-gallery', order: 8, label: t('assistant_guide.targets.property_gallery', 'Photos of the property — use the arrows to see them all.') }">
-                    <div class="mw-agent-more__track" data-property-gallery-slider>
-                        <div v-for="(src, index) in gallerySlides" :key="index" class="mw-agent-more__slide">
-                            <div class="mw-property__gallery-item">
-                                <img :src="src" :alt="`${property.name} — photo ${(index % property.images.length) + 1}`" loading="lazy">
-                            </div>
-                        </div>
-                    </div>
-                    <button type="button" class="mw-property__gallery-arrow mw-property__gallery-arrow--prev" data-property-gallery-prev :aria-label="t('property_details.gallery_prev_aria')">
-                        <img src="/frontend/assets/images/icons/chevron.svg" alt="" width="18" height="18">
-                    </button>
-                    <button type="button" class="mw-property__gallery-arrow mw-property__gallery-arrow--next" data-property-gallery-next :aria-label="t('property_details.gallery_next_aria')">
-                        <img src="/frontend/assets/images/icons/chevron.svg" alt="" width="18" height="18">
-                    </button>
-                </div>
-            </div>
-
+        <section class="mw-property mw-property--top">
             <div class="container-ctn">
-
-                <div class="mw-property__head" data-reveal>
-                    <h2 class="sr-only">{{ property.name }}</h2>
-                    <div class="mw-property__head-main">
-                        <span class="mw-property__status-badge">{{ property.listing_type === 'rent' ? t('property_details.for_rent', property.listing_type_label) : t('property_details.for_sale', property.listing_type_label) }}</span>
-                        <span v-if="property.premium" class="mw-property__status-badge mw-property__status-badge--premium">{{ t('property_details.premium', 'Premium') }}</span>
-                        <span v-if="property.upgraded" class="mw-property__status-badge mw-property__status-badge--upgraded">{{ t('property_details.upgraded', 'Upgraded') }}</span>
-                        <a v-if="assessmentBadge?.tone === 'positive'" href="#market" class="mw-property__insight-flag" @click.prevent="scrollToMarket">{{ badgeLabel(t, assessmentBadge.key) }}</a>
-                        <a v-if="viewingDates.length" href="#availability" class="mw-property__openhouse-flag" @click.prevent="scrollToAvailability">
-                            <span class="mw-property__openhouse-dot" aria-hidden="true"></span>{{ t('property_details.open_house_short', 'Open house') }} · {{ viewingDates[0].short }}<template v-if="viewingDates.length > 1"> +{{ viewingDates.length - 1 }}</template>
-                        </a>
-                        <span class="mw-property__meta-item"><img src="/frontend/assets/images/icons/location.svg" alt="" width="16" height="16">{{ property.location }}</span>
-                        <span v-if="property.beds" class="mw-property__meta-item"><img src="/frontend/assets/images/icons/bed.svg" alt="" width="16" height="16">{{ property.beds }} {{ t('property_details.meta_bedrooms_suffix') }}</span>
-                        <span v-if="property.baths" class="mw-property__meta-item"><img src="/frontend/assets/images/icons/bathroom.svg" alt="" width="16" height="16">{{ property.baths }} {{ t('property_details.meta_bathrooms_suffix') }}</span>
-                        <span v-if="property.published_at" class="mw-property__meta-item"><img src="/frontend/assets/images/property-details/calendar.svg" alt="" width="16" height="16">{{ t('property_details.meta_published_prefix') }}: {{ property.published_at }}</span>
-                    </div>
-                    <div class="mw-property__price" v-ai-guide="{ key: 'property-price', order: 10, label: t('assistant_guide.targets.property_price', 'The price, with the key facts. Change the currency at the top if you like.') }">
-                        <span class="mw-property__price-label">{{ priceLabel }}</span>
-                        <strong v-if="property.price" class="mw-property__price-value">
-                            <span class="mw-property__price-currency">{{ property.price_value ? selectedCurrency.code : property.currency }}</span>
-                            <span class="mw-property__price-amount">{{ property.price_value ? formatAmount(property.price_value) : property.price }}</span>
-                        </strong>
-                        <strong v-else class="mw-property__price-value">{{ t('property_details.price_on_request') }}</strong>
-                        <button v-if="property.brochure_available" type="button" class="mw-brochure-button" @click="openDownload('brochure')">
-                            <span class="mw-download-arrow" aria-hidden="true">↓</span> Download Brochure
-                        </button>
-                        <div class="mw-property__quick">
-                            <!-- Save to the visitor's wishlist (Profile › Wishlist) — same shared state as the card hearts; logged-out visitors go to login. -->
-                            <button type="button" class="mw-property__save" :class="{ 'is-saved': isWishlisted(property.id) }" :aria-pressed="isWishlisted(property.id) ? 'true' : 'false'"
-                                :aria-label="isWishlisted(property.id) ? t('property_details.saved_aria', 'Remove from saved properties') : t('property_details.save_aria', 'Save property')"
-                                :disabled="saving" @click="toggleSave">
-                                <img :src="isWishlisted(property.id) ? '/frontend/assets/images/icons/heart-filled.svg' : '/frontend/assets/images/icons/heart.svg'" alt="" width="18" height="18">
-                                {{ isWishlisted(property.id) ? t('property_details.saved', 'Saved') : t('property_details.save', 'Save') }}
-                            </button>
-                            <CompareToggle :property="property" large standalone v-ai-guide="{ key: 'property-compare', order: 14, label: t('assistant_guide.targets.property_compare', 'Add it to Compare to see it side by side with other properties.') }" />
-                        </div>
-                    </div>
-                </div>
 
                 <div class="mw-property__tabs-bar" data-property-tabs-bar v-ai-guide="{ key: 'property-tabs', order: 16, label: t('assistant_guide.targets.property_tabs', 'Everything about this property, section by section: features, floor plans, location, mortgage and market insights.') }">
                     <nav class="mw-property__tabs" role="tablist" :aria-label="t('property_details.tabs_aria')">
-                        <a href="#overview" class="mw-property__tab is-active" role="tab" aria-selected="true" data-property-tab="overview">{{ t('property_details.tab_overview') }}</a>
+                        <a href="#ai-overview" class="mw-property__tab mw-property__tab--ai is-active" role="tab" aria-selected="true" data-property-tab="ai-overview"><span aria-hidden="true">✦</span> {{ t('property_details.tab_ai_overview', 'AI Overview') }}</a>
+                        <a href="#overview" class="mw-property__tab" role="tab" aria-selected="false" data-property-tab="overview">{{ t('property_details.tab_details', 'Details') }}</a>
+                        <a v-if="property.payment_plan" href="#payment-plan" class="mw-property__tab" role="tab" aria-selected="false" data-property-tab="payment-plan">{{ t('property_details.tab_payment_plan', 'Payment Plan') }}</a>
                         <a v-if="hasPricing" href="#availability" class="mw-property__tab" role="tab" aria-selected="false" data-property-tab="availability">{{ t('property_details.tab_availability', 'Price & Availability') }}</a>
                         <a v-if="hasFeatures" href="#features" class="mw-property__tab" role="tab" aria-selected="false" data-property-tab="features">{{ t('property_details.tab_features') }}</a>
                         <a v-if="property.floor_plans?.length" href="#floor-plans" class="mw-property__tab" role="tab" aria-selected="false" data-property-tab="floor-plans">{{ t('property_details.tab_floor_plans', 'Floor Plans') }}</a>
@@ -625,7 +585,9 @@ function agentAria(template, name) {
                     </nav>
 
                     <select class="mw-property__tabs-select" :aria-label="t('property_details.tabs_aria')" data-property-tabs-select>
-                        <option value="overview">{{ t('property_details.tab_overview') }}</option>
+                        <option value="ai-overview">{{ t('property_details.tab_ai_overview', 'AI Overview') }}</option>
+                        <option value="overview">{{ t('property_details.tab_details', 'Details') }}</option>
+                        <option v-if="property.payment_plan" value="payment-plan">{{ t('property_details.tab_payment_plan', 'Payment Plan') }}</option>
                         <option v-if="hasPricing" value="availability">{{ t('property_details.tab_availability', 'Price & Availability') }}</option>
                         <option v-if="hasFeatures" value="features">{{ t('property_details.tab_features') }}</option>
                         <option v-if="property.floor_plans?.length" value="floor-plans">{{ t('property_details.tab_floor_plans', 'Floor Plans') }}</option>
@@ -640,6 +602,12 @@ function agentAria(template, name) {
 
                 <div class="mw-property__body">
                     <div class="mw-property__main">
+
+                        <!-- AI Overview: why buy, investment, payment plan, nearby (PropertyAiOverview). -->
+                        <section id="ai-overview" class="mw-property__section" data-property-panel="ai-overview"
+                                 v-ai-guide="{ key: 'property-ai-overview', order: 15, label: t('assistant_guide.targets.property_ai_overview', 'Your AI overview: why this home stands out, the investment view, payment plan and what is nearby.') }">
+                            <PropertyAiOverview :slug="property.slug" :lang="selectedLanguage?.code || 'en'" :nearby="property.nearby || []" :money="aiMoney" :bot-name="botName" />
+                        </section>
 
                         <section id="overview" class="mw-property__section" data-reveal data-property-panel="overview">
                             <h3 class="mw-property__section-title">{{ t('property_details.overview_title') }}</h3>
@@ -672,6 +640,11 @@ function agentAria(template, name) {
                                     <span class="mw-property__tour-link-icon" aria-hidden="true">{{ link.icon }}</span>{{ link.label }}<span class="mw-property__tour-link-ext" aria-hidden="true">↗</span>
                                 </a>
                             </div>
+                        </section>
+
+                        <!-- Payment plan (CRM › Payment Plan): instalments with interest / cycle / totals, or milestones. -->
+                        <section v-if="property.payment_plan" id="payment-plan" class="mw-property__section mw-pp" data-reveal data-property-panel="payment-plan">
+                            <PropertyPaymentPlan :plan="property.payment_plan" :money="aiMoney" />
                         </section>
 
                         <!-- Price & availability: price terms + open house / viewing days. -->
@@ -979,36 +952,40 @@ function agentAria(template, name) {
 
                 <div class="mw-agent-more__track" data-similar-properties-slider>
 
-                    <div v-for="similar in property.similar" :key="similar.slug" class="mw-agent-more__slide"><article class="mw-agent-prop"><CompareToggle :property="similar" />
-                        <router-link :to="`/property-details/${similar.slug}`" class="mw-agent-prop__media" data-card-gallery>
-                            <div class="mw-agent-prop__slides" data-gallery-track>
-                                <img v-for="(src, pIndex) in similar.images" :key="pIndex" :src="src" :alt="similar.name" class="mw-agent-prop__photo" loading="lazy">
+                    <div v-for="similar in property.similar" :key="similar.slug" class="mw-agent-more__slide">
+                        <article class="mw-sim">
+                            <div class="mw-sim__media">
+                                <router-link :to="`/property-details/${similar.slug}`" class="mw-sim__photo" tabindex="-1" aria-hidden="true">
+                                    <img :src="similar.image" :alt="similar.name" loading="lazy">
+                                </router-link>
+                                <span v-if="similar.purpose_badge" class="mw-sim__tag">{{ similar.purpose_badge }}</span>
+                                <span v-if="similar.images_count" class="mw-sim__count"><img src="/frontend/assets/images/icons/photo-count.svg" alt="" width="14" height="14">{{ similar.images_count }}</span>
+                                <!-- Favourite + Compare: white round buttons with black icons (same as the home cards). -->
+                                <button type="button" class="mw-sim__fav" :class="{ 'is-saved': isWishlisted(similar.id) }" :aria-pressed="isWishlisted(similar.id) ? 'true' : 'false'"
+                                    :aria-label="isWishlisted(similar.id) ? t('property_details.saved_aria', 'Remove from saved properties') : t('property_details.save_aria', 'Save property')"
+                                    @click.stop="toggleWishlist(similar.id).catch(() => {})">
+                                    <img :src="isWishlisted(similar.id) ? '/frontend/assets/images/icons/heart-filled.svg' : '/frontend/assets/images/icons/heart.svg'" alt="" width="20" height="20">
+                                </button>
+                                <CompareToggle :property="similar" />
                             </div>
-                            <span v-if="similar.images_count" class="mw-agent-prop__count">
-                                <img src="/frontend/assets/images/icons/photo-count.svg" alt="" width="16" height="16">
-                                <span data-gallery-count>{{ similar.images_count }}</span>
-                            </span>
-                            <div class="mw-agent-prop__overlay">
-                                <span class="mw-agent-prop__type">{{ similar.type }}</span>
-                                <span class="mw-agent-prop__price">{{ formatPrice(similar.price_value, similar.price) }}</span>
+                            <div class="mw-sim__body">
+                                <span class="mw-sim__type">{{ similar.type }}</span>
+                                <h3 class="mw-sim__name"><router-link :to="`/property-details/${similar.slug}`">{{ similar.name }}</router-link></h3>
+                                <p class="mw-sim__loc"><img src="/frontend/assets/images/icons/location.svg" alt="" width="15" height="15">{{ similar.location }}</p>
+                                <ul class="mw-sim__stats">
+                                    <li v-if="similar.beds && similar.beds !== '—'"><img src="/frontend/assets/images/icons/bed.svg" alt="" width="16" height="16">{{ similar.beds }}</li>
+                                    <li v-if="similar.baths && similar.baths !== '—'"><img src="/frontend/assets/images/icons/bathroom.svg" alt="" width="16" height="16">{{ similar.baths }}</li>
+                                    <li v-if="similar.area && similar.area !== '—'"><img src="/frontend/assets/images/icons/area.svg" alt="" width="16" height="16">{{ similar.area }}</li>
+                                </ul>
+                                <div class="mw-sim__foot">
+                                    <strong class="mw-sim__price">{{ formatPrice(similar.price_value, similar.price) }}</strong>
+                                    <router-link :to="`/property-details/${similar.slug}`" class="mw-sim__go" :aria-label="t('property_details.agent_card.view_details')">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                    </router-link>
+                                </div>
                             </div>
-                        </router-link>
-                        <div class="mw-agent-prop__body">
-                            <h3 class="mw-agent-prop__name"><router-link :to="`/property-details/${similar.slug}`">{{ similar.name }}</router-link></h3>
-                            <p class="mw-agent-prop__location">
-                                <img src="/frontend/assets/images/icons/location.svg" alt="" width="18" height="18">
-                                {{ similar.location }}
-                            </p>
-                            <div class="mw-agent-prop__stats">
-                                <span class="mw-agent-prop__stat"><img src="/frontend/assets/images/icons/bed.svg" alt="" width="18" height="18">{{ similar.beds }}</span>
-                                <span class="mw-agent-prop__stat"><img src="/frontend/assets/images/icons/bathroom.svg" alt="" width="18" height="18">{{ similar.baths }}</span>
-                                <span class="mw-agent-prop__stat"><img src="/frontend/assets/images/icons/area.svg" alt="" width="18" height="18">{{ similar.area }}</span>
-                            </div>
-                            <router-link :to="`/property-details/${similar.slug}`" class="mw-agent-cta mw-agent-cta--soft">
-                                {{ t('property_details.agent_card.view_details') }}
-                            </router-link>
-                        </div>
-                    </article></div>
+                        </article>
+                    </div>
 
                 </div>
             </div>
@@ -1154,7 +1131,7 @@ function agentAria(template, name) {
 .mw-brochure-button:hover{transform:translateY(-2px);background:#c3264b;box-shadow:0 12px 24px #c3264b40}
 .mw-brochure-button span{font-size:22px;line-height:14px}
 /* Save + Compare under the price — white pills on the red price card. */
-.mw-property__quick{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:6px}
+.mw-property__quick{display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:8px;margin-top:6px}
 .mw-property__quick .mw-cmp{margin:0}
 .mw-property__save{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid transparent;border-radius:999px;background:#fff;color:#244373;font:inherit;font-size:14px;font-weight:700;line-height:1.2;cursor:pointer;transition:border-color .2s,background .2s}
 .mw-property__save:hover{border-color:#244373}
@@ -1320,6 +1297,53 @@ function agentAria(template, name) {
 </style>
 
 <style>
+.mw-property.mw-property--top{padding-top:clamp(20px,2vw,32px)}
+/* AI Overview tab: brand gradient text. */
+.mw-property__tab.mw-property__tab--ai { font-weight: 700; background: linear-gradient(90deg, #c1263f, #244373); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.mw-property__tab.mw-property__tab--ai span { -webkit-text-fill-color: #c1263f; }
+
+/* Price box grows to fit both pills on one line. */
+.mw-property__price:has(.mw-property__quick) { min-width: max-content; flex-shrink: 0; }
+/* Price box: Save + Compare as twin white pills — same size, font and weight, with a soft shadow and a
+   faint light sweep behind the text now and then. */
+.mw-property__quick > button.mw-property__save,
+.mw-property__quick > button.mw-cmp--pill {
+    position: relative !important; top: auto !important; right: auto !important; flex: none;
+    overflow: hidden; isolation: isolate;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 40px; margin: 0; padding: 0 16px; border-radius: 999px;
+    border: 1px solid #fff;
+    background: #fff;
+    box-shadow: inset 0 -2px 0 rgba(36, 67, 115, 0.08), 0 6px 16px rgba(70, 8, 22, 0.28);
+    color: #244373; font: 700 14px/1 "Plus Jakarta Sans", sans-serif; letter-spacing: 0; white-space: nowrap;
+    opacity: 1; cursor: pointer; transform: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.mw-property__quick > button.mw-property__save::before,
+.mw-property__quick > button.mw-cmp--pill::before {
+    content: none;
+}
+.mw-property__quick > button.mw-property__save::after,
+.mw-property__quick > button.mw-cmp--pill::after {
+    content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%; z-index: -1;
+    background: linear-gradient(100deg, transparent, rgba(36, 67, 115, 0.07), transparent);
+    transform: skewX(-18deg); pointer-events: none; animation: mwGlassSweep 5s ease-in-out 1.2s infinite;
+}
+.mw-property__quick > button.mw-cmp--pill::after { animation-delay: 1.6s; }
+@keyframes mwGlassSweep { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+.mw-property__quick > button.mw-property__save:hover,
+.mw-property__quick > button.mw-cmp--pill:hover {
+    transform: translateY(-2px); border-color: #fff;
+    box-shadow: inset 0 -2px 0 rgba(36, 67, 115, 0.08), 0 10px 22px rgba(70, 8, 22, 0.36);
+}
+.mw-property__quick > button.mw-property__save.is-saved { color: #b9233c; }
+.mw-property__quick > button.mw-cmp--pill.is-on { color: #1f7a45; }
+.mw-property__quick > button.mw-property__save:disabled { opacity: 0.75; cursor: wait; }
+.mw-property__quick .mw-cmp--pill .mw-cmp__lbl { font: inherit !important; }
+@media (prefers-reduced-motion: reduce) {
+    .mw-property__quick > button::after { animation: none; display: none; }
+}
+
 /* The site sets overflow-x: hidden on body / main, which stops a sticky sidebar from sticking
    (it becomes relative to a box that never scrolls). clip hides sideways overflow without that. */
 body:has(.mw-property__agent-wrap),

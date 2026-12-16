@@ -110,4 +110,27 @@ class PropertyController extends Controller
 
         return response()->json($summary->summarize($data, $lang));
     }
+
+    /**
+     * AI overview
+     *
+     * The "AI Overview" at the top of the listing, in the requested language: `headline`, `summary`,
+     * `why_buy`, `investment`, `future`, `payment`, `lifestyle`, `consider` (AI-written from the
+     * listing's facts only; `source: rules` when AI is unavailable) plus `numbers` — every figure,
+     * worked out on the server: price per sq.ft, market comparison, yields, 12-month change, buyer
+     * demand, purchase fees, down payment by buyer type, example mortgage, payment plan in AED and
+     * Golden Visa eligibility. Amounts in AED.
+     *
+     * @urlParam slug string required Example: virella-2
+     * @queryParam lang string Example: en
+     *
+     * @response 404 {"message": "Not found"}
+     */
+    public function aiOverview(Request $request, string $slug, \App\Services\Properties\PropertyAiOverview $overview)
+    {
+        $lang = preg_match('/^[a-z]{2}(-[A-Za-z]{2,4})?$/', (string) $request->query('lang')) ? (string) $request->query('lang') : app()->getLocale();
+        $data = $overview->forSlug($slug, $lang);
+
+        return $data ? response()->json($data) : response()->json(['message' => 'Not found'], 404);
+    }
 }

@@ -16,7 +16,7 @@ const SCALARS = [
     'postal_code', 'latitude', 'longitude', 'bedrooms', 'bathrooms', 'sqft', 'price', 'currency', 'published_at', 'order_index',
     'permit_type', 'permit_city', 'permit_number', 'permit_expires_at', 'permit_verification_url', 'permit_token', 'agent_id',
     'developer', 'unit_number', 'owner_name', 'video_tour_url', 'cheques', 'year_built', 'floor', 'parking', 'garage', 'furnished',
-    'direct_from_owner', 'security_deposit', 'virtual_tour_url', 'view',
+    'direct_from_owner', 'security_deposit', 'virtual_tour_url', 'view', 'handover_date',
 ];
 export const ICON_COLUMNS = { amenity: 'amenities', easy_access: 'easy_access', property_attribute: 'property_attributes' };
 
@@ -28,6 +28,7 @@ export function tabOf(field) {
     }
     if (field.startsWith('metadata') || ['published_at', 'order_index'].includes(field)) return 'tab-publishing';
     if (field.startsWith('floor_plan')) return 'tab-floorplans';
+    if (field.startsWith('payment_plan') || field === 'handover_date') return 'tab-payment-plan';
     if (field.startsWith('images')) return 'tab-images';
     if (field === 'brochure') return 'tab-brochure';
     if (field.startsWith('nearby_places')) return 'tab-nearby';
@@ -39,6 +40,41 @@ export function tabOf(field) {
     if (['bedrooms', 'bathrooms', 'sqft', 'developer', 'unit_number', 'parking', 'garage', 'furnished', 'upgraded', 'year_built', 'floor', 'view',
         'owner_name', 'direct_from_owner', 'virtual_tour_url', 'video_tour_url', 'price', 'currency', 'cheques', 'security_deposit', 'slug'].includes(field)) return 'tab-specifications';
     return 'tab-basic';
+}
+
+/** Editable payment plan state from the saved plan (null = none yet). */
+function paymentPlanState(plan) {
+    const p = plan ?? {};
+    return {
+        enabled: !!plan,
+        type: p.type === 'milestones' ? 'milestones' : 'installments',
+        down_percent: p.down_percent ?? 20,
+        interest_rate: p.interest_rate ?? 0,
+        frequency: p.frequency ?? 'monthly',
+        years: p.years ?? 3,
+        handover_percent: p.handover_percent ?? 0,
+        start: p.start ?? '',
+        notes: p.notes ?? '',
+        steps: (p.steps ?? []).map((row, i) => ({ key: `pp${i}`, label: row.label ?? '', percent: row.percent ?? '', due: row.due ?? '' })),
+    };
+}
+
+/** JSON sent with the form ('' = no plan). */
+function paymentPlanPayload(pp) {
+    if (!pp.enabled) return '';
+    const num = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
+    return JSON.stringify({
+        type: pp.type,
+        down_percent: num(pp.down_percent),
+        interest_rate: num(pp.interest_rate) ?? 0,
+        frequency: pp.frequency,
+        years: num(pp.years),
+        handover_percent: num(pp.handover_percent) ?? 0,
+        start: String(pp.start ?? '').trim(),
+        notes: String(pp.notes ?? '').trim(),
+        steps: pp.steps.filter((r) => String(r.label).trim() !== '' && String(r.percent).trim() !== '')
+            .map((r) => ({ label: String(r.label).trim(), percent: Number(r.percent), due: String(r.due ?? '').trim() })),
+    });
 }
 
 export function useListingForm(options, property, segment) {
@@ -90,6 +126,8 @@ export function useListingForm(options, property, segment) {
             existing_image: fp.existing_image ?? '', preview: fp.image_url ?? null, file: null,
         })),
         nearby: [...(values.nearby_places ?? [])],
+        // Sale listings: payment plan (Payment Plan tab) — instalments or milestones, see App\Support\PaymentPlan.
+        paymentPlan: paymentPlanState(values.payment_plan),
         // Fields the server locked (verified / approved permit) and those locked here after a successful Validate.
         serverLocked: new Set(options.locked_fields ?? []),
         permitLocked: new Set(),
@@ -360,6 +398,7 @@ export function useListingForm(options, property, segment) {
         Object.values(ICON_COLUMNS).forEach((column) => form[column].forEach((v) => put(`${column}[]`, v)));
         META_FIELDS.forEach((f) => put(`metadata[${f}]`, form.metadata[f]));
         state.nearby.forEach((place) => put('nearby_places[]', place.id));
+        put('payment_plan', paymentPlanPayload(state.paymentPlan));
         state.floorPlans.forEach((row, i) => {
             put(`floor_plans[${i}][label]`, row.label);
             put(`floor_plans[${i}][size_from]`, row.size_from);

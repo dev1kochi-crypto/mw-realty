@@ -106,6 +106,41 @@
                 @endforeach
             </div>
 
+            @if($calculator->key === 'mortgage')
+            @php($buying = array_merge(config('ai_overview.buying_rules'), $settings['buying'] ?? []))
+            <hr class="my-4">
+            <h6 class="fw-bold mb-1">Buying rules (property page AI Overview)</h6>
+            <p class="text-muted small mb-3">Used by the "AI Overview" on every property page to work out the down payment, the example mortgage and the payment plan. Down payments are the minimum % of the price a buyer pays in cash (UAE Central Bank: residents 20% up to the price limit, 30% above; UAE nationals 15% / 25%; non-residents 40%).</p>
+            <div class="row g-3">
+                @foreach([
+                    'resident_down_pct' => ['UAE residents — down payment %', 'Up to the price limit'],
+                    'resident_down_pct_over_limit' => ['UAE residents — down payment % above the limit', ''],
+                    'national_down_pct' => ['UAE nationals — down payment %', 'Up to the price limit'],
+                    'national_down_pct_over_limit' => ['UAE nationals — down payment % above the limit', ''],
+                    'non_resident_down_pct' => ['Non-residents — down payment %', ''],
+                    'price_limit' => ['Price limit (AED)', 'Above this, the higher down payment applies'],
+                    'mortgage_rate_pct' => ['Example mortgage rate %', 'For the monthly payment shown'],
+                    'mortgage_years' => ['Example mortgage term (years)', ''],
+                ] as $key => [$label, $hint])
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">{{ $label }}</label>
+                    <input type="number" step="any" name="settings[buying][{{ $key }}]" class="form-control" value="{{ old('settings.buying.' . $key, $buying[$key]) }}" required>
+                    @if($hint)<small class="text-muted">{{ $hint }}</small>@endif
+                </div>
+                @endforeach
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Default off-plan payment plan</label>
+                    <textarea name="settings[buying][default_offplan_plan]" class="form-control" rows="4" placeholder="On booking | 20 | At signing">{{ old('settings.buying.default_offplan_plan', $buying['default_offplan_plan']) }}</textarea>
+                    <small class="text-muted">One step per line: <code>step | percent | when</code>. Used for off-plan listings whose agent did not add a payment plan. Should add up to 100%.</small>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Extra notes for the AI</label>
+                    <textarea name="settings[buying][notes]" class="form-control" rows="4" placeholder="e.g. Most banks finance ready properties only.">{{ old('settings.buying.notes', $buying['notes']) }}</textarea>
+                    <small class="text-muted">Facts the AI may mention about buying (rules, offers). Keep it factual.</small>
+                </div>
+            </div>
+            @endif
+
             @if($calculator->key === 'refinance')
             <hr class="my-4">
             <h6 class="fw-bold mb-1">Refinance settings</h6>

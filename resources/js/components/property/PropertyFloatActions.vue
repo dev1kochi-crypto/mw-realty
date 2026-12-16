@@ -5,13 +5,13 @@
             <a v-if="hasVideo" :href="videoHref" target="_blank" rel="noopener" class="mw-dock__btn mw-dock__btn--video"
                 :title="t('property_details.walkthrough_360', '360° video')" :aria-label="t('property_details.walkthrough_360', '360° video')" v-ai-guide="guide">
                 <span class="mw-dock__ic" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                        <!-- 360° ring: an arc with an arrowhead, turning slowly around the play button. -->
-                        <g class="mw-dock__orbit" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20.2 9.2A8.6 8.6 0 1 0 20.6 13.6"/>
-                            <path d="M17.6 8.7l2.7.6.5-2.8"/>
-                        </g>
-                        <path fill="currentColor" d="M10 8.6v6.8a.7.7 0 0 0 1.06.6l5.4-3.4a.7.7 0 0 0 0-1.2l-5.4-3.4A.7.7 0 0 0 10 8.6z"/>
+                    <!-- "360°" with a curved arrow sweeping round underneath it. -->
+                    <svg class="mw-dock__360" viewBox="0 0 24 24">
+                        <text class="mw-dock__360-num" x="11.6" y="11.2" text-anchor="middle">360</text>
+                        <circle class="mw-dock__line mw-dock__360-deg" cx="20.6" cy="5" r="1.35" stroke-width="1.1"/>
+                        <path class="mw-dock__line mw-dock__360-back" d="M21.2 11.6c.5 2.6-1.1 4.9-3.9 6.2" stroke-width="2.2" stroke-linecap="round"/>
+                        <path class="mw-dock__line mw-dock__360-arc" d="M2.8 11.6C2.3 15.8 7.2 18.9 13.6 19" stroke-width="2.4" stroke-linecap="round"/>
+                        <path class="mw-dock__360-head" d="M13 15.9l4.2 3.1-4.2 3.1z"/>
                     </svg>
                 </span>
                 <span class="mw-dock__cap">360°</span>
@@ -23,9 +23,10 @@
                 :aria-label="inCompare ? t('compare.added', 'Comparing') : t('compare.add', 'Compare')"
                 :aria-pressed="String(inCompare)" @click="onCompare">
                 <span class="mw-dock__ic" aria-hidden="true">
-                    <svg v-if="!inCompare" viewBox="0 0 24 24">
-                        <path class="mw-dock__arrow-a" fill="currentColor" d="M14.99 13v-3H22V8h-7.01V5L11 9l3.99 4z"/>
-                        <path class="mw-dock__arrow-b" fill="currentColor" d="M9.01 14H2v2h7.01v3L13 15l-3.99-4v3z"/>
+                    <!-- Two opposite half-arrows that slide past each other. -->
+                    <svg v-if="!inCompare" viewBox="0 0 24 24" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path class="mw-dock__line mw-dock__arrow-a" d="M3 9h18l-5.5-5.5"/>
+                        <path class="mw-dock__line mw-dock__arrow-b" d="M21 15H3l5.5 5.5"/>
                     </svg>
                     <svg v-else class="mw-dock__tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
                 </span>
@@ -39,7 +40,7 @@
 /**
  * Property page › "360° video" + "Compare" in one frosted dock on the left edge of the screen
  * (right edge in Arabic), halfway down, always visible. The video opens the cinematic walkthrough page
- * in a new tab; its icon is a play button inside a slowly turning 360° ring. Compare adds / removes the
+ * in a new tab; its icon is "360°" with an arrow sweeping round under it. Compare adds / removes the
  * listing and shows the count; on add, the button bounces and sparks, and a little card of the listing
  * flies into its slot in the compare tray. When the list is full the button shakes.
  */
@@ -165,15 +166,25 @@ function flyToTray(origin) {
 .mw-dock__ic svg{display:block;width:20px;height:20px}
 /* Icons always pure white (site styles must not recolour them). */
 .mw-dock__ic svg path{fill:#fff !important}
-.mw-dock__ic svg .mw-dock__orbit path,.mw-dock__ic svg.mw-dock__tick path{fill:none !important;stroke:#fff !important}
+.mw-dock__ic svg .mw-dock__line,.mw-dock__ic svg.mw-dock__tick path{fill:none !important;stroke:#fff !important}
+.mw-dock__ic svg text{fill:#fff !important}
 /* Caption chip overlapping the bubble's bottom edge — readable on any photo. */
 .mw-dock__cap{position:relative;z-index:1;margin-top:-9px;padding:2px 7px;border-radius:999px;background:#fff;color:var(--navy);font-size:10px;font-weight:800;line-height:1.4;letter-spacing:.02em;box-shadow:0 3px 8px rgba(10,20,35,.22)}
 
-/* 360° video: play button inside a turning 360° ring. */
+/* 360° video: "360°" with an arrow that sweeps round underneath, again and again. */
 .mw-dock__btn--video .mw-dock__ic{background:var(--video-bg)}
-.mw-dock__btn--video .mw-dock__ic svg{width:30px;height:30px}
+.mw-dock__btn--video .mw-dock__ic svg{width:30px;height:30px;overflow:visible}
 .mw-dock__btn--video .mw-dock__cap{color:#c1263f}
-.mw-dock__orbit{transform-origin:12px 12px;animation:mw-dock-spin 4s linear infinite}
+.mw-dock__360-num{font:800 9.6px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:-.4px;transform-box:fill-box;transform-origin:center;animation:mw-dock-360-turn 2.8s ease-in-out infinite}
+.mw-dock__360-arc{stroke-dasharray:15;animation:mw-dock-360-arc 2.8s ease-in-out infinite}
+.mw-dock__360-head{transform-box:fill-box;transform-origin:left center;animation:mw-dock-360-head 2.8s ease-in-out infinite}
+.mw-dock__360-back{stroke-dasharray:8;animation:mw-dock-360-back 2.8s ease-in-out infinite}
+.mw-dock__360-deg{animation:mw-dock-360-deg 2.8s ease-in-out infinite}
+@keyframes mw-dock-360-arc{0%{stroke-dashoffset:15}40%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-15}}
+@keyframes mw-dock-360-head{0%,30%{opacity:0;transform:translateX(-3px) scale(.5)}42%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateX(3px)}}
+@keyframes mw-dock-360-back{0%,45%{stroke-dashoffset:8;opacity:0}62%,85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes mw-dock-360-turn{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.86)}}
+@keyframes mw-dock-360-deg{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
 
 /* Compare: arrows swap; green with a tick once added. */
 .mw-dock__btn--compare .mw-dock__ic{background:var(--cmp-bg)}
@@ -193,9 +204,8 @@ function flyToTray(origin) {
 .mw-dock-fly{position:fixed;left:0;top:0;z-index:4000;width:56px;height:56px;border:3px solid #fff;border-radius:50%;background:linear-gradient(140deg,#3566a6,#132a4a) center/cover no-repeat;box-shadow:0 14px 30px rgba(16,28,45,.35),0 0 0 4px rgba(31,168,90,.35);pointer-events:none;will-change:transform}
 
 @keyframes mw-dock-in{from{opacity:0;transform:translate(-30px,-50%) scale(.85)}to{opacity:1;transform:translateY(-50%)}}
-@keyframes mw-dock-spin{to{transform:rotate(360deg)}}
-@keyframes mw-dock-swap-a{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(1.5px)}}
-@keyframes mw-dock-swap-b{0%,100%{transform:translateX(1.5px)}50%{transform:translateX(-1.5px)}}
+@keyframes mw-dock-swap-a{0%,100%{transform:translateX(-2px)}50%{transform:translateX(2px)}}
+@keyframes mw-dock-swap-b{0%,100%{transform:translateX(2px)}50%{transform:translateX(-2px)}}
 @keyframes mw-dock-draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
 @keyframes mw-dock-pop{from{transform:scale(.4)}to{transform:scale(1)}}
 @keyframes mw-dock-send{0%{transform:scale(1)}25%{transform:scale(.78)}55%{transform:scale(1.2)}100%{transform:scale(1)}}

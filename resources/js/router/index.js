@@ -192,6 +192,13 @@ const routes = [
         component: () => import('../pages/PropertyDetails.vue'),
         meta: { title: 'Property Details | MW Realty', bodyClass: 'agents-page property-details-page' },
     },
+    // Backup of the previous property page design (PropertyDetailsOld.vue).
+    {
+        path: '/old-property-details/:slug',
+        name: 'old-property-details',
+        component: () => import('../pages/PropertyDetailsOld.vue'),
+        meta: { title: 'Property Details | MW Realty', bodyClass: 'agents-page property-details-page' },
+    },
     {
         // Cinematic walkthrough on its own (opened in a new tab from the property gallery); no header/footer.
         path: '/property-details/:slug/walkthrough',
