@@ -180,3 +180,7 @@
     .mw-compare__rates { margin-left: 0; }
 }
 
+
+/* Link to the cross-border comparison page */
+.mw-compare__xb { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 9px 16px; border: 1.5px solid #244373; border-radius: 999px; color: #244373; font-weight: 700; font-size: 14px; text-decoration: none; transition: background .2s, color .2s; }
+.mw-compare__xb:hover { background: #244373; color: #fff; }

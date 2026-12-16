@@ -16,7 +16,6 @@ const props = defineProps({
     saving: { type: Boolean, default: false },
     insightLabel: { type: String, default: '' },
     openHouse: { type: String, default: '' },
-    tourLinks: { type: Array, default: () => [] },
 });
 const emit = defineEmits(['save', 'brochure', 'market', 'availability', 'contact']);
 const { t } = useStaticText();
@@ -57,7 +56,6 @@ const statusLabel = computed(() => (props.property.listing_type === 'rent'
                 </button>
                 <div v-if="!mosaic.length" class="mw-pdt__tile mw-pdt__tile--empty"></div>
                 <div class="mw-pdt__media">
-                    <a v-for="l in tourLinks" :key="l.key" :href="l.href" target="_blank" rel="noopener" class="mw-pdt__chip">{{ l.icon }} {{ l.label }}</a>
                     <button v-if="photos.length" type="button" class="mw-pdt__chip mw-pdt__chip--strong" @click="openPhotos(0)">▦ {{ t('property_details.show_all_photos', 'Show all photos') }} ({{ photos.length }})</button>
                 </div>
             </div>
@@ -130,6 +128,9 @@ const statusLabel = computed(() => (props.property.listing_type === 'rent'
 .mw-pdt__media{position:absolute;left:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;max-width:55%;z-index:2}
 .mw-pdt__chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#141415!important;font:700 13px "Plus Jakarta Sans",sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:1!important}
 .mw-pdt__chip--strong{background:#141415;color:#fff!important}
+.mw-pdt__chip svg{flex:none;opacity:1!important}
+.mw-pdt__chip--ai{background:linear-gradient(135deg,#c1263f,#244373);color:#fff!important}
+.mw-pdt__tours{position:absolute;right:16px;top:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:60%;z-index:2}
 
 /* details + price card */
 .mw-pdt__info{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(24px,3vw,48px);align-items:start;padding:clamp(24px,2.4vw,36px) 0 8px}

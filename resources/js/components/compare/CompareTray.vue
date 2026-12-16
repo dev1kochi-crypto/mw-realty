@@ -16,6 +16,7 @@
                         <template v-else-if="items.length < COMPARE_MIN">{{ t('compare.pick_more', 'Pick one more property to compare.') }}</template>
                         <template v-else>{{ items.length }} / {{ COMPARE_MAX }} {{ t('compare.selected', 'selected') }}</template>
                     </p>
+                    <router-link to="/cross-border-compare" class="mw-compare-tray__clear">{{ t('compare.cross_border_short', 'Other countries') }}</router-link>
                     <button type="button" class="mw-compare-tray__clear" @click="clear">{{ t('compare.clear', 'Clear') }}</button>
                     <router-link v-if="items.length >= COMPARE_MIN" :to="compareUrl" class="mw-compare-tray__go">{{ t('compare.compare_now', 'Compare now') }}</router-link>
                     <span v-else class="mw-compare-tray__go is-disabled" aria-disabled="true">{{ t('compare.compare_now', 'Compare now') }}</span>
@@ -36,5 +37,5 @@ import './compare.css';
 const route = useRoute();
 const { t } = useStaticText();
 const { items, full, remove, clear, compareUrl } = useCompare();
-const visible = computed(() => items.value.length > 0 && route.name !== 'compare');
+const visible = computed(() => items.value.length > 0 && !['compare', 'cross-border-compare'].includes(route.name));
 </script>

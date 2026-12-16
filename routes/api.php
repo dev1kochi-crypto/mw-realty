@@ -131,6 +131,16 @@ Route::get('/properties/{slug}/ai-overview', [PropertyController::class, 'aiOver
 Route::get('/compare', [\App\Http\Controllers\Api\PropertyCompareController::class, 'index'])->middleware('throttle:60,1');
 Route::get('/compare/summary', [\App\Http\Controllers\Api\PropertyCompareController::class, 'summary'])->middleware('throttle:ai-compare');
 
+// Cross-border comparison (/cross-border-compare): countries, a country's listings, the chosen listings.
+Route::prefix('cross-border')->middleware('throttle:60,1')->group(function () {
+    Route::get('/countries', [\App\Http\Controllers\Api\CrossBorderController::class, 'countries']);
+    Route::get('/properties', [\App\Http\Controllers\Api\CrossBorderController::class, 'properties']);
+    Route::get('/compare', [\App\Http\Controllers\Api\CrossBorderController::class, 'compare']);
+    // For the other country websites (header X-Cross-Border-Key = CROSS_BORDER_FEED_KEY).
+    Route::get('/feed/properties', [\App\Http\Controllers\Api\CrossBorderController::class, 'feedProperties']);
+    Route::get('/feed/items', [\App\Http\Controllers\Api\CrossBorderController::class, 'feedItems']);
+});
+
 // Public, read-only — site-wide footer content (address/phone/email/social links).
 Route::get('/site-information', [SiteInformationController::class, 'index']);
 

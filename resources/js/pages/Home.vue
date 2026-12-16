@@ -1,6 +1,6 @@
 <script setup>
 import CardVideoBadge from '../components/CardVideoBadge.vue';
-import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useHomePage } from '../composables/useHomePage';
 import { useSearchFilters, quickSelect } from '../composables/useSearchFilters';
@@ -10,6 +10,7 @@ import CompareToggle from '../components/compare/CompareToggle.vue';
 import { useStaticText } from '../composables/useStaticText';
 import { useChatbot } from '../composables/useChatbot';
 import { useGuide } from '../composables/useGuide';
+import { useChatEmbed } from '../composables/useChatEmbed';
 import { useCurrency } from '../composables/useCurrency';
 import { useLanguages } from '../composables/useLanguages';
 import { useRecaptcha } from '../composables/useRecaptcha';
@@ -98,11 +99,28 @@ watch(heroVideoUrl, (url, previous) => {
 });
 // The card under the search: the AI assistant is live — ask it (opens the chat) or let it show you around.
 const assistantName = window.MW_CHATBOT_NAME || 'Noor';
-const { open: openAssistant } = useChatbot();
+const { open: openAssistant, isOpen: assistantOpen } = useChatbot();
 const { startTour } = useGuide();
+// "Ask AI" turns the banner card into the chat (the same Noor conversation, moved into the card);
+// the chat's close button brings the banner back. Phones open the usual chat panel.
+const { embedTarget, embedIn, unembed } = useChatEmbed();
+const heroChatEl = ref(null);
+const heroChatting = computed(() => assistantOpen.value && !!heroChatEl.value && embedTarget.value === heroChatEl.value);
+// The banner flips back in when the chat closes.
+const heroBack = ref(false);
+let heroBackTimer = null;
+watch(heroChatting, (on, was) => {
+    if (on || !was) return;
+    heroBack.value = true;
+    clearTimeout(heroBackTimer);
+    heroBackTimer = setTimeout(() => { heroBack.value = false; }, 650);
+});
 function askAssistant() {
+    if (window.innerWidth >= 768 && heroChatEl.value) embedIn(heroChatEl.value);
     openAssistant();
 }
+// Leaving the home page while chatting: the chat carries on in its usual panel.
+onBeforeUnmount(() => { if (embedTarget.value === heroChatEl.value) unembed(); });
 function assistantTour() {
     startTour(t('assistant_guide.tour_intro', 'Let me show you around.'));
 }
@@ -513,7 +531,10 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
                 <source v-if="heroVideoUrl" :src="heroVideoUrl" type="video/mp4">
             </video>
             <div class="container-ctn mw-hero__inner">
-                <div class="mw-hero__panel">
+                <div class="mw-hero__stage">
+                <!-- The chat (NoorShell) is placed here while it is open from "Ask AI". -->
+                <div ref="heroChatEl" class="mw-hero__chat" :class="{ 'is-on': heroChatting }"></div>
+                <div class="mw-hero__panel" :class="{ 'is-chatting': heroChatting, 'is-back': heroBack }" :aria-hidden="heroChatting ? 'true' : null">
                     <h1 class="mw-hero__title">{{ heroLine1 }}</h1>
                     <p class="mw-hero__subtitle">{{ heroLine2 }}</p>
 
@@ -596,6 +617,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
                             </button>
                         </div>
                     </div>
+                </div>
                 </div>
             </div>
         </section>
@@ -1297,6 +1319,74 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
     50% { box-shadow: 0 0 0 5px rgba(255, 143, 163, 0.25), 0 6px 22px rgba(193, 38, 63, 0.5); }
 }
 .mw-hero__ai-tour { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; }
+/* "Ask AI" chat in the banner: the card keeps its place (hidden) and the chat fills it. */
+.mw-hero__stage { position: relative; max-width: 1100px; margin: 0 auto; }
+.mw-hero__chat { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.mw-hero__chat.is-on { pointer-events: auto; }
+.mw-hero__panel.is-chatting { visibility: hidden; }
+/* Switching: the chat flips in (NoorShell › noorEmbedIn); on close the banner flips back. */
+.mw-hero__stage { perspective: 1600px; }
+.mw-hero__panel.is-back { animation: mwHeroFlipBack 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.05), mw-hero-border-spin 7s linear infinite; transform-origin: center; }
+@keyframes mwHeroFlipBack {
+    0% { opacity: 0; transform: rotateY(-70deg) scale(0.94); filter: blur(4px); }
+    60% { opacity: 1; filter: blur(0); }
+    100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .mw-hero__panel.is-back { animation: none; } }
+/* Glassy buttons on the banner (computers / tablets — phones show the banner on white).
+   Tabs: frosted glass with a light top edge; active = bright glass. Search + Ask AI: a glossy shine. */
+@media (min-width: 768px) {
+    .mw-hero .mw-hero__tab {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.38);
+        border-radius: 12px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%);
+        backdrop-filter: blur(12px) saturate(1.4);
+        -webkit-backdrop-filter: blur(12px) saturate(1.4);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 18px rgba(8, 16, 32, 0.18);
+        transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+    .mw-hero .mw-hero__tab:hover {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.14) 100%);
+        transform: translateY(-1px);
+    }
+    .mw-hero .mw-hero__tab.is-active {
+        border-color: rgba(255, 255, 255, 0.95);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 245, 251, 0.9) 100%);
+        color: #141415;
+        box-shadow: inset 0 1px 0 #fff, 0 8px 22px rgba(8, 16, 32, 0.28);
+    }
+    /* glossy shine: a soft highlight on the top half */
+    .mw-hero .mw-hero__submit,
+    .mw-hero .mw-hero__ai-ask {
+        position: relative;
+        overflow: hidden;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(36, 67, 115, 0.3);
+    }
+    .mw-hero .mw-hero__submit::before,
+    .mw-hero .mw-hero__ai-ask::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 50% 0;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.04));
+        pointer-events: none;
+    }
+    /* and a light sweep across on hover */
+    .mw-hero .mw-hero__submit::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -70%;
+        width: 45%;
+        height: 100%;
+        background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+        transform: skewX(-20deg);
+        transition: left 0.6s ease;
+        pointer-events: none;
+    }
+    .mw-hero .mw-hero__submit:hover::after { left: 130%; }
+}
 /* Computers: one line — text left, buttons right. */
 @media (min-width: 992px) {
     .mw-hero__ai, .mw-hero__ai-note { flex-wrap: nowrap; }

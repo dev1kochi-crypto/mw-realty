@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import router from '../router';
 import { useChatbot } from '../composables/useChatbot';
 import { useGuide } from '../composables/useGuide';
+import { useChatEmbed } from '../composables/useChatEmbed';
 import { useStaticText } from '../composables/useStaticText';
 import { useCurrency } from '../composables/useCurrency';
 import { useRecaptcha } from '../composables/useRecaptcha';
@@ -18,6 +19,9 @@ const {
     languages, currentLanguage, chooseLanguage, showOnListing,
 } = useChatbot();
 const guide = useGuide();
+// The panel can be moved inside a page element (home banner "Ask AI") — see useChatEmbed.
+const { embedTarget, unembed } = useChatEmbed();
+const embedded = computed(() => !!embedTarget.value && isOpen.value);
 const { t } = useStaticText();
 const { selectedCurrency } = useCurrency();
 const { getRecaptchaToken } = useRecaptcha();
@@ -41,6 +45,8 @@ function close() {
     voice.abort();
     isOpen.value = false;
 }
+// Closed anywhere → the panel goes back to its usual place next time.
+watch(isOpen, (o) => { if (!o) unembed(); });
 function send(text = draft.value) {
     const q = String(text || '').trim();
     if (!q || loading.value) return;
@@ -162,10 +168,30 @@ watch([() => messages.value.length, loading, detailsPrompt], () => nextTick(() =
 }));
 
 // --- The panel pushes the website aside (wide screens).
-function syncPush() {
-    document.documentElement.classList.toggle('noor-pushed', isOpen.value);
+// The site header keeps its full width; the panel opens just below it.
+function measureHeader() {
+    const head = document.querySelector('.mw-header');
+    const bottom = head ? Math.max(0, Math.round(head.getBoundingClientRect().bottom)) : 0;
+    document.documentElement.style.setProperty('--noor-top', `${bottom}px`);
 }
-watch(isOpen, syncPush);
+let headerTick = 0;
+function onHeaderMove() {
+    cancelAnimationFrame(headerTick);
+    headerTick = requestAnimationFrame(measureHeader);
+}
+function syncPush() {
+    const pushed = isOpen.value && !embedded.value;
+    document.documentElement.classList.toggle('noor-pushed', pushed);
+    if (pushed) {
+        measureHeader();
+        window.addEventListener('scroll', onHeaderMove, { passive: true });
+        window.addEventListener('resize', onHeaderMove);
+    } else {
+        window.removeEventListener('scroll', onHeaderMove);
+        window.removeEventListener('resize', onHeaderMove);
+    }
+}
+watch([isOpen, embedded], syncPush);
 
 // --- Header tools: chat language, light / dark, delete the conversation.
 const langOpen = ref(false);
@@ -351,6 +377,8 @@ onBeforeUnmount(() => {
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('click', onDocClick);
     document.documentElement.classList.remove('noor-pushed');
+    window.removeEventListener('scroll', onHeaderMove);
+    window.removeEventListener('resize', onHeaderMove);
     voice.abort();
 });
 </script>
@@ -402,7 +430,10 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- The assistant itself -->
-        <section v-if="isOpen" class="noor__surface" :class="{ 'is-dark': theme === 'dark' }" role="dialog" :aria-label="t('noor_shell.region', '{name}, AI assistant').replace('{name}', botName)">
+        <!-- Moved into a page element while embedded (e.g. the home banner card); wrapped in .noor so its styles still apply. -->
+        <Teleport :to="embedTarget || 'body'" :disabled="!embedded">
+        <div :class="embedded ? 'noor noor--concierge noor--embed' : 'noor__home'">
+        <section v-if="isOpen" class="noor__surface" :class="{ 'is-dark': theme === 'dark', 'is-embedded': embedded }" role="dialog" :aria-label="t('noor_shell.region', '{name}, AI assistant').replace('{name}', botName)">
             <div class="noor__head">
                 <span class="noor__avatar" aria-hidden="true">
                     <svg viewBox="0 0 48 48" width="26" height="26" fill="none"><line x1="24" y1="6.5" x2="24" y2="12" stroke="#fff" stroke-width="2.4" stroke-linecap="round" /><circle cx="24" cy="5" r="3.2" fill="#fff" /><rect x="8.5" y="12" width="31" height="26" rx="10" fill="#fff" /><rect x="12.5" y="16.5" width="23" height="15" rx="7.5" fill="#244373" /><ellipse cx="19" cy="23" rx="2.6" ry="3" fill="#7fe3ff" /><ellipse cx="29" cy="23" rx="2.6" ry="3" fill="#7fe3ff" /></svg>
@@ -511,10 +542,34 @@ onBeforeUnmount(() => {
                 </button>
             </form>
         </section>
+        </div>
+        </Teleport>
     </div>
 </template>
 
 <style>
+/* ---------- Embedded: the panel fills a page element (home banner card) ---------- */
+.noor__home { display: contents; }
+.noor.noor--embed { position: absolute !important; inset: 0; z-index: 30; }
+.noor.noor--embed .noor__surface { position: absolute; inset: 0; width: auto; height: auto; max-height: none; border-radius: 24px; overflow: hidden; background: #f6f7fa; box-shadow: 0 30px 70px rgba(8, 16, 32, 0.4); animation: noorEmbedIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.05); }
+.noor.noor--embed .noor__surface.is-dark { background: #0d1524; }
+.noor.noor--embed .noor__head { background: linear-gradient(135deg, #c1263f, #244373); border-bottom: 0; }
+.noor.noor--embed .noor__who strong { color: #fff; }
+.noor.noor--embed .noor__who span { color: #bff5d6; }
+.noor.noor--embed .noor__icon-btn { background: rgba(255, 255, 255, 0.16); }
+.noor.noor--embed .noor__icon-btn:hover { background: rgba(255, 255, 255, 0.28); }
+@keyframes noorEmbedIn {
+    0% { opacity: 0; transform: perspective(1600px) rotateY(70deg) scale(0.94); filter: blur(4px); }
+    60% { opacity: 1; filter: blur(0); }
+    100% { opacity: 1; transform: none; }
+}
+/* contents arrive just after the flip */
+.noor.noor--embed .noor__head, .noor.noor--embed .noor__thread, .noor.noor--embed .noor__composer { animation: noorEmbedRise 0.5s 0.25s both ease-out; }
+.noor.noor--embed .noor__thread { animation-delay: 0.35s; }
+.noor.noor--embed .noor__composer { animation-delay: 0.45s; }
+@keyframes noorEmbedRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .noor.noor--embed .noor__surface, .noor.noor--embed .noor__head, .noor.noor--embed .noor__thread, .noor.noor--embed .noor__composer { animation: none; } }
+
 /* ---------- Shared parts ---------- */
 .noor { --noor-red: #c1263f; --noor-navy: #244373; --noor-ink: #141415; --noor-muted: #5b6170; font-family: "Plus Jakarta Sans", sans-serif; }
 .noor__spark { display: inline-flex; align-items: center; justify-content: center; color: #ffd36e; }
@@ -601,7 +656,7 @@ onBeforeUnmount(() => {
 .noor--concierge .noor__composer { background: #fff; padding: 14px 20px 18px; }
 @media (min-width: 1100px) {
     html.noor-pushed body { margin-right: 480px; transition: margin-right 0.3s ease; }
-    html.noor-pushed .mw-header { right: 480px; width: auto; }
+    html.noor-pushed .noor--concierge .noor__surface:not(.is-embedded) { top: var(--noor-top, 0px); transition: top 0.2s ease; }
 }
 
 @keyframes noorInUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }

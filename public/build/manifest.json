@@ -1,149 +1,158 @@
 {
-  "_AdBlock-DSrul_nA.js": {
-    "file": "assets/AdBlock-DSrul_nA.js",
+  "_AdBlock-F9d2S118.css": {
+    "file": "assets/AdBlock-F9d2S118.css",
+    "src": "_AdBlock-F9d2S118.css"
+  },
+  "_AdBlock-uHOu8F61.js": {
+    "file": "assets/AdBlock-uHOu8F61.js",
     "name": "AdBlock",
     "imports": [
       "resources/js/app.js",
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
       "assets/AdBlock-F9d2S118.css"
     ]
   },
-  "_AdBlock-F9d2S118.css": {
-    "file": "assets/AdBlock-F9d2S118.css",
-    "src": "_AdBlock-F9d2S118.css"
-  },
-  "_AssignmentModal-DJDWbq0i.js": {
-    "file": "assets/AssignmentModal-DJDWbq0i.js",
+  "_AssignmentModal-C9FIqYJO.js": {
+    "file": "assets/AssignmentModal-C9FIqYJO.js",
     "name": "AssignmentModal",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_CrmModal-ShPiP_53.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_CrmModal-HvBTT_lY.js",
       "resources/js/crm/main.js"
     ]
   },
-  "_BlogDetails-BsobShHF.js": {
-    "file": "assets/BlogDetails-BsobShHF.js",
+  "_BlogDetails-BqkHeBqo.js": {
+    "file": "assets/BlogDetails-BqkHeBqo.js",
     "name": "BlogDetails",
     "isDynamicEntry": true,
     "imports": [
-      "_AdBlock-DSrul_nA.js",
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_AdBlock-uHOu8F61.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js"
     ]
   },
-  "_ChartCanvas-B-fcfVZh.js": {
-    "file": "assets/ChartCanvas-B-fcfVZh.js",
+  "_ChartCanvas-DyfqVeak.js": {
+    "file": "assets/ChartCanvas-DyfqVeak.js",
     "name": "ChartCanvas",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_CompareToggle-8EbZ27_V.js": {
-    "file": "assets/CompareToggle-8EbZ27_V.js",
+  "_CompareToggle-ZmKVdoYj.js": {
+    "file": "assets/CompareToggle-ZmKVdoYj.js",
     "name": "CompareToggle",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js"
     ]
   },
-  "_ContactCard-CwJqXbrI.js": {
-    "file": "assets/ContactCard-CwJqXbrI.js",
+  "_CompareUnlockModal-DSTO1qOk.js": {
+    "file": "assets/CompareUnlockModal-DSTO1qOk.js",
+    "name": "CompareUnlockModal",
+    "imports": [
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "resources/js/app.js",
+      "_useCalculatorLead-D2rjjSfM.js",
+      "_PhoneInput-BGlCRDnQ.js"
+    ],
+    "css": [
+      "assets/calculators-DAGliWL5.css"
+    ]
+  },
+  "_ContactCard-BrpC85X0.js": {
+    "file": "assets/ContactCard-BrpC85X0.js",
     "name": "ContactCard",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_CountUp-wPB3EN-K.js": {
-    "file": "assets/CountUp-wPB3EN-K.js",
+  "_CountUp-qerptLPc.js": {
+    "file": "assets/CountUp-qerptLPc.js",
     "name": "CountUp",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_CrmModal-ShPiP_53.js": {
-    "file": "assets/CrmModal-ShPiP_53.js",
+  "_CrmModal-HvBTT_lY.js": {
+    "file": "assets/CrmModal-HvBTT_lY.js",
     "name": "CrmModal",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_CrmPagination-BqY8Ywf5.js": {
-    "file": "assets/CrmPagination-BqY8Ywf5.js",
+  "_CrmPagination-CmeKFaLI.js": {
+    "file": "assets/CrmPagination-CmeKFaLI.js",
     "name": "CrmPagination",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_EmptyState-BZ1BYfS2.js": {
-    "file": "assets/EmptyState-BZ1BYfS2.js",
+  "_EmptyState-CiZL2VK3.js": {
+    "file": "assets/EmptyState-CiZL2VK3.js",
     "name": "EmptyState",
     "imports": [
-      "_LocationAutocomplete-J6LuKJ_K.js",
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_LocationAutocomplete-BHwkhY16.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js"
     ]
   },
-  "_FollowUpModal-mC5YIqT6.js": {
-    "file": "assets/FollowUpModal-mC5YIqT6.js",
+  "_FollowUpModal-7YgDYO4g.js": {
+    "file": "assets/FollowUpModal-7YgDYO4g.js",
     "name": "FollowUpModal",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmModal-ShPiP_53.js"
+      "_CrmModal-HvBTT_lY.js"
     ]
   },
-  "_ListingPerformance-DuG-boYV.js": {
-    "file": "assets/ListingPerformance-DuG-boYV.js",
+  "_ListingPerformance-3oV6G2vj.js": {
+    "file": "assets/ListingPerformance-3oV6G2vj.js",
     "name": "ListingPerformance",
     "imports": [
       "resources/js/crm/main.js",
       "_sections-BOeHSwYW.js",
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_LocationAutocomplete-COtPsVf2.css": {
-    "file": "assets/LocationAutocomplete-COtPsVf2.css",
-    "src": "_LocationAutocomplete-COtPsVf2.css"
-  },
-  "_LocationAutocomplete-J6LuKJ_K.js": {
-    "file": "assets/LocationAutocomplete-J6LuKJ_K.js",
+  "_LocationAutocomplete-BHwkhY16.js": {
+    "file": "assets/LocationAutocomplete-BHwkhY16.js",
     "name": "LocationAutocomplete",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js"
     ],
     "css": [
       "assets/LocationAutocomplete-COtPsVf2.css"
     ]
   },
+  "_LocationAutocomplete-COtPsVf2.css": {
+    "file": "assets/LocationAutocomplete-COtPsVf2.css",
+    "src": "_LocationAutocomplete-COtPsVf2.css"
+  },
   "_MarkerCluster-hTRphxZi.css": {
     "file": "assets/MarkerCluster-hTRphxZi.css",
     "src": "_MarkerCluster-hTRphxZi.css"
   },
-  "_MarketDemand-B1FJRPLg.css": {
-    "file": "assets/MarketDemand-B1FJRPLg.css",
-    "src": "_MarketDemand-B1FJRPLg.css"
-  },
-  "_MarketDemand-BOmusnXh.js": {
-    "file": "assets/MarketDemand-BOmusnXh.js",
+  "_MarketDemand-CA9ECgxq.js": {
+    "file": "assets/MarketDemand-CA9ECgxq.js",
     "name": "MarketDemand",
     "imports": [
       "resources/js/app.js",
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_MortgageCalculator-CqxNNvc2.js"
+      "_MortgageCalculator-BIYfk3zv.js"
     ],
     "dynamicImports": [
-      "_maplibre-gl-ozpM6Y7D.js",
+      "_maplibre-gl-rr8Iy28i.js",
       "node_modules/@maplibre/maplibre-gl-leaflet/dist/leaflet-maplibre-gl.mjs",
-      "_leaflet-src-Bmiye0lr.js",
-      "_leaflet.markercluster-src-DO_4fZmV.js"
+      "_leaflet-src-CYcZRWwY.js",
+      "_leaflet.markercluster-src-C5aqOFIR.js"
     ],
     "css": [
-      "assets/MarketDemand-B1FJRPLg.css",
+      "assets/MarketDemand-GP0rclJ-.css",
       "assets/MarkerCluster-hTRphxZi.css",
       "assets/calculators-DAGliWL5.css"
     ],
@@ -153,34 +162,34 @@
       "assets/marker-icon-hN30_KVU.png"
     ]
   },
-  "_MortgageCalculator-CqxNNvc2.js": {
-    "file": "assets/MortgageCalculator-CqxNNvc2.js",
+  "_MarketDemand-GP0rclJ-.css": {
+    "file": "assets/MarketDemand-GP0rclJ-.css",
+    "src": "_MarketDemand-GP0rclJ-.css"
+  },
+  "_MortgageCalculator-BIYfk3zv.js": {
+    "file": "assets/MortgageCalculator-BIYfk3zv.js",
     "name": "MortgageCalculator",
     "imports": [
       "resources/js/app.js",
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ],
     "css": [
       "assets/calculators-DAGliWL5.css"
     ]
   },
-  "_PasswordField-Dt6zglrC.js": {
-    "file": "assets/PasswordField-Dt6zglrC.js",
+  "_PasswordField-BfnjQh8y.js": {
+    "file": "assets/PasswordField-BfnjQh8y.js",
     "name": "PasswordField",
     "imports": [
       "_useReducedMotion-Ct93YsFB.js",
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_PhoneInput-CAeP5M3I.css": {
-    "file": "assets/PhoneInput-CAeP5M3I.css",
-    "src": "_PhoneInput-CAeP5M3I.css"
-  },
-  "_PhoneInput-DKo5osUC.js": {
-    "file": "assets/PhoneInput-DKo5osUC.js",
+  "_PhoneInput-BGlCRDnQ.js": {
+    "file": "assets/PhoneInput-BGlCRDnQ.js",
     "name": "PhoneInput",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ],
     "css": [
       "assets/PhoneInput-CAeP5M3I.css"
@@ -192,100 +201,104 @@
       "assets/globe@2x-CEs4Xftd.webp"
     ]
   },
-  "_PlanLockedCard-D6FpU3wy.js": {
-    "file": "assets/PlanLockedCard-D6FpU3wy.js",
+  "_PhoneInput-CAeP5M3I.css": {
+    "file": "assets/PhoneInput-CAeP5M3I.css",
+    "src": "_PhoneInput-CAeP5M3I.css"
+  },
+  "_PlanLockedCard-Cg87LjEV.js": {
+    "file": "assets/PlanLockedCard-Cg87LjEV.js",
     "name": "PlanLockedCard",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_ProfileRequestForm-BXD1S-pT.js": {
-    "file": "assets/ProfileRequestForm-BXD1S-pT.js",
+  "_ProfileRequestForm-BYCOmRS3.js": {
+    "file": "assets/ProfileRequestForm-BYCOmRS3.js",
     "name": "ProfileRequestForm",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
-  "_RemoteSelect-1x5ipqyG.js": {
-    "file": "assets/RemoteSelect-1x5ipqyG.js",
+  "_RemoteSelect-B5FuCn14.js": {
+    "file": "assets/RemoteSelect-B5FuCn14.js",
     "name": "RemoteSelect",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js"
     ]
   },
-  "_SelectionBar-DCbQTZyb.js": {
-    "file": "assets/SelectionBar-DCbQTZyb.js",
+  "_SelectionBar-B4tymuEt.js": {
+    "file": "assets/SelectionBar-B4tymuEt.js",
     "name": "SelectionBar",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_TagMultiSelect-tgup9qKD.js": {
-    "file": "assets/TagMultiSelect-tgup9qKD.js",
+  "_TagMultiSelect-DQFCtctv.js": {
+    "file": "assets/TagMultiSelect-DQFCtctv.js",
     "name": "TagMultiSelect",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js"
     ]
   },
-  "_TransferModal-BW8i6xsC.js": {
-    "file": "assets/TransferModal-BW8i6xsC.js",
+  "_TransferModal-IKq9xSV0.js": {
+    "file": "assets/TransferModal-IKq9xSV0.js",
     "name": "TransferModal",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmModal-ShPiP_53.js"
+      "_CrmModal-HvBTT_lY.js"
     ]
   },
-  "_UsageChips-ByBawY2-.js": {
-    "file": "assets/UsageChips-ByBawY2-.js",
+  "_UsageChips-CiGPabEs.js": {
+    "file": "assets/UsageChips-CiGPabEs.js",
     "name": "UsageChips",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmModal-ShPiP_53.js"
+      "_CrmModal-HvBTT_lY.js"
     ]
   },
-  "_VisitorInsightsPanel-DWdDx8oD.js": {
-    "file": "assets/VisitorInsightsPanel-DWdDx8oD.js",
+  "_VisitorInsightsPanel-CcIyzsKo.js": {
+    "file": "assets/VisitorInsightsPanel-CcIyzsKo.js",
     "name": "VisitorInsightsPanel",
     "imports": [
       "resources/js/crm/main.js",
-      "_useVoiceRecorder-CaojZLBG.js"
-    ]
-  },
-  "_WalkthroughPlayer-6qdWfqDX.js": {
-    "file": "assets/WalkthroughPlayer-6qdWfqDX.js",
-    "name": "WalkthroughPlayer",
-    "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "__plugin-vue_export-helper-DlAUqK2U.js"
-    ],
-    "css": [
-      "assets/WalkthroughPlayer-C5ENPzXn.css"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
   "_WalkthroughPlayer-C5ENPzXn.css": {
     "file": "assets/WalkthroughPlayer-C5ENPzXn.css",
     "src": "_WalkthroughPlayer-C5ENPzXn.css"
   },
-  "_WithAdSidebar-CyYotk6V.css": {
-    "file": "assets/WithAdSidebar-CyYotk6V.css",
-    "src": "_WithAdSidebar-CyYotk6V.css"
+  "_WalkthroughPlayer-DgG3TC5X.js": {
+    "file": "assets/WalkthroughPlayer-DgG3TC5X.js",
+    "name": "WalkthroughPlayer",
+    "imports": [
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js"
+    ],
+    "css": [
+      "assets/WalkthroughPlayer-C5ENPzXn.css"
+    ]
   },
-  "_WithAdSidebar-scD0tJVE.js": {
-    "file": "assets/WithAdSidebar-scD0tJVE.js",
+  "_WithAdSidebar-BYEdxIie.js": {
+    "file": "assets/WithAdSidebar-BYEdxIie.js",
     "name": "WithAdSidebar",
     "imports": [
-      "_AdBlock-DSrul_nA.js",
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_AdBlock-uHOu8F61.js",
+      "_useVoiceRecorder-BJUAPVuU.js"
     ],
     "css": [
       "assets/WithAdSidebar-CyYotk6V.css"
     ]
+  },
+  "_WithAdSidebar-CyYotk6V.css": {
+    "file": "assets/WithAdSidebar-CyYotk6V.css",
+    "src": "_WithAdSidebar-CyYotk6V.css"
   },
   "__plugin-vue_export-helper-DlAUqK2U.js": {
     "file": "assets/_plugin-vue_export-helper-DlAUqK2U.js",
@@ -299,17 +312,17 @@
     "file": "assets/calculators-DAGliWL5.css",
     "src": "_calculators-DAGliWL5.css"
   },
-  "_cancelAd-zy_d9QhM.js": {
-    "file": "assets/cancelAd-zy_d9QhM.js",
+  "_cancelAd-BUHGbs6M.js": {
+    "file": "assets/cancelAd-BUHGbs6M.js",
     "name": "cancelAd",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmModal-ShPiP_53.js"
+      "_CrmModal-HvBTT_lY.js"
     ]
   },
-  "_download-CE23hCJz.js": {
-    "file": "assets/download-CE23hCJz.js",
+  "_download-UAHP7ksA.js": {
+    "file": "assets/download-UAHP7ksA.js",
     "name": "download",
     "imports": [
       "resources/js/crm/main.js"
@@ -319,32 +332,32 @@
     "file": "assets/insights-BxaG5ulR.js",
     "name": "insights"
   },
-  "_leaflet-src-Bmiye0lr.js": {
-    "file": "assets/leaflet-src-Bmiye0lr.js",
+  "_leaflet-src-CYcZRWwY.js": {
+    "file": "assets/leaflet-src-CYcZRWwY.js",
     "name": "leaflet-src",
     "isDynamicEntry": true,
     "imports": [
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
-  "_leaflet.markercluster-src-DO_4fZmV.js": {
-    "file": "assets/leaflet.markercluster-src-DO_4fZmV.js",
+  "_leaflet.markercluster-src-C5aqOFIR.js": {
+    "file": "assets/leaflet.markercluster-src-C5aqOFIR.js",
     "name": "leaflet.markercluster-src",
     "isDynamicEntry": true,
     "imports": [
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "_loadScript-CslRHk_E.js": {
     "file": "assets/loadScript-CslRHk_E.js",
     "name": "loadScript"
   },
-  "_maplibre-gl-ozpM6Y7D.js": {
-    "file": "assets/maplibre-gl-ozpM6Y7D.js",
+  "_maplibre-gl-rr8Iy28i.js": {
+    "file": "assets/maplibre-gl-rr8Iy28i.js",
     "name": "maplibre-gl",
     "isDynamicEntry": true,
     "imports": [
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "_placements-BCeo6bAP.js": {
@@ -359,28 +372,28 @@
     "file": "assets/sections-BOeHSwYW.js",
     "name": "sections"
   },
-  "_useAuthPageTransition-BuOFhf-K.js": {
-    "file": "assets/useAuthPageTransition-BuOFhf-K.js",
+  "_useAuthPageTransition-qF2x5EPY.js": {
+    "file": "assets/useAuthPageTransition-qF2x5EPY.js",
     "name": "useAuthPageTransition",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "_useReducedMotion-Ct93YsFB.js"
     ]
   },
-  "_useCalculatorLead-BX_TY4Up.js": {
-    "file": "assets/useCalculatorLead-BX_TY4Up.js",
+  "_useCalculatorLead-D2rjjSfM.js": {
+    "file": "assets/useCalculatorLead-D2rjjSfM.js",
     "name": "useCalculatorLead",
     "imports": [
       "resources/js/app.js",
-      "_PhoneInput-DKo5osUC.js",
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_PhoneInput-BGlCRDnQ.js",
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_useCareers-BhxePwho.js": {
-    "file": "assets/useCareers-BhxePwho.js",
+  "_useCareers-BShAbym0.js": {
+    "file": "assets/useCareers-BShAbym0.js",
     "name": "useCareers",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js"
     ]
   },
@@ -388,79 +401,79 @@
     "file": "assets/useFormErrors-BmqRcz0v.js",
     "name": "useFormErrors"
   },
-  "_useLeadImport-Dyg6DJ_-.js": {
-    "file": "assets/useLeadImport-Dyg6DJ_-.js",
+  "_useLeadImport-CCfyCYYA.js": {
+    "file": "assets/useLeadImport-CCfyCYYA.js",
     "name": "useLeadImport",
     "imports": [
       "resources/js/crm/main.js",
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_useMarketInsights-D49bCblQ.js": {
-    "file": "assets/useMarketInsights-D49bCblQ.js",
+  "_useMarketInsights-ClQP8KGp.js": {
+    "file": "assets/useMarketInsights-ClQP8KGp.js",
     "name": "useMarketInsights",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js"
     ]
   },
-  "_usePageWindow-pG-y1l3s.js": {
-    "file": "assets/usePageWindow-pG-y1l3s.js",
+  "_usePageWindow-Vkgo9Qg_.js": {
+    "file": "assets/usePageWindow-Vkgo9Qg_.js",
     "name": "usePageWindow",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_usePasswordAnimations-CTYJ1CQh.js": {
-    "file": "assets/usePasswordAnimations-CTYJ1CQh.js",
+  "_usePasswordAnimations-BDexAzOq.js": {
+    "file": "assets/usePasswordAnimations-BDexAzOq.js",
     "name": "usePasswordAnimations",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "_useReducedMotion-Ct93YsFB.js"
     ]
   },
-  "_usePropertyDetail-GX4xHN8z.js": {
-    "file": "assets/usePropertyDetail-GX4xHN8z.js",
+  "_usePropertyDetail-DZCnos9M.js": {
+    "file": "assets/usePropertyDetail-DZCnos9M.js",
     "name": "usePropertyDetail",
     "imports": [
       "resources/js/app.js",
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_usePropertyImport-TbnkhIZV.js": {
-    "file": "assets/usePropertyImport-TbnkhIZV.js",
+  "_usePropertyImport-CGeHODiN.js": {
+    "file": "assets/usePropertyImport-CGeHODiN.js",
     "name": "usePropertyImport",
     "imports": [
-      "_useLeadImport-Dyg6DJ_-.js",
+      "_useLeadImport-CCfyCYYA.js",
       "resources/js/crm/main.js",
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
   "_useReducedMotion-Ct93YsFB.js": {
     "file": "assets/useReducedMotion-Ct93YsFB.js",
     "name": "useReducedMotion"
   },
-  "_useTwoFactorFlow-Br_W2qdE.js": {
-    "file": "assets/useTwoFactorFlow-Br_W2qdE.js",
+  "_useTwoFactorFlow-vXacVh60.js": {
+    "file": "assets/useTwoFactorFlow-vXacVh60.js",
     "name": "useTwoFactorFlow",
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
-  "_useVoiceRecorder-CaojZLBG.js": {
-    "file": "assets/useVoiceRecorder-CaojZLBG.js",
+  "_useVoiceRecorder-BJUAPVuU.js": {
+    "file": "assets/useVoiceRecorder-BJUAPVuU.js",
     "name": "useVoiceRecorder"
   },
   "node_modules/@maplibre/maplibre-gl-leaflet/dist/leaflet-maplibre-gl.mjs": {
-    "file": "assets/leaflet-maplibre-gl-DAVn6usv.js",
+    "file": "assets/leaflet-maplibre-gl-BZdxLdGU.js",
     "name": "leaflet-maplibre-gl",
     "src": "node_modules/@maplibre/maplibre-gl-leaflet/dist/leaflet-maplibre-gl.mjs",
     "isDynamicEntry": true,
     "imports": [
-      "_leaflet-src-Bmiye0lr.js",
-      "_maplibre-gl-ozpM6Y7D.js",
-      "_PhoneInput-DKo5osUC.js",
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_leaflet-src-CYcZRWwY.js",
+      "_maplibre-gl-rr8Iy28i.js",
+      "_PhoneInput-BGlCRDnQ.js",
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
   "node_modules/intl-tel-input/build/img/flags.webp": {
@@ -496,7 +509,7 @@
     "src": "node_modules/maplibre-gl/dist/maplibre-gl.css"
   },
   "resources/css/app.css": {
-    "file": "assets/app-Qvu-3svy.css",
+    "file": "assets/app-w0I8Ip0W.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -505,13 +518,13 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-DJXNAcE8.js",
+    "file": "assets/app-CpQeDfC1.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_PhoneInput-BGlCRDnQ.js"
     ],
     "dynamicImports": [
       "resources/js/pages/Home.vue",
@@ -523,7 +536,7 @@
       "resources/js/pages/Agencies.vue",
       "resources/js/pages/AgencyDetails.vue",
       "resources/js/pages/Blogs.vue",
-      "_BlogDetails-BsobShHF.js",
+      "_BlogDetails-BqkHeBqo.js",
       "resources/js/pages/MarketInsights.vue",
       "resources/js/pages/MarketInsightDetails.vue",
       "resources/js/pages/Careers.vue",
@@ -549,6 +562,7 @@
       "resources/js/pages/PropertyDetailsOld.vue",
       "resources/js/pages/PropertyWalkthrough.vue",
       "resources/js/pages/Compare.vue",
+      "resources/js/pages/CrossBorderCompare.vue",
       "resources/js/pages/LegalPage.vue",
       "resources/js/pages/LegalPage.vue",
       "resources/js/pages/LegalPage.vue",
@@ -557,25 +571,25 @@
       "resources/js/pages/LandingOrNotFound.vue"
     ],
     "css": [
-      "assets/app-B0-zIkrs.css"
+      "assets/app-Syjiak0x.css"
     ]
   },
   "resources/js/components/PropertyMap.vue": {
-    "file": "assets/PropertyMap-Clo6Fgrr.js",
+    "file": "assets/PropertyMap-E9pWciNP.js",
     "name": "PropertyMap",
     "src": "resources/js/components/PropertyMap.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ],
     "dynamicImports": [
-      "_maplibre-gl-ozpM6Y7D.js",
+      "_maplibre-gl-rr8Iy28i.js",
       "node_modules/@maplibre/maplibre-gl-leaflet/dist/leaflet-maplibre-gl.mjs",
-      "_leaflet-src-Bmiye0lr.js",
-      "_leaflet.markercluster-src-DO_4fZmV.js"
+      "_leaflet-src-CYcZRWwY.js",
+      "_leaflet.markercluster-src-C5aqOFIR.js"
     ],
     "css": [
       "assets/PropertyMap-BckM5M1d.css",
@@ -588,12 +602,12 @@
     ]
   },
   "resources/js/crm/main.js": {
-    "file": "assets/main-5BYSbIKc.js",
+    "file": "assets/main-CxWu_jpG.js",
     "name": "main",
     "src": "resources/js/crm/main.js",
     "isEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "dynamicImports": [
@@ -660,406 +674,406 @@
     ]
   },
   "resources/js/crm/pages/NotFound.vue": {
-    "file": "assets/NotFound-C8mdOPvs.js",
+    "file": "assets/NotFound-B35i0ihQ.js",
     "name": "NotFound",
     "src": "resources/js/crm/pages/NotFound.vue",
     "isDynamicEntry": true,
     "imports": [
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_useVoiceRecorder-CaojZLBG.js"
+      "_useVoiceRecorder-BJUAPVuU.js"
     ]
   },
   "resources/js/crm/pages/account/PlanCheckout.vue": {
-    "file": "assets/PlanCheckout-CvfDdn3o.js",
+    "file": "assets/PlanCheckout-DVcD_D57.js",
     "name": "PlanCheckout",
     "src": "resources/js/crm/pages/account/PlanCheckout.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
       "_loadScript-CslRHk_E.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/account/PlanInvoice.vue": {
-    "file": "assets/PlanInvoice-CwsIWSLX.js",
+    "file": "assets/PlanInvoice-DqBnEXlk.js",
     "name": "PlanInvoice",
     "src": "resources/js/crm/pages/account/PlanInvoice.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/crm/main.js",
-      "_download-CE23hCJz.js",
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_download-UAHP7ksA.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/account/PlanPayments.vue": {
-    "file": "assets/PlanPayments-DXiS-b3i.js",
+    "file": "assets/PlanPayments-Q_rMrqX1.js",
     "name": "PlanPayments",
     "src": "resources/js/crm/pages/account/PlanPayments.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/crm/main.js",
-      "_download-CE23hCJz.js",
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_download-UAHP7ksA.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/account/PlansIndex.vue": {
-    "file": "assets/PlansIndex-Ch3H9Zod.js",
+    "file": "assets/PlansIndex-p9IVy3vv.js",
     "name": "PlansIndex",
     "src": "resources/js/crm/pages/account/PlansIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmModal-ShPiP_53.js",
+      "_CrmModal-HvBTT_lY.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/account/ProfileIndex.vue": {
-    "file": "assets/ProfileIndex-B3eSZHnZ.js",
+    "file": "assets/ProfileIndex-DynVmRJb.js",
     "name": "ProfileIndex",
     "src": "resources/js/crm/pages/account/ProfileIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmModal-ShPiP_53.js",
-      "_download-CE23hCJz.js",
-      "_PhoneInput-DKo5osUC.js",
+      "_CrmModal-HvBTT_lY.js",
+      "_download-UAHP7ksA.js",
+      "_PhoneInput-BGlCRDnQ.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/account/SecurityIndex.vue": {
-    "file": "assets/SecurityIndex-_-1es5h7.js",
+    "file": "assets/SecurityIndex-2JGcagHC.js",
     "name": "SecurityIndex",
     "src": "resources/js/crm/pages/account/SecurityIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmModal-ShPiP_53.js",
-      "_useTwoFactorFlow-Br_W2qdE.js",
+      "_CrmModal-HvBTT_lY.js",
+      "_useTwoFactorFlow-vXacVh60.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/account/TwoFactorSetup.vue": {
-    "file": "assets/TwoFactorSetup-D7dHOa_4.js",
+    "file": "assets/TwoFactorSetup-D7IkL3cQ.js",
     "name": "TwoFactorSetup",
     "src": "resources/js/crm/pages/account/TwoFactorSetup.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_useTwoFactorFlow-Br_W2qdE.js",
+      "_useTwoFactorFlow-vXacVh60.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/ads/AdFormPage.vue": {
-    "file": "assets/AdFormPage-wmb_SKTV.js",
+    "file": "assets/AdFormPage-7698LIEb.js",
     "name": "AdFormPage",
     "src": "resources/js/crm/pages/ads/AdFormPage.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/crm/main.js",
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_PlanLockedCard-D6FpU3wy.js",
-      "_RemoteSelect-1x5ipqyG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_PlanLockedCard-Cg87LjEV.js",
+      "_RemoteSelect-B5FuCn14.js",
       "_adFormat-ay6FZdMy.js",
       "_placements-BCeo6bAP.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/ads/AdShow.vue": {
-    "file": "assets/AdShow-BXn3iVZe.js",
+    "file": "assets/AdShow-Cf88O__j.js",
     "name": "AdShow",
     "src": "resources/js/crm/pages/ads/AdShow.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/crm/main.js",
-      "_ChartCanvas-B-fcfVZh.js",
-      "_CountUp-wPB3EN-K.js",
+      "_ChartCanvas-DyfqVeak.js",
+      "_CountUp-qerptLPc.js",
       "_adFormat-ay6FZdMy.js",
-      "_cancelAd-zy_d9QhM.js",
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_cancelAd-BUHGbs6M.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_CrmModal-ShPiP_53.js"
+      "_CrmModal-HvBTT_lY.js"
     ]
   },
   "resources/js/crm/pages/ads/AdsPage.vue": {
-    "file": "assets/AdsPage-BqERvhrT.js",
+    "file": "assets/AdsPage-ByCkM5u2.js",
     "name": "AdsPage",
     "src": "resources/js/crm/pages/ads/AdsPage.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/crm/main.js",
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_CrmPagination-BqY8Ywf5.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_CrmPagination-CmeKFaLI.js",
       "_placements-BCeo6bAP.js",
-      "_cancelAd-zy_d9QhM.js",
+      "_cancelAd-BUHGbs6M.js",
       "_adFormat-ay6FZdMy.js",
-      "_PlanLockedCard-D6FpU3wy.js",
+      "_PlanLockedCard-Cg87LjEV.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_CrmModal-ShPiP_53.js"
+      "_CrmModal-HvBTT_lY.js"
     ]
   },
   "resources/js/crm/pages/agent-insights/AgentInsightsIndex.vue": {
-    "file": "assets/AgentInsightsIndex-CnAUHNyP.js",
+    "file": "assets/AgentInsightsIndex-CeX8pyQW.js",
     "name": "AgentInsightsIndex",
     "src": "resources/js/crm/pages/agent-insights/AgentInsightsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
-      "_PlanLockedCard-D6FpU3wy.js",
+      "_CrmPagination-CmeKFaLI.js",
+      "_PlanLockedCard-Cg87LjEV.js",
       "_planLocked-Bod3AwoC.js",
       "_insights-BxaG5ulR.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/agent-insights/AgentInsightsShow.vue": {
-    "file": "assets/AgentInsightsShow-Dn9_DmSS.js",
+    "file": "assets/AgentInsightsShow-BWtGIJ5K.js",
     "name": "AgentInsightsShow",
     "src": "resources/js/crm/pages/agent-insights/AgentInsightsShow.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
-      "_PlanLockedCard-D6FpU3wy.js",
+      "_CrmPagination-CmeKFaLI.js",
+      "_PlanLockedCard-Cg87LjEV.js",
       "_planLocked-Bod3AwoC.js",
       "_insights-BxaG5ulR.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/agents/AgentCreate.vue": {
-    "file": "assets/AgentCreate-DPRoDdru.js",
+    "file": "assets/AgentCreate-CANl1h6_.js",
     "name": "AgentCreate",
     "src": "resources/js/crm/pages/agents/AgentCreate.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/agents/AgentShow.vue": {
-    "file": "assets/AgentShow-BFIokcVW.js",
+    "file": "assets/AgentShow-DaDsTSE1.js",
     "name": "AgentShow",
     "src": "resources/js/crm/pages/agents/AgentShow.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
+      "_CrmPagination-CmeKFaLI.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/agents/AgentsIndex.vue": {
-    "file": "assets/AgentsIndex-BnlL_VNS.js",
+    "file": "assets/AgentsIndex-Cb-H2Jh_.js",
     "name": "AgentsIndex",
     "src": "resources/js/crm/pages/agents/AgentsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
-      "_AssignmentModal-DJDWbq0i.js",
+      "_CrmPagination-CmeKFaLI.js",
+      "_AssignmentModal-C9FIqYJO.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_CrmModal-ShPiP_53.js"
+      "_CrmModal-HvBTT_lY.js"
     ]
   },
   "resources/js/crm/pages/contact/ContactIndex.vue": {
-    "file": "assets/ContactIndex-u8XQhWfs.js",
+    "file": "assets/ContactIndex-D4oQT4Go.js",
     "name": "ContactIndex",
     "src": "resources/js/crm/pages/contact/ContactIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
-      "_ContactCard-CwJqXbrI.js",
+      "_CrmPagination-CmeKFaLI.js",
+      "_ContactCard-BrpC85X0.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/contact/TicketCreate.vue": {
-    "file": "assets/TicketCreate-BPBKpJDz.js",
+    "file": "assets/TicketCreate-BSysy8RW.js",
     "name": "TicketCreate",
     "src": "resources/js/crm/pages/contact/TicketCreate.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_ContactCard-CwJqXbrI.js",
+      "_ContactCard-BrpC85X0.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/contact/TicketShow.vue": {
-    "file": "assets/TicketShow-D0Mlwzlp.js",
+    "file": "assets/TicketShow-C6DPy-0L.js",
     "name": "TicketShow",
     "src": "resources/js/crm/pages/contact/TicketShow.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_download-CE23hCJz.js",
+      "_download-UAHP7ksA.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/credits/CreditsIndex.vue": {
-    "file": "assets/CreditsIndex-J0O3aZa7.js",
+    "file": "assets/CreditsIndex-BVw1_jYR.js",
     "name": "CreditsIndex",
     "src": "resources/js/crm/pages/credits/CreditsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
-      "_download-CE23hCJz.js",
-      "_CrmModal-ShPiP_53.js",
+      "_CrmPagination-CmeKFaLI.js",
+      "_download-UAHP7ksA.js",
+      "_CrmModal-HvBTT_lY.js",
       "_loadScript-CslRHk_E.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/dashboard/DashboardIndex.vue": {
-    "file": "assets/DashboardIndex-DkYjmQMS.js",
+    "file": "assets/DashboardIndex-DK05qZIw.js",
     "name": "DashboardIndex",
     "src": "resources/js/crm/pages/dashboard/DashboardIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_ChartCanvas-B-fcfVZh.js",
-      "_CountUp-wPB3EN-K.js",
+      "_ChartCanvas-DyfqVeak.js",
+      "_CountUp-qerptLPc.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/help-desk/HelpDeskIndex.vue": {
-    "file": "assets/HelpDeskIndex-DhEjh2OE.js",
+    "file": "assets/HelpDeskIndex-BKXArUjN.js",
     "name": "HelpDeskIndex",
     "src": "resources/js/crm/pages/help-desk/HelpDeskIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/integrations/FacebookIntegration.vue": {
-    "file": "assets/FacebookIntegration-BOTs5rmf.js",
+    "file": "assets/FacebookIntegration-ebA0JPBu.js",
     "name": "FacebookIntegration",
     "src": "resources/js/crm/pages/integrations/FacebookIntegration.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_PlanLockedCard-D6FpU3wy.js",
+      "_PlanLockedCard-Cg87LjEV.js",
       "_planLocked-Bod3AwoC.js",
-      "_CrmPagination-BqY8Ywf5.js",
-      "_RemoteSelect-1x5ipqyG.js",
+      "_CrmPagination-CmeKFaLI.js",
+      "_RemoteSelect-B5FuCn14.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/integrations/IntegrationsIndex.vue": {
-    "file": "assets/IntegrationsIndex-DK0xzG6Q.js",
+    "file": "assets/IntegrationsIndex-1N8tJEsx.js",
     "name": "IntegrationsIndex",
     "src": "resources/js/crm/pages/integrations/IntegrationsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/crm/main.js",
-      "_PlanLockedCard-D6FpU3wy.js",
+      "_PlanLockedCard-Cg87LjEV.js",
       "_planLocked-Bod3AwoC.js",
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/integrations/PropertyFinderIntegration.vue": {
-    "file": "assets/PropertyFinderIntegration-B76JCxgg.js",
+    "file": "assets/PropertyFinderIntegration-CA0bYBuQ.js",
     "name": "PropertyFinderIntegration",
     "src": "resources/js/crm/pages/integrations/PropertyFinderIntegration.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_PlanLockedCard-D6FpU3wy.js",
+      "_PlanLockedCard-Cg87LjEV.js",
       "_planLocked-Bod3AwoC.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/integrations/PropertyFinderReview.vue": {
-    "file": "assets/PropertyFinderReview-CkFxXuIG.js",
+    "file": "assets/PropertyFinderReview-CPUnstOE.js",
     "name": "PropertyFinderReview",
     "src": "resources/js/crm/pages/integrations/PropertyFinderReview.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
+      "_CrmPagination-CmeKFaLI.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/lead-insights/LeadInsightsIndex.vue": {
-    "file": "assets/LeadInsightsIndex-CpcCNG09.js",
+    "file": "assets/LeadInsightsIndex-CjmNLIts.js",
     "name": "LeadInsightsIndex",
     "src": "resources/js/crm/pages/lead-insights/LeadInsightsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_PlanLockedCard-D6FpU3wy.js",
+      "_PlanLockedCard-Cg87LjEV.js",
       "_planLocked-Bod3AwoC.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/leads/FollowUpsIndex.vue": {
-    "file": "assets/FollowUpsIndex-C91fBCzT.js",
+    "file": "assets/FollowUpsIndex-CpFbcgEc.js",
     "name": "FollowUpsIndex",
     "src": "resources/js/crm/pages/leads/FollowUpsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
-      "_FollowUpModal-mC5YIqT6.js",
+      "_CrmPagination-CmeKFaLI.js",
+      "_FollowUpModal-7YgDYO4g.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_CrmModal-ShPiP_53.js"
+      "_CrmModal-HvBTT_lY.js"
     ]
   },
   "resources/js/crm/pages/leads/LeadShow.vue": {
-    "file": "assets/LeadShow-DPAF6GK_.js",
+    "file": "assets/LeadShow-CfkGj8i7.js",
     "name": "LeadShow",
     "src": "resources/js/crm/pages/leads/LeadShow.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_RemoteSelect-1x5ipqyG.js",
-      "_TagMultiSelect-tgup9qKD.js",
-      "_VisitorInsightsPanel-DWdDx8oD.js",
-      "_PhoneInput-DKo5osUC.js",
-      "_FollowUpModal-mC5YIqT6.js",
+      "_RemoteSelect-B5FuCn14.js",
+      "_TagMultiSelect-DQFCtctv.js",
+      "_VisitorInsightsPanel-CcIyzsKo.js",
+      "_PhoneInput-BGlCRDnQ.js",
+      "_FollowUpModal-7YgDYO4g.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_CrmModal-ShPiP_53.js"
+      "_CrmModal-HvBTT_lY.js"
     ]
   },
   "resources/js/crm/pages/leads/LeadsIndex.vue": {
-    "file": "assets/LeadsIndex-iK9d5wHf.js",
+    "file": "assets/LeadsIndex-DC-f_QjT.js",
     "name": "LeadsIndex",
     "src": "resources/js/crm/pages/leads/LeadsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_RemoteSelect-1x5ipqyG.js",
-      "_SelectionBar-DCbQTZyb.js",
-      "_CrmModal-ShPiP_53.js",
-      "_TagMultiSelect-tgup9qKD.js",
-      "_PhoneInput-DKo5osUC.js",
-      "_useLeadImport-Dyg6DJ_-.js",
-      "_download-CE23hCJz.js",
-      "_AssignmentModal-DJDWbq0i.js",
+      "_RemoteSelect-B5FuCn14.js",
+      "_SelectionBar-B4tymuEt.js",
+      "_CrmModal-HvBTT_lY.js",
+      "_TagMultiSelect-DQFCtctv.js",
+      "_PhoneInput-BGlCRDnQ.js",
+      "_useLeadImport-CCfyCYYA.js",
+      "_download-UAHP7ksA.js",
+      "_AssignmentModal-C9FIqYJO.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
@@ -1067,90 +1081,90 @@
     ]
   },
   "resources/js/crm/pages/leads/LeadsTrashed.vue": {
-    "file": "assets/LeadsTrashed-wwppFjnM.js",
+    "file": "assets/LeadsTrashed-CyAldOca.js",
     "name": "LeadsTrashed",
     "src": "resources/js/crm/pages/leads/LeadsTrashed.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/crm/main.js",
-      "_SelectionBar-DCbQTZyb.js",
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_SelectionBar-B4tymuEt.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/listing-permits/ListingPermitShow.vue": {
-    "file": "assets/ListingPermitShow-DW7Pw8v2.js",
+    "file": "assets/ListingPermitShow-Dl2hW5MO.js",
     "name": "ListingPermitShow",
     "src": "resources/js/crm/pages/listing-permits/ListingPermitShow.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmModal-ShPiP_53.js",
+      "_CrmModal-HvBTT_lY.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/listing-permits/ListingPermitsIndex.vue": {
-    "file": "assets/ListingPermitsIndex-DWf2yZ4S.js",
+    "file": "assets/ListingPermitsIndex-Ccc6x5-W.js",
     "name": "ListingPermitsIndex",
     "src": "resources/js/crm/pages/listing-permits/ListingPermitsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
+      "_CrmPagination-CmeKFaLI.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/listing-review/ListingReviewIndex.vue": {
-    "file": "assets/ListingReviewIndex-C_GgGbN3.js",
+    "file": "assets/ListingReviewIndex-qXnXGv7A.js",
     "name": "ListingReviewIndex",
     "src": "resources/js/crm/pages/listing-review/ListingReviewIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
+      "_CrmPagination-CmeKFaLI.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/listing-review/ListingReviewShow.vue": {
-    "file": "assets/ListingReviewShow-_qfvsRci.js",
+    "file": "assets/ListingReviewShow-CPrQ1zY7.js",
     "name": "ListingReviewShow",
     "src": "resources/js/crm/pages/listing-review/ListingReviewShow.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmModal-ShPiP_53.js",
+      "_CrmModal-HvBTT_lY.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/listing-settings/WatermarkSettings.vue": {
-    "file": "assets/WatermarkSettings-C28KF0Np.js",
+    "file": "assets/WatermarkSettings-CLxiQJTE.js",
     "name": "WatermarkSettings",
     "src": "resources/js/crm/pages/listing-settings/WatermarkSettings.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
-      "_PlanLockedCard-D6FpU3wy.js",
+      "_CrmPagination-CmeKFaLI.js",
+      "_PlanLockedCard-Cg87LjEV.js",
       "_planLocked-Bod3AwoC.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/market-demand/MarketDemandIndex.vue": {
-    "file": "assets/MarketDemandIndex-evl45Jnv.js",
+    "file": "assets/MarketDemandIndex-Bx5M8Eax.js",
     "name": "MarketDemandIndex",
     "src": "resources/js/crm/pages/market-demand/MarketDemandIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_ChartCanvas-B-fcfVZh.js",
-      "_PlanLockedCard-D6FpU3wy.js",
-      "_RemoteSelect-1x5ipqyG.js",
+      "_ChartCanvas-DyfqVeak.js",
+      "_PlanLockedCard-Cg87LjEV.js",
+      "_RemoteSelect-B5FuCn14.js",
       "_planLocked-Bod3AwoC.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
@@ -1159,108 +1173,108 @@
     ]
   },
   "resources/js/crm/pages/marketing/MarketingIndex.vue": {
-    "file": "assets/MarketingIndex-hS2WxF97.js",
+    "file": "assets/MarketingIndex-B-YDcRj0.js",
     "name": "MarketingIndex",
     "src": "resources/js/crm/pages/marketing/MarketingIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/master/MasterIndex.vue": {
-    "file": "assets/MasterIndex-GGDs8W-w.js",
+    "file": "assets/MasterIndex-Dk-zieLg.js",
     "name": "MasterIndex",
     "src": "resources/js/crm/pages/master/MasterIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_CrmModal-ShPiP_53.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_CrmModal-HvBTT_lY.js",
       "resources/js/crm/main.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/master/PropertyOptionsIndex.vue": {
-    "file": "assets/PropertyOptionsIndex-Boz2kmSN.js",
+    "file": "assets/PropertyOptionsIndex-C0MRtdTS.js",
     "name": "PropertyOptionsIndex",
     "src": "resources/js/crm/pages/master/PropertyOptionsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmModal-ShPiP_53.js",
+      "_CrmModal-HvBTT_lY.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/nearby-places/NearbyPlaceForm.vue": {
-    "file": "assets/NearbyPlaceForm-DVzQjmTv.js",
+    "file": "assets/NearbyPlaceForm-BqPZEyp6.js",
     "name": "NearbyPlaceForm",
     "src": "resources/js/crm/pages/nearby-places/NearbyPlaceForm.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/nearby-places/NearbyPlacesIndex.vue": {
-    "file": "assets/NearbyPlacesIndex-Ce3Tbgf2.js",
+    "file": "assets/NearbyPlacesIndex-DVHMQomZ.js",
     "name": "NearbyPlacesIndex",
     "src": "resources/js/crm/pages/nearby-places/NearbyPlacesIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
+      "_CrmPagination-CmeKFaLI.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/premium/PremiumIndex.vue": {
-    "file": "assets/PremiumIndex-DrpUmxIx.js",
+    "file": "assets/PremiumIndex-Cc0KVDU_.js",
     "name": "PremiumIndex",
     "src": "resources/js/crm/pages/premium/PremiumIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
-      "_UsageChips-ByBawY2-.js",
+      "_CrmPagination-CmeKFaLI.js",
+      "_UsageChips-CiGPabEs.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_CrmModal-ShPiP_53.js"
+      "_CrmModal-HvBTT_lY.js"
     ]
   },
   "resources/js/crm/pages/properties/PropertiesIndex.vue": {
-    "file": "assets/PropertiesIndex-BihtYemU.js",
+    "file": "assets/PropertiesIndex-CGN4Qzt0.js",
     "name": "PropertiesIndex",
     "src": "resources/js/crm/pages/properties/PropertiesIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmModal-ShPiP_53.js",
-      "_CrmPagination-BqY8Ywf5.js",
-      "_SelectionBar-DCbQTZyb.js",
-      "_UsageChips-ByBawY2-.js",
-      "_usePropertyImport-TbnkhIZV.js",
-      "_ListingPerformance-DuG-boYV.js",
+      "_CrmModal-HvBTT_lY.js",
+      "_CrmPagination-CmeKFaLI.js",
+      "_SelectionBar-B4tymuEt.js",
+      "_UsageChips-CiGPabEs.js",
+      "_usePropertyImport-CGeHODiN.js",
+      "_ListingPerformance-3oV6G2vj.js",
       "_sections-BOeHSwYW.js",
-      "_useLeadImport-Dyg6DJ_-.js",
+      "_useLeadImport-CCfyCYYA.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/properties/PropertyForm.vue": {
-    "file": "assets/PropertyForm-D4exrTuK.js",
+    "file": "assets/PropertyForm-C1RR838m.js",
     "name": "PropertyForm",
     "src": "resources/js/crm/pages/properties/PropertyForm.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmModal-ShPiP_53.js",
+      "_CrmModal-HvBTT_lY.js",
       "_loadScript-CslRHk_E.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_WalkthroughPlayer-6qdWfqDX.js",
+      "_WalkthroughPlayer-DgG3TC5X.js",
       "_sections-BOeHSwYW.js"
     ],
     "css": [
@@ -1268,200 +1282,200 @@
     ]
   },
   "resources/js/crm/pages/properties/PropertyImport.vue": {
-    "file": "assets/PropertyImport-C1Aycg_K.js",
+    "file": "assets/PropertyImport-DTUmKt2z.js",
     "name": "PropertyImport",
     "src": "resources/js/crm/pages/properties/PropertyImport.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_usePropertyImport-TbnkhIZV.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_usePropertyImport-CGeHODiN.js",
       "resources/js/crm/main.js",
-      "_useLeadImport-Dyg6DJ_-.js",
+      "_useLeadImport-CCfyCYYA.js",
       "_sections-BOeHSwYW.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/properties/PropertyShow.vue": {
-    "file": "assets/PropertyShow-Bm6Seja0.js",
+    "file": "assets/PropertyShow-B_2a5exE.js",
     "name": "PropertyShow",
     "src": "resources/js/crm/pages/properties/PropertyShow.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmModal-ShPiP_53.js",
+      "_CrmModal-HvBTT_lY.js",
       "_sections-BOeHSwYW.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/property-insights/PropertyInsightsIndex.vue": {
-    "file": "assets/PropertyInsightsIndex-DOS9KT41.js",
+    "file": "assets/PropertyInsightsIndex-DiOF7dU3.js",
     "name": "PropertyInsightsIndex",
     "src": "resources/js/crm/pages/property-insights/PropertyInsightsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_ChartCanvas-B-fcfVZh.js",
-      "_CrmPagination-BqY8Ywf5.js",
-      "_PlanLockedCard-D6FpU3wy.js",
+      "_ChartCanvas-DyfqVeak.js",
+      "_CrmPagination-CmeKFaLI.js",
+      "_PlanLockedCard-Cg87LjEV.js",
       "_planLocked-Bod3AwoC.js",
-      "_ListingPerformance-DuG-boYV.js",
+      "_ListingPerformance-3oV6G2vj.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_sections-BOeHSwYW.js"
     ]
   },
   "resources/js/crm/pages/reports/ReportsIndex.vue": {
-    "file": "assets/ReportsIndex-B95_G8sz.js",
+    "file": "assets/ReportsIndex-BtAxz0P9.js",
     "name": "ReportsIndex",
     "src": "resources/js/crm/pages/reports/ReportsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_ChartCanvas-B-fcfVZh.js",
-      "_CrmPagination-BqY8Ywf5.js",
-      "_download-CE23hCJz.js",
+      "_ChartCanvas-DyfqVeak.js",
+      "_CrmPagination-CmeKFaLI.js",
+      "_download-UAHP7ksA.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/sold/SoldIndex.vue": {
-    "file": "assets/SoldIndex-SY5zNfvf.js",
+    "file": "assets/SoldIndex-BFd09Mn6.js",
     "name": "SoldIndex",
     "src": "resources/js/crm/pages/sold/SoldIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
+      "_CrmPagination-CmeKFaLI.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ]
   },
   "resources/js/crm/pages/website-leads/WebsiteLeadShow.vue": {
-    "file": "assets/WebsiteLeadShow-DXgYA3yW.js",
+    "file": "assets/WebsiteLeadShow-DVmFxIvI.js",
     "name": "WebsiteLeadShow",
     "src": "resources/js/crm/pages/website-leads/WebsiteLeadShow.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_VisitorInsightsPanel-DWdDx8oD.js",
-      "_TransferModal-BW8i6xsC.js",
+      "_VisitorInsightsPanel-CcIyzsKo.js",
+      "_TransferModal-IKq9xSV0.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_CrmModal-ShPiP_53.js"
+      "_CrmModal-HvBTT_lY.js"
     ]
   },
   "resources/js/crm/pages/website-leads/WebsiteLeadsIndex.vue": {
-    "file": "assets/WebsiteLeadsIndex-NiM2UPNI.js",
+    "file": "assets/WebsiteLeadsIndex-DOmHpABZ.js",
     "name": "WebsiteLeadsIndex",
     "src": "resources/js/crm/pages/website-leads/WebsiteLeadsIndex.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/crm/main.js",
-      "_CrmPagination-BqY8Ywf5.js",
-      "_SelectionBar-DCbQTZyb.js",
-      "_TransferModal-BW8i6xsC.js",
+      "_CrmPagination-CmeKFaLI.js",
+      "_SelectionBar-B4tymuEt.js",
+      "_TransferModal-IKq9xSV0.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_CrmModal-ShPiP_53.js"
+      "_CrmModal-HvBTT_lY.js"
     ]
   },
   "resources/js/pages/About.vue": {
-    "file": "assets/About-CwZgaJUw.js",
+    "file": "assets/About-C0vMQznL.js",
     "name": "About",
     "src": "resources/js/pages/About.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/Agencies.vue": {
-    "file": "assets/Agencies-BhphUYFb.js",
+    "file": "assets/Agencies-DjZgYGh3.js",
     "name": "Agencies",
     "src": "resources/js/pages/Agencies.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_WithAdSidebar-scD0tJVE.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_WithAdSidebar-BYEdxIie.js",
       "resources/js/app.js",
-      "_AdBlock-DSrul_nA.js",
+      "_AdBlock-uHOu8F61.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/AgencyDetails.vue": {
-    "file": "assets/AgencyDetails-CyiVu3yc.js",
+    "file": "assets/AgencyDetails-Dc3hQQRI.js",
     "name": "AgencyDetails",
     "src": "resources/js/pages/AgencyDetails.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_CompareToggle-8EbZ27_V.js",
-      "_AdBlock-DSrul_nA.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_CompareToggle-ZmKVdoYj.js",
+      "_AdBlock-uHOu8F61.js",
       "resources/js/app.js",
-      "_ProfileRequestForm-BXD1S-pT.js",
+      "_ProfileRequestForm-BYCOmRS3.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/AgentDetails.vue": {
-    "file": "assets/AgentDetails-HOlBqhRO.js",
+    "file": "assets/AgentDetails-BlvnLXvs.js",
     "name": "AgentDetails",
     "src": "resources/js/pages/AgentDetails.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_CompareToggle-8EbZ27_V.js",
-      "_AdBlock-DSrul_nA.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_CompareToggle-ZmKVdoYj.js",
+      "_AdBlock-uHOu8F61.js",
       "resources/js/app.js",
-      "_ProfileRequestForm-BXD1S-pT.js",
+      "_ProfileRequestForm-BYCOmRS3.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/Agents.vue": {
-    "file": "assets/Agents-BCx2lTfU.js",
+    "file": "assets/Agents-BrLptvFA.js",
     "name": "Agents",
     "src": "resources/js/pages/Agents.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_WithAdSidebar-scD0tJVE.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_WithAdSidebar-BYEdxIie.js",
       "resources/js/app.js",
-      "_AdBlock-DSrul_nA.js",
+      "_AdBlock-uHOu8F61.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/Blogs.vue": {
-    "file": "assets/Blogs-Dhwg7gJS.js",
+    "file": "assets/Blogs-DuOcLmZD.js",
     "name": "Blogs",
     "src": "resources/js/pages/Blogs.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_WithAdSidebar-scD0tJVE.js",
-      "_usePageWindow-pG-y1l3s.js",
+      "_WithAdSidebar-BYEdxIie.js",
+      "_usePageWindow-Vkgo9Qg_.js",
       "resources/js/app.js",
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_AdBlock-DSrul_nA.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_AdBlock-uHOu8F61.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/Calculator.vue": {
-    "file": "assets/Calculator-BRKICSu-.js",
+    "file": "assets/Calculator-BWXYLHj4.js",
     "name": "Calculator",
     "src": "resources/js/pages/Calculator.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_MortgageCalculator-CqxNNvc2.js",
-      "_PhoneInput-DKo5osUC.js",
-      "_useCalculatorLead-BX_TY4Up.js"
+      "_MortgageCalculator-BIYfk3zv.js",
+      "_PhoneInput-BGlCRDnQ.js",
+      "_useCalculatorLead-D2rjjSfM.js"
     ],
     "css": [
       "assets/Calculator-BleuVyDs.css",
@@ -1469,207 +1483,225 @@
     ]
   },
   "resources/js/pages/CareerDetails.vue": {
-    "file": "assets/CareerDetails-CY8OnOoX.js",
+    "file": "assets/CareerDetails-CbzAlLwi.js",
     "name": "CareerDetails",
     "src": "resources/js/pages/CareerDetails.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_useCareers-BhxePwho.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_useCareers-BShAbym0.js",
       "resources/js/app.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/Careers.vue": {
-    "file": "assets/Careers-D5hpZVix.js",
+    "file": "assets/Careers-Bm24wOWP.js",
     "name": "Careers",
     "src": "resources/js/pages/Careers.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_useCareers-BhxePwho.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_useCareers-BShAbym0.js",
       "resources/js/app.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/Commercial.vue": {
-    "file": "assets/Commercial-C4S0mEHU.js",
+    "file": "assets/Commercial-D16h1UQQ.js",
     "name": "Commercial",
     "src": "resources/js/pages/Commercial.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_LocationAutocomplete-J6LuKJ_K.js",
-      "_AdBlock-DSrul_nA.js",
-      "_usePageWindow-pG-y1l3s.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_LocationAutocomplete-BHwkhY16.js",
+      "_AdBlock-uHOu8F61.js",
+      "_usePageWindow-Vkgo9Qg_.js",
       "resources/js/app.js",
-      "_EmptyState-BZ1BYfS2.js",
-      "_CompareToggle-8EbZ27_V.js",
+      "_EmptyState-CiZL2VK3.js",
+      "_CompareToggle-ZmKVdoYj.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ],
     "dynamicImports": [
       "resources/js/components/PropertyMap.vue"
     ]
   },
   "resources/js/pages/Compare.vue": {
-    "file": "assets/Compare-BJ20UNNG.js",
+    "file": "assets/Compare-DCt3T-OD.js",
     "name": "Compare",
     "src": "resources/js/pages/Compare.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js",
-      "_useCalculatorLead-BX_TY4Up.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_CompareUnlockModal-DSTO1qOk.js",
+      "_PhoneInput-BGlCRDnQ.js",
+      "_useCalculatorLead-D2rjjSfM.js"
     ],
     "css": [
       "assets/calculators-DAGliWL5.css"
     ]
   },
   "resources/js/pages/Contact.vue": {
-    "file": "assets/Contact-DuB83n_h.js",
+    "file": "assets/Contact-DT3TD7QL.js",
     "name": "Contact",
     "src": "resources/js/pages/Contact.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
+    ]
+  },
+  "resources/js/pages/CrossBorderCompare.vue": {
+    "file": "assets/CrossBorderCompare-B-yzN0yI.js",
+    "name": "CrossBorderCompare",
+    "src": "resources/js/pages/CrossBorderCompare.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "resources/js/app.js",
+      "_CompareUnlockModal-DSTO1qOk.js",
+      "_PhoneInput-BGlCRDnQ.js",
+      "_useCalculatorLead-D2rjjSfM.js"
+    ],
+    "css": [
+      "assets/CrossBorderCompare-CGKrRRZM.css",
+      "assets/calculators-DAGliWL5.css"
     ]
   },
   "resources/js/pages/ForgotPassword.vue": {
-    "file": "assets/ForgotPassword-CX9sbNEX.js",
+    "file": "assets/ForgotPassword-B5TCw1P1.js",
     "name": "ForgotPassword",
     "src": "resources/js/pages/ForgotPassword.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_PasswordField-Dt6zglrC.js",
-      "_useAuthPageTransition-BuOFhf-K.js",
-      "_usePasswordAnimations-CTYJ1CQh.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_PasswordField-BfnjQh8y.js",
+      "_useAuthPageTransition-qF2x5EPY.js",
+      "_usePasswordAnimations-BDexAzOq.js",
       "resources/js/app.js",
       "_useReducedMotion-Ct93YsFB.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/Home.vue": {
-    "file": "assets/Home-D1ETh7y2.js",
+    "file": "assets/Home-BIc6Kaek.js",
     "name": "Home",
     "src": "resources/js/pages/Home.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_LocationAutocomplete-J6LuKJ_K.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_LocationAutocomplete-BHwkhY16.js",
       "resources/js/app.js",
-      "_CompareToggle-8EbZ27_V.js",
-      "_AdBlock-DSrul_nA.js",
-      "_PhoneInput-DKo5osUC.js",
+      "_CompareToggle-ZmKVdoYj.js",
+      "_AdBlock-uHOu8F61.js",
+      "_PhoneInput-BGlCRDnQ.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
-      "assets/Home-Dfjo6qWz.css"
+      "assets/Home-Cud-q_1t.css"
     ]
   },
   "resources/js/pages/LandingOrNotFound.vue": {
-    "file": "assets/LandingOrNotFound-OzbmW3q2.js",
+    "file": "assets/LandingOrNotFound-2gPGwikH.js",
     "name": "LandingOrNotFound",
     "src": "resources/js/pages/LandingOrNotFound.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_BlogDetails-BsobShHF.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_BlogDetails-BqkHeBqo.js",
       "resources/js/app.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_AdBlock-DSrul_nA.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_AdBlock-uHOu8F61.js",
+      "_PhoneInput-BGlCRDnQ.js"
     ],
     "css": [
       "assets/LandingOrNotFound-3yUXfrDF.css"
     ]
   },
   "resources/js/pages/LegalPage.vue": {
-    "file": "assets/LegalPage-CYKe3Kb7.js",
+    "file": "assets/LegalPage-CyVtpai_.js",
     "name": "LegalPage",
     "src": "resources/js/pages/LegalPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/Login.vue": {
-    "file": "assets/Login-DC50fuvj.js",
+    "file": "assets/Login-By-TR1ve.js",
     "name": "Login",
     "src": "resources/js/pages/Login.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "_useFormErrors-BmqRcz0v.js",
-      "_PasswordField-Dt6zglrC.js",
-      "_useAuthPageTransition-BuOFhf-K.js",
+      "_PasswordField-BfnjQh8y.js",
+      "_useAuthPageTransition-qF2x5EPY.js",
       "resources/js/app.js",
       "_useReducedMotion-Ct93YsFB.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/MarketInsightDetails.vue": {
-    "file": "assets/MarketInsightDetails-m--L_fJg.js",
+    "file": "assets/MarketInsightDetails-DcgEieML.js",
     "name": "MarketInsightDetails",
     "src": "resources/js/pages/MarketInsightDetails.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_AdBlock-DSrul_nA.js",
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_useMarketInsights-D49bCblQ.js",
+      "_AdBlock-uHOu8F61.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_useMarketInsights-ClQP8KGp.js",
       "resources/js/app.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/MarketInsights.vue": {
-    "file": "assets/MarketInsights-M1DHuiyf.js",
+    "file": "assets/MarketInsights-DrntGGKt.js",
     "name": "MarketInsights",
     "src": "resources/js/pages/MarketInsights.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_WithAdSidebar-scD0tJVE.js",
-      "_usePageWindow-pG-y1l3s.js",
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_useMarketInsights-D49bCblQ.js",
+      "_WithAdSidebar-BYEdxIie.js",
+      "_usePageWindow-Vkgo9Qg_.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_useMarketInsights-ClQP8KGp.js",
       "resources/js/app.js",
-      "_AdBlock-DSrul_nA.js",
+      "_AdBlock-uHOu8F61.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/Profile.vue": {
-    "file": "assets/Profile-Dw6-FVpT.js",
+    "file": "assets/Profile-DwQ8Tryz.js",
     "name": "Profile",
     "src": "resources/js/pages/Profile.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "resources/js/app.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/PropertiesDubai.vue": {
-    "file": "assets/PropertiesDubai-BjinwACD.js",
+    "file": "assets/PropertiesDubai-Bvr2oM1E.js",
     "name": "PropertiesDubai",
     "src": "resources/js/pages/PropertiesDubai.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_LocationAutocomplete-J6LuKJ_K.js",
-      "_AdBlock-DSrul_nA.js",
-      "_usePageWindow-pG-y1l3s.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_LocationAutocomplete-BHwkhY16.js",
+      "_AdBlock-uHOu8F61.js",
+      "_usePageWindow-Vkgo9Qg_.js",
       "resources/js/app.js",
-      "_EmptyState-BZ1BYfS2.js",
-      "_CompareToggle-8EbZ27_V.js",
+      "_EmptyState-CiZL2VK3.js",
+      "_CompareToggle-ZmKVdoYj.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ],
     "dynamicImports": [
       "resources/js/components/PropertyMap.vue"
@@ -1679,23 +1711,23 @@
     ]
   },
   "resources/js/pages/PropertyDetails.vue": {
-    "file": "assets/PropertyDetails-lW_rh8bF.js",
+    "file": "assets/PropertyDetails-joQRjmaL.js",
     "name": "PropertyDetails",
     "src": "resources/js/pages/PropertyDetails.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_usePropertyDetail-GX4xHN8z.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_usePropertyDetail-DZCnos9M.js",
       "resources/js/app.js",
-      "_AdBlock-DSrul_nA.js",
-      "_CompareToggle-8EbZ27_V.js",
-      "_MarketDemand-BOmusnXh.js",
-      "_PhoneInput-DKo5osUC.js",
-      "_MortgageCalculator-CqxNNvc2.js",
+      "_AdBlock-uHOu8F61.js",
+      "_CompareToggle-ZmKVdoYj.js",
+      "_MarketDemand-CA9ECgxq.js",
+      "_PhoneInput-BGlCRDnQ.js",
+      "_MortgageCalculator-BIYfk3zv.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
-      "assets/PropertyDetails-BBpavQL5.css",
+      "assets/PropertyDetails-1KY6prqO.css",
       "assets/MarkerCluster-hTRphxZi.css",
       "assets/calculators-DAGliWL5.css"
     ],
@@ -1706,19 +1738,19 @@
     ]
   },
   "resources/js/pages/PropertyDetailsOld.vue": {
-    "file": "assets/PropertyDetailsOld-CkyjxjN6.js",
+    "file": "assets/PropertyDetailsOld-Ci9bbAOo.js",
     "name": "PropertyDetailsOld",
     "src": "resources/js/pages/PropertyDetailsOld.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_usePropertyDetail-GX4xHN8z.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_usePropertyDetail-DZCnos9M.js",
       "resources/js/app.js",
-      "_AdBlock-DSrul_nA.js",
-      "_CompareToggle-8EbZ27_V.js",
-      "_MarketDemand-BOmusnXh.js",
-      "_PhoneInput-DKo5osUC.js",
-      "_MortgageCalculator-CqxNNvc2.js",
+      "_AdBlock-uHOu8F61.js",
+      "_CompareToggle-ZmKVdoYj.js",
+      "_MarketDemand-CA9ECgxq.js",
+      "_PhoneInput-BGlCRDnQ.js",
+      "_MortgageCalculator-BIYfk3zv.js",
       "__plugin-vue_export-helper-DlAUqK2U.js"
     ],
     "css": [
@@ -1733,77 +1765,77 @@
     ]
   },
   "resources/js/pages/PropertyWalkthrough.vue": {
-    "file": "assets/PropertyWalkthrough-RQqeTJnt.js",
+    "file": "assets/PropertyWalkthrough-CCl4AMf9.js",
     "name": "PropertyWalkthrough",
     "src": "resources/js/pages/PropertyWalkthrough.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_WalkthroughPlayer-6qdWfqDX.js",
-      "_usePropertyDetail-GX4xHN8z.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_WalkthroughPlayer-DgG3TC5X.js",
+      "_usePropertyDetail-DZCnos9M.js",
       "resources/js/app.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ],
     "css": [
       "assets/PropertyWalkthrough-ocE8FRW4.css"
     ]
   },
   "resources/js/pages/ResetPassword.vue": {
-    "file": "assets/ResetPassword-Dw50xKfT.js",
+    "file": "assets/ResetPassword-B4XByTZj.js",
     "name": "ResetPassword",
     "src": "resources/js/pages/ResetPassword.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_PasswordField-Dt6zglrC.js",
-      "_usePasswordAnimations-CTYJ1CQh.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_PasswordField-BfnjQh8y.js",
+      "_usePasswordAnimations-BDexAzOq.js",
       "resources/js/app.js",
       "_useReducedMotion-Ct93YsFB.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   },
   "resources/js/pages/Signup.vue": {
-    "file": "assets/Signup-wfUw69mK.js",
+    "file": "assets/Signup-Be6ljJ1d.js",
     "name": "Signup",
     "src": "resources/js/pages/Signup.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "_useFormErrors-BmqRcz0v.js",
-      "_PasswordField-Dt6zglrC.js",
-      "_useAuthPageTransition-BuOFhf-K.js",
-      "_usePasswordAnimations-CTYJ1CQh.js",
+      "_PasswordField-BfnjQh8y.js",
+      "_useAuthPageTransition-qF2x5EPY.js",
+      "_usePasswordAnimations-BDexAzOq.js",
       "resources/js/app.js",
-      "_PhoneInput-DKo5osUC.js",
+      "_PhoneInput-BGlCRDnQ.js",
       "_useReducedMotion-Ct93YsFB.js"
     ]
   },
   "resources/js/pages/ThankYou.vue": {
-    "file": "assets/ThankYou-Do_SaZsO.js",
+    "file": "assets/ThankYou-ICP4skLS.js",
     "name": "ThankYou",
     "src": "resources/js/pages/ThankYou.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
-      "_useVoiceRecorder-CaojZLBG.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_useVoiceRecorder-BJUAPVuU.js",
+      "_PhoneInput-BGlCRDnQ.js"
     ],
     "css": [
       "assets/ThankYou-CBNv_J_-.css"
     ]
   },
   "resources/js/pages/VerifyOtp.vue": {
-    "file": "assets/VerifyOtp-CtunJw1t.js",
+    "file": "assets/VerifyOtp-CHmByqDi.js",
     "name": "VerifyOtp",
     "src": "resources/js/pages/VerifyOtp.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_useVoiceRecorder-CaojZLBG.js",
+      "_useVoiceRecorder-BJUAPVuU.js",
       "_useReducedMotion-Ct93YsFB.js",
       "resources/js/app.js",
-      "_PhoneInput-DKo5osUC.js"
+      "_PhoneInput-BGlCRDnQ.js"
     ]
   }
 }

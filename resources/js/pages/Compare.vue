@@ -20,6 +20,7 @@
                 <div class="mw-compare__intro">
                     <h2 class="mw-compare__heading">{{ t('compare.heading', 'Side-by-side, in your currency') }}</h2>
                     <p class="mw-compare__lead">{{ t('compare.lead', 'Price, space, running costs, buying fees in each emirate and expected returns — all on one page, converted to the currency you pay in.') }}</p>
+                    <router-link to="/cross-border-compare" class="mw-compare__xb">🌍 {{ t('compare.cross_border', 'Compare across countries') }} →</router-link>
                 </div>
 
                 <div v-if="loading" class="mw-compare__summary" aria-busy="true">

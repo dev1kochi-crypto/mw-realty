@@ -2,20 +2,39 @@
     <Teleport to="body">
         <!-- One frosted dock on the screen's side, halfway down — 360° video on top, Compare below. -->
         <nav class="mw-dock" :aria-label="t('property_details.quick_actions', 'Quick actions')">
-            <a v-if="hasVideo" :href="videoHref" target="_blank" rel="noopener" class="mw-dock__btn mw-dock__btn--video"
-                :title="t('property_details.walkthrough_360', '360° video')" :aria-label="t('property_details.walkthrough_360', '360° video')" v-ai-guide="guide">
-                <span class="mw-dock__ic" aria-hidden="true">
-                    <!-- "360°" with a curved arrow sweeping round underneath it. -->
-                    <svg class="mw-dock__360" viewBox="0 0 24 24">
-                        <text class="mw-dock__360-num" x="11.6" y="11.2" text-anchor="middle">360</text>
-                        <circle class="mw-dock__line mw-dock__360-deg" cx="20.6" cy="5" r="1.35" stroke-width="1.1"/>
-                        <path class="mw-dock__line mw-dock__360-back" d="M21.2 11.6c.5 2.6-1.1 4.9-3.9 6.2" stroke-width="2.2" stroke-linecap="round"/>
-                        <path class="mw-dock__line mw-dock__360-arc" d="M2.8 11.6C2.3 15.8 7.2 18.9 13.6 19" stroke-width="2.4" stroke-linecap="round"/>
-                        <path class="mw-dock__360-head" d="M13 15.9l4.2 3.1-4.2 3.1z"/>
-                    </svg>
-                </span>
-                <span class="mw-dock__cap">360°</span>
-            </a>
+            <!-- 360°: the listing's tours — AI walkthrough, video tour, 360° virtual tour (only those it has).
+                 One tour → opens it; several → a menu slides out beside the button (hover or click). -->
+            <div v-if="tours.length" ref="tourEl" class="mw-dock__tours" :class="{ 'is-open': toursOpen }"
+                 @mouseenter="hoverOpen(true)" @mouseleave="hoverOpen(false)">
+                <component :is="tours.length === 1 ? 'a' : 'button'" class="mw-dock__btn mw-dock__btn--video"
+                    v-bind="tours.length === 1 ? { href: tours[0].href, target: '_blank', rel: 'noopener' } : { type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': toursOpen ? 'true' : 'false' }"
+                    :title="tours.length === 1 ? tours[0].label : t('property_details.tours', 'Tours')"
+                    :aria-label="tours.length === 1 ? tours[0].label : t('property_details.tours', 'Tours')" v-ai-guide="guide"
+                    @click="tours.length > 1 && (toursOpen = !toursOpen)">
+                    <span class="mw-dock__ic" aria-hidden="true">
+                        <!-- "360°" with a curved arrow sweeping round underneath it. -->
+                        <svg class="mw-dock__360" viewBox="0 0 24 24">
+                            <text class="mw-dock__360-num" x="11.6" y="11.2" text-anchor="middle">360</text>
+                            <circle class="mw-dock__line mw-dock__360-deg" cx="20.6" cy="5" r="1.35" stroke-width="1.1"/>
+                            <path class="mw-dock__line mw-dock__360-back" d="M21.2 11.6c.5 2.6-1.1 4.9-3.9 6.2" stroke-width="2.2" stroke-linecap="round"/>
+                            <path class="mw-dock__line mw-dock__360-arc" d="M2.8 11.6C2.3 15.8 7.2 18.9 13.6 19" stroke-width="2.4" stroke-linecap="round"/>
+                            <path class="mw-dock__360-head" d="M13 15.9l4.2 3.1-4.2 3.1z"/>
+                        </svg>
+                    </span>
+                    <span class="mw-dock__cap">360°<template v-if="tours.length > 1"> · {{ tours.length }}</template></span>
+                </component>
+                <div v-if="tours.length > 1" class="mw-dock__menu" role="menu" :aria-label="t('property_details.tours', 'Tours')">
+                    <a v-for="(tour, i) in tours" :key="tour.key" :href="tour.href" target="_blank" rel="noopener" role="menuitem"
+                       class="mw-dock__tour" :class="`mw-dock__tour--${tour.key}`" :style="{ '--i': i }" @click="toursOpen = false">
+                        <span class="mw-dock__tour-ic" aria-hidden="true">
+                            <svg v-if="tour.key === 'ai'" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+                            <svg v-else-if="tour.key === 'video'" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            <svg v-else viewBox="0 0 24 24" class="mw-dock__tour-globe"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3a9 9 0 0 1 0 18M12 3a9 9 0 0 0 0 18"/></svg>
+                        </span>
+                        <span class="mw-dock__tour-txt"><strong>{{ tour.label }}</strong><small>{{ tour.note }}</small></span>
+                    </a>
+                </div>
+            </div>
 
             <button ref="cmpBtn" type="button" class="mw-dock__btn mw-dock__btn--compare"
                 :class="{ 'is-on': inCompare, 'is-sending': sending, 'is-shake': shake }"
@@ -44,7 +63,7 @@
  * listing and shows the count; on add, the button bounces and sparks, and a little card of the listing
  * flies into its slot in the compare tray. When the list is full the button shakes.
  */
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { COMPARE_MAX, useCompare } from '../../composables/useCompare';
 import { useStaticText } from '../../composables/useStaticText';
 
@@ -52,6 +71,8 @@ const props = defineProps({
     property: { type: Object, required: true },
     hasVideo: { type: Boolean, default: false },
     videoHref: { type: String, default: '#' },
+    // [{ key: 'video' | '360', href }] — the listing's own video tour and 360° virtual tour links.
+    tourLinks: { type: Array, default: () => [] },
 });
 
 const { t } = useStaticText();
@@ -63,6 +84,29 @@ const shake = ref(false);
 
 const count = computed(() => items.value.length);
 const inCompare = computed(() => !!props.property?.slug && has(props.property.slug));
+// The tours this listing has, in this order: AI walkthrough, video tour, 360° virtual tour.
+const tours = computed(() => {
+    const list = [];
+    if (props.hasVideo) list.push({ key: 'ai', href: props.videoHref, label: t('property_details.ai_walkthrough', 'AI walkthrough'), note: t('property_details.ai_walkthrough_note', 'A short film made from the photos') });
+    const video = props.tourLinks.find((l) => l.key === 'video');
+    if (video) list.push({ key: 'video', href: video.href, label: t('property_details.video_tour', 'Video tour'), note: t('property_details.video_tour_note', 'Watch the agent\'s video') });
+    const vr = props.tourLinks.find((l) => l.key === '360');
+    if (vr) list.push({ key: '360', href: vr.href, label: t('property_details.virtual_tour_360', '360° virtual tour'), note: t('property_details.virtual_tour_note', 'Walk around inside') });
+    return list;
+});
+const toursOpen = ref(false);
+const tourEl = ref(null);
+let hoverTimer = null;
+// Mouse: opens on hover, closes shortly after leaving (so moving onto the menu keeps it open).
+function hoverOpen(on) {
+    if (!window.matchMedia?.('(hover: hover)').matches) return;
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => { toursOpen.value = on; }, on ? 0 : 220);
+}
+function onDocDown(e) { if (toursOpen.value && !tourEl.value?.contains(e.target)) toursOpen.value = false; }
+function onKey(e) { if (e.key === 'Escape') toursOpen.value = false; }
+onMounted(() => { document.addEventListener('pointerdown', onDocDown); document.addEventListener('keydown', onKey); });
+onBeforeUnmount(() => { document.removeEventListener('pointerdown', onDocDown); document.removeEventListener('keydown', onKey); clearTimeout(hoverTimer); });
 const guide = computed(() => ({ key: 'property-walkthrough', order: 9, label: t('assistant_guide.targets.property_walkthrough', 'Take a cinematic walk through this home — a short film made from its photos.') }));
 
 const SPARK_COLORS = ['#c1263f', '#1fa85a', '#f5b400', '#2b5286'];
@@ -185,6 +229,27 @@ function flyToTray(origin) {
 @keyframes mw-dock-360-back{0%,45%{stroke-dashoffset:8;opacity:0}62%,85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
 @keyframes mw-dock-360-turn{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.86)}}
 @keyframes mw-dock-360-deg{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+
+/* Tours menu: slides out to the right of the 360° button, one row per tour. */
+.mw-dock__tours{position:relative;display:flex;justify-content:center}
+.mw-dock__menu{position:absolute;left:calc(100% + 14px);top:50%;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:18px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(10,20,35,.28);opacity:0;visibility:hidden;transform:translate(-10px,-50%) scale(.96);transform-origin:left center;transition:opacity .22s ease,transform .28s cubic-bezier(.3,1.4,.5,1),visibility .22s}
+.mw-dock__menu::before{content:"";position:absolute;left:-6px;top:50%;width:12px;height:12px;margin-top:-6px;background:inherit;transform:rotate(45deg);border-radius:2px}
+.mw-dock__menu::after{content:"";position:absolute;right:100%;top:0;bottom:0;width:16px}
+.mw-dock__tours.is-open .mw-dock__menu{opacity:1;visibility:visible;transform:translate(0,-50%) scale(1)}
+.mw-dock__tour{position:relative;display:flex;align-items:center;gap:12px;min-width:230px;padding:9px 14px 9px 9px;border-radius:12px;color:#141415!important;text-decoration:none;opacity:0;transform:translateX(-8px);transition:background .2s,opacity .25s ease calc(var(--i) * 60ms + 60ms),transform .3s ease calc(var(--i) * 60ms + 60ms)}
+.mw-dock__tours.is-open .mw-dock__tour{opacity:1;transform:none}
+.mw-dock__tour:hover{background:#f2f5f9}
+.mw-dock__tour-ic{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;background:linear-gradient(140deg,#3566a6,#132a4a);box-shadow:0 6px 14px rgba(10,20,35,.2)}
+.mw-dock__tour--ai .mw-dock__tour-ic{background:linear-gradient(140deg,#c1263f,#244373)}
+.mw-dock__tour--video .mw-dock__tour-ic{background:linear-gradient(140deg,#ef5470,#a3172f)}
+.mw-dock__tour-ic svg{width:18px;height:18px}
+.mw-dock__tour-ic svg path{fill:#fff!important}
+.mw-dock__tour-ic svg.mw-dock__tour-globe *{fill:none!important;stroke:#fff!important;stroke-width:2;stroke-linecap:round}
+.mw-dock__tour-txt{display:flex;flex-direction:column;line-height:1.25}
+.mw-dock__tour-txt strong{font-size:14px;font-weight:700;color:#141415}
+.mw-dock__tour-txt small{font-size:12px;color:#6b7785}
+[dir="rtl"] .mw-dock__menu{left:auto;right:calc(100% + 14px);transform-origin:right center}
+[dir="rtl"] .mw-dock__menu::before{left:auto;right:-6px}
 
 /* Compare: arrows swap; green with a tick once added. */
 .mw-dock__btn--compare .mw-dock__ic{background:var(--cmp-bg)}

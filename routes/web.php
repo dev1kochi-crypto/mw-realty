@@ -129,6 +129,18 @@ Route::middleware(['web'])->group(function () {
                 Route::delete('/currencies/{id}', [CurrencyController::class, 'destroy'])->middleware('cms.permission:currencies.delete')->name('cms.currencies.destroy');
             });
 
+            // Cross-border countries (the /cross-border-compare page's countries and where their listings come from)
+            Route::middleware(['cms.permission:cross-border.view'])->group(function () {
+                Route::get('/cross-border', [\App\Http\Controllers\CmsKit\CrossBorderCountryController::class, 'index'])->name('cms.cross-border.index');
+                Route::post('/cross-border', [\App\Http\Controllers\CmsKit\CrossBorderCountryController::class, 'store'])->middleware('cms.permission:cross-border.create')->name('cms.cross-border.store');
+                Route::middleware(['cms.permission:cross-border.edit'])->group(function () {
+                    Route::put('/cross-border/{id}', [\App\Http\Controllers\CmsKit\CrossBorderCountryController::class, 'update'])->name('cms.cross-border.update');
+                    Route::post('/cross-border/{id}/toggle-status', [\App\Http\Controllers\CmsKit\CrossBorderCountryController::class, 'toggleStatus'])->name('cms.cross-border.toggle-status');
+                    Route::post('/cross-border/{id}/test', [\App\Http\Controllers\CmsKit\CrossBorderCountryController::class, 'test'])->name('cms.cross-border.test');
+                });
+                Route::delete('/cross-border/{id}', [\App\Http\Controllers\CmsKit\CrossBorderCountryController::class, 'destroy'])->middleware('cms.permission:cross-border.delete')->name('cms.cross-border.destroy');
+            });
+
             // Filters
             Route::middleware(['cms.permission:filters.view'])->group(function () {
                 // Search Filters: one filter set per listing page (Properties, Commercial, Premium, Off-plan).
@@ -902,6 +914,7 @@ Route::get('/old-property-details/{slug}', [SpaController::class, 'propertyDetai
 Route::get('/property-details/{slug}/walkthrough', [SpaController::class, 'propertyDetails']);
 // The visitor's own pick of listings (?slugs=…) — nothing to index.
 Route::view('/compare', 'welcome');
+Route::view('/cross-border-compare', 'welcome');
 Route::get('/terms-and-conditions', [SpaController::class, 'staticPage'])->defaults('pageKey', 'terms');
 Route::get('/privacy-policy', [SpaController::class, 'staticPage'])->defaults('pageKey', 'privacy');
 // Status of a Facebook data deletion request (the URL the deletion callback hands back to Facebook).
@@ -921,7 +934,7 @@ Route::post('/{slug}/enquiry', [\App\Http\Controllers\LandingPageEnquiryControll
 // must always get first chance to match. The (?!...) guard is a belt-and-braces exclusion of the
 // app's other top-level path segments, in case any of them is ever reached without a deeper segment.
 Route::get('/{slug}', [\App\Http\Controllers\LandingPageController::class, 'show'])
-    ->where('slug', '^(?!(admin|portal|crm|api|storage|about|commercial|agents|agent-details|agent-login|agent-signup|agencies|agency-details|agency-login|agency-signup|blogs|blog-details|market-insights|careers|contact|mortgage-calculator|eligibility-calculator|rent-vs-buy-calculator|refinance-calculator|login|signup|verify-email|forgot-password|reset-password|profile|properties|premium-properties|marketing-properties|property-details|old-property-details|terms-and-conditions|privacy-policy|security-policy|cookie-settings|thank-you)$).+$')
+    ->where('slug', '^(?!(admin|portal|crm|api|storage|about|commercial|agents|agent-details|agent-login|agent-signup|agencies|agency-details|agency-login|agency-signup|blogs|blog-details|market-insights|careers|contact|mortgage-calculator|eligibility-calculator|rent-vs-buy-calculator|refinance-calculator|login|signup|verify-email|forgot-password|reset-password|profile|properties|premium-properties|marketing-properties|property-details|old-property-details|cross-border-compare|terms-and-conditions|privacy-policy|security-policy|cookie-settings|thank-you)$).+$')
     ->name('landing-pages.show');
 
 // Anything no route above claims (e.g. /some/unknown/page) — the site's own 404 page, served with a

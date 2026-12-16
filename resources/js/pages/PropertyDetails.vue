@@ -279,7 +279,7 @@ const tourLinks = computed(() => {
     if (!tours) return [];
     const links = [];
     if (tours.video) links.push({ key: 'video', icon: '▶', label: t('property_details.watch_video', 'Video tour'), href: tours.video.type === 'file' ? tours.video.src : tours.video.url });
-    if (tours.virtual_url) links.push({ key: '360', icon: '360°', label: t('property_details.open_360', '360° virtual tour'), href: tours.virtual_url });
+    if (tours.virtual_url) links.push({ key: '360', icon: '360°', label: t('property_details.open_360_short', 'Virtual tour'), href: tours.virtual_url });
     return links;
 });
 
@@ -562,7 +562,6 @@ function agentAria(template, name) {
             :saved="isWishlisted(property.id)" :saving="saving"
             :insight-label="assessmentBadge?.tone === 'positive' ? badgeLabel(t, assessmentBadge.key) : ''"
             :open-house="viewingDates.length ? `${t('property_details.open_house_short', 'Open house')} · ${viewingDates[0].short}${viewingDates.length > 1 ? ` +${viewingDates.length - 1}` : ''}` : ''"
-            :tour-links="tourLinks"
             @save="toggleSave" @brochure="openDownload('brochure')" @market="scrollToMarket" @availability="scrollToAvailability" @contact="scrollToEnquiry" />
 
         <section class="mw-property mw-property--top">
@@ -1033,7 +1032,7 @@ function agentAria(template, name) {
     </main>
 
     <!-- Floating 360° video + Compare, always on screen on this page. -->
-    <PropertyFloatActions v-if="property" :property="property" :has-video="!!walkthrough" :video-href="walkthroughHref" />
+    <PropertyFloatActions v-if="property" :property="property" :has-video="!!walkthrough" :video-href="walkthroughHref" :tour-links="tourLinks" />
     <Teleport to="body">
         <div v-if="viewing.open" class="mw-brochure-overlay" @click.self="closeViewing" @keydown.esc="closeViewing">
             <section class="mw-brochure-dialog mw-viewing-dialog" role="dialog" aria-modal="true" aria-labelledby="viewing-title">

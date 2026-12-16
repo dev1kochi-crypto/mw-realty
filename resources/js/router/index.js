@@ -214,6 +214,12 @@ const routes = [
         meta: { title: 'Compare Properties | MW Realty', bodyClass: 'agents-page compare-page' },
     },
     {
+        path: '/cross-border-compare',
+        name: 'cross-border-compare',
+        component: () => import('../pages/CrossBorderCompare.vue'),
+        meta: { title: 'Cross-border Comparison | MW Realty', bodyClass: 'agents-page compare-page' },
+    },
+    {
         path: '/terms-and-conditions',
         name: 'terms-and-conditions',
         component: () => import('../pages/LegalPage.vue'),
