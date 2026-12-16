@@ -600,6 +600,7 @@ function amenityOverflow(amenities) {
                                 <img src="/frontend/assets/images/icons/photo-count.svg" alt="" width="16" height="16">
                                 <span data-gallery-count>{{ property.images_count }}</span>
                             </span>
+                            <CompareToggle :property="property" />
                             <span class="mw-commercial-card__type">{{ property.type }}</span>
                         </div>
                         <div class="mw-commercial-card__body">
@@ -621,7 +622,6 @@ function amenityOverflow(amenities) {
                                 <span v-if="property.beds" class="mw-commercial-card__stat"><img src="/frontend/assets/images/icons/bed.svg" alt="" width="16" height="16">{{ property.beds }}</span>
                                 <span v-if="property.baths" class="mw-commercial-card__stat"><img src="/frontend/assets/images/icons/bathroom.svg" alt="" width="16" height="16">{{ property.baths }}</span>
                                 <span class="mw-commercial-card__stat"><img src="/frontend/assets/images/icons/area.svg" alt="" width="16" height="16">{{ property.area }}</span>
-                                <CompareToggle :property="property" />
                             </div>
                             <div class="mw-commercial-card__amenities">
                                 <span v-for="amenity in property.amenities.slice(0, 4)" :key="amenity" class="mw-commercial-card__amenity">{{ amenity }}</span>

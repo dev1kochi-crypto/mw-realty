@@ -1,16 +1,55 @@
 /* Property comparison: the card/page "Compare" toggle, the floating tray and the /compare page.
    Same palette as the calculators (navy #244373, red #c92844). */
 
-/* ---------- "Compare" toggle (property cards, property page) ---------- */
-.mw-compare-toggle { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; padding: 5px 10px; border: 1px solid #d6dce8; border-radius: 999px; background: #fff; color: #244373; font: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; cursor: pointer; transition: border-color 0.2s ease, background 0.2s ease; }
-.mw-compare-toggle:hover { border-color: #244373; }
-.mw-compare-toggle__box { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 1.5px solid #9aa3b5; border-radius: 4px; color: #fff; }
-.mw-compare-toggle.is-on { border-color: #244373; background: rgba(36, 67, 115, 0.06); }
-.mw-compare-toggle.is-on .mw-compare-toggle__box { border-color: #244373; background: #244373; }
-.mw-compare-toggle--lg { padding: 8px 14px; font-size: 14px; }
-.mw-compare-toggle--lg .mw-compare-toggle__box { width: 16px; height: 16px; }
-.mw-dubai-card__price-row { display: flex; align-items: center; gap: 8px; }
-.mw-property__price .mw-compare-toggle { margin: 6px 0 0; border-color: transparent; }
+/* ---------- "Compare" button ----------
+   On a card: a round button on the photo, under the heart, in the same size and colours as that card's
+   heart (--cmp-* per card below). Hover shows "Add to compare"; added = navy with the compare count.
+   Icon: Font Awesome (CDN). Colours and opacity set here so the site's global button styles can't fade it. */
+.mw-cmp {
+    position: absolute; top: var(--cmp-top, 60px); right: var(--cmp-right, 12px); z-index: 4;
+    width: var(--cmp-size, 40px); height: var(--cmp-size, 40px); margin: 0; padding: 0; border: 0; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--cmp-bg, #244373); color: var(--cmp-fg, #fff); box-shadow: var(--cmp-shadow, 0 2px 8px rgba(0, 0, 0, 0.12));
+    opacity: 1; font: 700 13px/1 "Plus Jakarta Sans", sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.mw-cmp:hover { transform: scale(1.08); }
+.mw-cmp:focus-visible { outline: 2px solid #c92844; outline-offset: 2px; }
+.mw-cmp .mw-cmp__ic { width: calc(var(--cmp-size, 40px) * 0.46); height: calc(var(--cmp-size, 40px) * 0.46); color: var(--cmp-fg, #fff); opacity: 1; display: block; flex: none; }
+.mw-cmp .mw-cmp__ic * { stroke: currentColor; fill: none; }
+.mw-cmp.is-on .mw-cmp__ic, .mw-cmp--pill .mw-cmp__ic { color: #fff; }
+.mw-cmp.is-on { background: #1f9d55; color: #fff; }
+.mw-cmp.is-pop { animation: mwCmpPop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes mwCmpPop { 30% { transform: scale(0.85); } 65% { transform: scale(1.12); } }
+.mw-cmp__n { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #c92844; color: #fff; font-size: 10.5px; font-weight: 800; line-height: 18px; text-align: center; }
+.mw-cmp__tip { position: absolute; right: calc(100% + 8px); top: 50%; padding: 5px 10px; border-radius: 8px; background: #141415; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; opacity: 0; transform: translate(6px, -50%); transition: 0.2s; pointer-events: none; }
+.mw-cmp:hover .mw-cmp__tip, .mw-cmp:focus-visible .mw-cmp__tip { opacity: 1; transform: translate(0, -50%); }
+
+/* Same look as each card's heart. */
+.mw-projects__card .mw-cmp { --cmp-bg: #fff; --cmp-fg: #244373; } /* same as its heart */                                   /* home: projects */
+.mw-realty__card .mw-cmp { --cmp-bg: rgba(255, 255, 255, 0.94); --cmp-fg: #244374; --cmp-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+.mw-highlight__card .mw-cmp { --cmp-bg: rgba(0, 0, 0, 0.42); --cmp-fg: #fff; --cmp-shadow: none; }
+.mw-luxury__card .mw-cmp { --cmp-bg: rgba(0, 0, 0, 0.42); --cmp-fg: #fff; --cmp-shadow: none; --cmp-top: 267px; --cmp-right: 63px; } /* beside its heart */
+.mw-dubai-card .mw-cmp { --cmp-bg: rgba(0, 0, 0, 0.35); --cmp-fg: #fff; --cmp-shadow: none; --cmp-size: 36px; --cmp-top: 56px; }  /* listing */
+.mw-commercial-card .mw-cmp { --cmp-bg: rgba(0, 0, 0, 0.35); --cmp-fg: #fff; --cmp-shadow: none; --cmp-size: 36px; --cmp-top: 12px; } /* no heart: top-right */
+.mw-agent-prop { position: relative; }
+.mw-agent-prop > .mw-cmp { --cmp-top: 14px; --cmp-right: 14px; }                                   /* similar / agent / agency: no heart */
+.mw-cmp.is-on { --cmp-shadow: 0 4px 12px rgba(31, 157, 85, 0.4); }
+
+/* Property page: a labelled pill. */
+.mw-cmp--pill { position: static; width: auto; height: auto; gap: 8px; padding: 8px 14px; border: 1.5px solid #244373; border-radius: 999px; background: #244373; color: #fff; box-shadow: none; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.mw-cmp--pill .mw-cmp__ic { width: 15px; height: 15px; }
+.mw-cmp--pill:hover { transform: none; background: #1a3358; color: #fff; }
+.mw-cmp--pill.is-on { background: #1f9d55; border-color: #1f9d55; color: #fff; }
+.mw-cmp--pill.mw-cmp--lg { padding: 10px 18px; font-size: 14px; }
+.mw-property__price .mw-cmp--pill { margin-top: 8px; }
+
+/* Photo flying to the tray. */
+.mw-compare-fly { position: fixed; left: 0; top: 0; z-index: 4000; width: 52px; height: 52px; border: 3px solid #fff; border-radius: 50%; object-fit: cover; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3), 0 0 0 4px rgba(201, 40, 68, 0.35); pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .mw-cmp, .mw-cmp * { animation: none !important; transition: none !important; }
+}
 
 /* ---------- Floating tray ---------- */
 .mw-compare-tray { position: fixed; left: 50%; bottom: 20px; z-index: 3900; width: min(980px, calc(100vw - 120px)); transform: translateX(-50%); font-family: "Plus Jakarta Sans", sans-serif; }
@@ -129,3 +168,4 @@
     .mw-compare__card img, .mw-compare__add { height: 96px; }
     .mw-compare__rates { margin-left: 0; }
 }
+

@@ -332,7 +332,7 @@ class ChatbotController extends Controller
     public function assist(Request $request)
     {
         $data = $request->validate([
-            'action' => 'required|string|in:filters_applied,highlights_opened,section_opened,page_opened,viewing_requested,tour_started,walkthrough_played',
+            'action' => 'required|string|in:filters_applied,highlights_opened,section_opened,page_opened,viewing_requested,tour_started,walkthrough_played,spot_opened',
             'title' => 'nullable|string|max:200',
             'url' => 'nullable|string|max:500',
             'property_id' => 'nullable|integer|exists:properties,id',

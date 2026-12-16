@@ -81,7 +81,9 @@
         <style>.mw-snapshot{display:none}</style>
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
+        <!-- Icons: Font Awesome (CDN), e.g. the Compare button on property cards. -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+</head>
     <body>
         {!! $siteInfo?->gtmNoscriptTags() !!}
         {!! $siteInfo?->custom_body_script !!}

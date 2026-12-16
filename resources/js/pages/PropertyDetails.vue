@@ -605,7 +605,7 @@ function agentAria(template, name) {
                                 <img :src="isWishlisted(property.id) ? '/frontend/assets/images/icons/heart-filled.svg' : '/frontend/assets/images/icons/heart.svg'" alt="" width="18" height="18">
                                 {{ isWishlisted(property.id) ? t('property_details.saved', 'Saved') : t('property_details.save', 'Save') }}
                             </button>
-                            <CompareToggle :property="property" large v-ai-guide="{ key: 'property-compare', order: 14, label: t('assistant_guide.targets.property_compare', 'Add it to Compare to see it side by side with other properties.') }" />
+                            <CompareToggle :property="property" large standalone v-ai-guide="{ key: 'property-compare', order: 14, label: t('assistant_guide.targets.property_compare', 'Add it to Compare to see it side by side with other properties.') }" />
                         </div>
                     </div>
                 </div>
@@ -979,7 +979,7 @@ function agentAria(template, name) {
 
                 <div class="mw-agent-more__track" data-similar-properties-slider>
 
-                    <div v-for="similar in property.similar" :key="similar.slug" class="mw-agent-more__slide"><article class="mw-agent-prop">
+                    <div v-for="similar in property.similar" :key="similar.slug" class="mw-agent-more__slide"><article class="mw-agent-prop"><CompareToggle :property="similar" />
                         <router-link :to="`/property-details/${similar.slug}`" class="mw-agent-prop__media" data-card-gallery>
                             <div class="mw-agent-prop__slides" data-gallery-track>
                                 <img v-for="(src, pIndex) in similar.images" :key="pIndex" :src="src" :alt="similar.name" class="mw-agent-prop__photo" loading="lazy">
@@ -1155,7 +1155,7 @@ function agentAria(template, name) {
 .mw-brochure-button span{font-size:22px;line-height:14px}
 /* Save + Compare under the price — white pills on the red price card. */
 .mw-property__quick{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:6px}
-.mw-property__quick .mw-compare-toggle{margin:0}
+.mw-property__quick .mw-cmp{margin:0}
 .mw-property__save{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid transparent;border-radius:999px;background:#fff;color:#244373;font:inherit;font-size:14px;font-weight:700;line-height:1.2;cursor:pointer;transition:border-color .2s,background .2s}
 .mw-property__save:hover{border-color:#244373}
 .mw-property__save.is-saved{background:#fff4f6;color:#b9233c}

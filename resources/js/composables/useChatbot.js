@@ -169,7 +169,11 @@ function clearMessages() {
 }
 
 
-function sendMessage(text) {
+/**
+ * `focus` ({ key, label }): asked from the spot helper on one part of the page (AssistantSpot) — the
+ * AI answers for that part, and a search it runs opens on the listing page straight away.
+ */
+function sendMessage(text, { focus = null } = {}) {
     const trimmed = text.trim();
     if (!trimmed || loading.value || detailsPrompt.value) return Promise.resolve();
 
@@ -178,11 +182,11 @@ function sendMessage(text) {
         askForDetails(trimmed);
         return Promise.resolve();
     }
-    return post(trimmed);
+    return post(trimmed, focus);
 }
 
 /** POST /chatbot/message for a message already shown in the chat. */
-function post(trimmed) {
+function post(trimmed, focus = null) {
     const requestGeneration = generation;
     loading.value = true;
 
@@ -192,7 +196,7 @@ function post(trimmed) {
         language: currentLanguage.value?.code,
         lang: selectedLanguage.value?.code,
         // Where they are — "this property" questions, and the listing page's filters to refine.
-        page: pageContext(),
+        page: focus ? { ...pageContext(), focus } : pageContext(),
     })
         .then(({ data }) => {
             if (requestGeneration !== generation) return;
@@ -210,8 +214,12 @@ function post(trimmed) {
                 applied,
             });
             detailsRequired.value = !!data.details_required;
-            if (applied) showOnListing(listingQuery);
-            if (data.navigate) followNavigate(data.navigate, data.reply);
+            if (applied) showOnListing(listingQuery, { reveal: !!focus });
+            // A search from the spot helper already took them to the results — no extra pointing on top.
+            // From the spot helper the answer is shown right there: a search already opened the results, and
+            // no guide pointer goes on top of it (only a move to another page is followed).
+            const navigate = focus && data.navigate && !data.navigate.path ? null : data.navigate;
+            if (navigate && !(focus && applied)) followNavigate(navigate, data.reply);
         })
         .catch((error) => {
             if (requestGeneration !== generation) return;

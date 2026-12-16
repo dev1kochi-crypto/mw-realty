@@ -805,6 +805,7 @@ const bedroomLinks = [1, 2, 3, 4, 5, 6];
                                 <img src="/frontend/assets/images/icons/photo-count.svg" alt="" width="16" height="16">
                                 <span data-gallery-count>{{ property.images_count }}</span>
                             </span>
+                            <CompareToggle :property="property" />
                             <span class="mw-dubai-card__type">{{ property.type }}</span>
                             <!-- Premium page mixes both menus, so each card says which it is. -->
                             <span v-if="mixedSegments" class="mw-dubai-card__segment" :class="`mw-dubai-card__segment--${property.segment}`">{{ property.segment === 'commercial' ? t('premium_listing.tag_commercial', 'Commercial') : t('premium_listing.tag_residential', 'Residential') }}</span>
@@ -812,7 +813,6 @@ const bedroomLinks = [1, 2, 3, 4, 5, 6];
                         <div class="mw-dubai-card__body">
                             <div class="mw-dubai-card__price-row">
                                 <span class="mw-dubai-card__price">{{ formatPrice(property.price_value, property.price) }}</span>
-                                <CompareToggle :property="property" />
                             </div>
                             <h3 class="mw-dubai-card__title"><router-link :to="`/property-details/${property.slug}`">{{ property.name }}</router-link></h3>
                             <p class="mw-dubai-card__location">

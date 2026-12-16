@@ -146,8 +146,9 @@ const onKey = (e) => {
     if (active.value && e.key === 'ArrowRight') isLast.value ? stop() : next();
     if (active.value && e.key === 'ArrowLeft') back();
 };
-// Going to another page ends a tour of the old one.
-const stopOnNavigate = router.afterEach((to, from) => { if (active.value && to.path !== from.path && steps.value.length > 1) stop(); });
+// Going to another page ends the guide there (a tour, or a pointer at a part of the old page). The
+// chat's open_page points on the new page only after it has loaded, so that still works.
+const stopOnNavigate = router.afterEach((to, from) => { if (active.value && to.path !== from.path) stop(); });
 
 onMounted(() => {
     window.addEventListener('resize', onResize);

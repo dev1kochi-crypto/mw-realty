@@ -6,7 +6,10 @@ import { useHomePage } from '../composables/useHomePage';
 import { useSearchFilters, quickSelect } from '../composables/useSearchFilters';
 import LocationAutocomplete from '../components/LocationAutocomplete.vue';
 import { useWishlist } from '../composables/useWishlist';
+import CompareToggle from '../components/compare/CompareToggle.vue';
 import { useStaticText } from '../composables/useStaticText';
+import { useChatbot } from '../composables/useChatbot';
+import { useGuide } from '../composables/useGuide';
 import { useCurrency } from '../composables/useCurrency';
 import { useLanguages } from '../composables/useLanguages';
 import { useRecaptcha } from '../composables/useRecaptcha';
@@ -25,6 +28,12 @@ watch(homeLoaded, (loaded) => {
     if (loaded) setTimeout(() => { restReady.value = true; }, 0);
 }, { immediate: true });
 const { isWishlisted, toggleWishlist } = useWishlist();
+// What the Compare button on a home card adds: slug, name and the card's first photo.
+function compareItem(card) {
+    const first = card.image || card.images?.[0];
+    const image = !first || card.image || card.isAbsoluteImage ? first : `/frontend/assets/images/home/${first}`;
+    return { slug: card.slug, name: card.name, image };
+}
 const { t } = useStaticText();
 // Prices arrive in AED (price_value) and are shown in the visitor's chosen currency.
 const { formatPrice, formatCompact, presetLabel } = useCurrency();
@@ -87,10 +96,16 @@ const heroVideoKey = ref(0);
 watch(heroVideoUrl, (url, previous) => {
     if (previous) heroVideoKey.value++;
 });
-const heroNoteText = computed(() => banner.value?.note_text || t('home.hero.note_text_default'));
-const heroNoteBadge = computed(() => banner.value?.note_badge || t('home.hero.note_badge_default'));
-const heroGuideText = computed(() => banner.value?.note_link_text || t('home.hero.guide_text_default'));
-const heroGuideUrl = computed(() => banner.value?.note_link_url || '#');
+// The card under the search: the AI assistant is live — ask it (opens the chat) or let it show you around.
+const assistantName = window.MW_CHATBOT_NAME || 'Noor';
+const { open: openAssistant } = useChatbot();
+const { startTour } = useGuide();
+function askAssistant() {
+    openAssistant();
+}
+function assistantTour() {
+    startTour(t('assistant_guide.tour_intro', 'Let me show you around.'));
+}
 
 // --- Hero search ---
 // The banner search has a fixed layout (4 tabs, 4 fields). Only labels and option VALUES come from
@@ -561,14 +576,25 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
                         <button type="submit" class="mw-hero__submit">{{ t('home.hero.search.submit') }}</button>
                     </form>
 
-                    <div class="mw-hero__foot">
-                        <p class="mw-hero__ai-note">{{ heroNoteText }} <strong>{{ heroNoteBadge }}</strong></p>
-                        <a :href="heroGuideUrl" class="mw-hero__guide">
-                            <span>
-                                <img src="/frontend/assets/images/icons/play.svg" alt="" width="24" height="24">
-                                {{ heroGuideText }}
+                    <div class="mw-hero__ai" v-ai-guide="{ key: 'home-ai', order: 14, label: t('assistant_guide.targets.home_ai', 'Your AI assistant: ask it anything, or let it show you around the website.') }">
+                        <p class="mw-hero__ai-note">
+                            <span class="mw-hero__ai-spark" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M10 3.5l1.6 4.4a3 3 0 0 0 1.8 1.8L17.8 11.3l-4.4 1.6a3 3 0 0 0-1.8 1.8L10 19.1l-1.6-4.4a3 3 0 0 0-1.8-1.8L2.2 11.3l4.4-1.6a3 3 0 0 0 1.8-1.8L10 3.5z" fill="#fff"/><path d="M18.5 2.5l.7 1.8a1.3 1.3 0 0 0 .8.8l1.8.7-1.8.7a1.3 1.3 0 0 0-.8.8l-.7 1.8-.7-1.8a1.3 1.3 0 0 0-.8-.8L15.2 5.8l1.8-.7a1.3 1.3 0 0 0 .8-.8l.7-1.8z" fill="#ffd36e"/></svg>
                             </span>
-                        </a>
+                            <span>{{ t('home.hero.ai.text', 'Your dream home is one message away — just ask {name}').replace('{name}', assistantName) }}</span>
+                        </p>
+                        <div class="mw-hero__ai-actions">
+                            <button type="button" class="mw-hero__ai-ask" @click="askAssistant">
+                                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="#fff"/></svg>
+                                {{ t('home.hero.ai.ask', 'Ask AI') }}
+                            </button>
+                            <button type="button" class="mw-hero__guide mw-hero__ai-tour" @click="assistantTour">
+                                <span>
+                                    <img src="/frontend/assets/images/icons/play.svg" alt="" width="22" height="22">
+                                    {{ t('home.hero.ai.tour', 'Show me around') }}
+                                </span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -616,6 +642,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
                             <button type="button" class="mw-projects__save" :class="{ 'is-saved': isWishlisted(card.id) }" :aria-label="t('home.aria.save_property')" :aria-pressed="isWishlisted(card.id)" @click.stop="toggleWishlist(card.id)">
                                 <img :src="isWishlisted(card.id) ? '/frontend/assets/images/icons/heart-filled.svg' : '/frontend/assets/images/icons/heart.svg'" alt="" width="24" height="24">
                             </button>
+                            <CompareToggle v-if="card.slug" :property="compareItem(card)" />
                             <button type="button" class="mw-projects__nav mw-projects__nav--prev" data-gallery-prev :aria-label="t('home.aria.previous_photo')" @click.stop>
                                 <img src="/frontend/assets/images/icons/chevron.svg" alt="">
                             </button>
@@ -703,6 +730,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
                                         <path d="M16.696 3C14.652 3 12.887 4.197 12 5.943C11.113 4.197 9.348 3 7.304 3C4.374 3 2 5.457 2 8.481C2 11.505 3.817 14.277 6.165 16.554C8.513 18.831 12 21 12 21C12 21 15.374 18.867 17.835 16.554C20.46 14.088 22 11.514 22 8.481C22 5.448 19.626 3 16.696 3Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
                                 </button>
+                                <CompareToggle v-if="card.slug" :property="compareItem(card)" />
                                 <button type="button" class="mw-highlight__shot mw-highlight__shot--prev" data-gallery-prev :aria-label="t('home.aria.previous_photo')" @click.stop>
                                     <img src="/frontend/assets/images/icons/chevron.svg" alt="">
                                 </button>
@@ -856,6 +884,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
                                         <path d="M16.696 3C14.652 3 12.887 4.197 12 5.943C11.113 4.197 9.348 3 7.304 3C4.374 3 2 5.457 2 8.481C2 11.505 3.817 14.277 6.165 16.554C8.513 18.831 12 21 12 21C12 21 15.374 18.867 17.835 16.554C20.46 14.088 22 11.514 22 8.481C22 5.448 19.626 3 16.696 3Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
                                 </button>
+                                <CompareToggle v-if="card.slug" :property="compareItem(card)" />
                                 <div class="mw-luxury__panel">
                                     <h3 class="mw-luxury__name">{{ card.name }}</h3>
                                     <p class="mw-luxury__location">
@@ -958,6 +987,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
                                         <path d="M16.696 3C14.652 3 12.887 4.197 12 5.943C11.113 4.197 9.348 3 7.304 3C4.374 3 2 5.457 2 8.481C2 11.505 3.817 14.277 6.165 16.554C8.513 18.831 12 21 12 21C12 21 15.374 18.867 17.835 16.554C20.46 14.088 22 11.514 22 8.481C22 5.448 19.626 3 16.696 3Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                                     </svg>
                                 </button>
+                                <CompareToggle v-if="card.slug" :property="compareItem(card)" />
                             </div>
                             <div class="mw-realty__body">
                                 <h3 class="mw-realty__name">{{ card.name }}</h3>
@@ -1204,3 +1234,79 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
         </section>
     </main>
 </template>
+
+<style>
+/* Hero: the AI assistant line under the search — same place and layout as before, the AI parts lit up. */
+.mw-hero__ai {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin: clamp(22px, 2.4vw, 34px) 4px 0;
+    white-space: nowrap;
+    color: #fff;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 15px;
+}
+.mw-hero__ai-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #fff;
+}
+.mw-hero__ai-spark {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #b9233c, #244373);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18), 0 0 18px rgba(255, 107, 129, 0.55);
+}
+.mw-hero__ai-spark svg { animation: mwHeroAiTwinkle 2.4s ease-in-out infinite; }
+@keyframes mwHeroAiTwinkle {
+    0%, 100% { transform: scale(1) rotate(0); }
+    50% { transform: scale(1.15) rotate(10deg); }
+}
+.mw-hero__ai-actions { display: flex; align-items: center; gap: 18px; }
+/* Ask AI: brand gradient pill with a soft glow that breathes. */
+.mw-hero__ai-ask {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #c1263f, #244373);
+    color: #fff;
+    font: 700 14px "Plus Jakarta Sans", sans-serif;
+    cursor: pointer;
+    animation: mwHeroAiGlow 2.4s ease-in-out infinite;
+    transition: transform 0.2s ease;
+}
+.mw-hero__ai-ask:hover { transform: translateY(-1px); }
+@keyframes mwHeroAiGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 129, 0.0), 0 6px 16px rgba(16, 22, 44, 0.3); }
+    50% { box-shadow: 0 0 0 5px rgba(255, 143, 163, 0.25), 0 6px 22px rgba(193, 38, 63, 0.5); }
+}
+.mw-hero__ai-tour { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; }
+/* Computers: one line — text left, buttons right. */
+@media (min-width: 992px) {
+    .mw-hero__ai, .mw-hero__ai-note { flex-wrap: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mw-hero__ai-spark svg, .mw-hero__ai-ask { animation: none; }
+}
+/* Phones: the hero panel is on white — dark text, the gradient pill stays. */
+@media (max-width: 767px) {
+    .mw-hero__ai { flex-direction: column; gap: 12px; margin: 16px 0 0; font-size: 13px; text-align: center; white-space: normal; }
+    .mw-hero__ai-note { justify-content: center; color: #141415; }
+}
+</style>

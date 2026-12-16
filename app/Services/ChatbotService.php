@@ -82,7 +82,9 @@ class ChatbotService
         }
 
         // They asked to see it on the search page ("apply", "show me all", "take me there").
-        $openListing = ($args['show_on_listing_page'] ?? false) === true;
+        // Asked from the on-page spot helper: they want it done there and then — the results open.
+        $openListing = ($args['show_on_listing_page'] ?? false) === true
+            || (!empty($page['focus']) && $page['focus']['key'] !== 'property-worth');
 
         // New details add to / replace what was captured earlier; anything not mentioned again is kept.
         // On the listing page its current filters are the latest state (they may have changed them by

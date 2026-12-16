@@ -79,6 +79,13 @@ class PageContext
                 ->map(fn ($s) => ['key' => $s['key'], 'label' => Str::limit(strip_tags($s['label']), 160, '')])
                 ->unique('key')->take(20)->values()->all();
         }
+        // The part of the page they asked from (the spot helper that opens where the mouse rests).
+        if (is_array($page['focus'] ?? null) && is_string($page['focus']['key'] ?? null) && preg_match('/^[a-z0-9_-]{1,40}$/', $page['focus']['key'])) {
+            $clean['focus'] = [
+                'key' => $page['focus']['key'],
+                'label' => Str::limit(strip_tags((string) ($page['focus']['label'] ?? '')), 160, ''),
+            ];
+        }
 
         return $clean;
     }
@@ -214,6 +221,19 @@ class PageContext
             $text .= ' On this page you can point at: '
                 . collect($page['sections'])->map(fn ($s) => "{$s['key']} = {$s['label']}")->implode('; ')
                 . '. When they ask where or how to do something here, call open_page with that section.';
+        }
+
+        if (($page['focus']['key'] ?? null) === 'property-worth') {
+            $text .= ' The visitor opened this listing from its card asking whether it is worth buying. Give a short, honest '
+                . 'verdict on THIS property from its facts only: price versus the market (the assessment, called an estimate), '
+                . 'rental yield, buyer demand and its strongest features, then one or two things to check, and a next step '
+                . '(book a viewing, ask the agent, see the mortgage estimate). Four or five short lines. Do not search for other properties.';
+        } elseif (!empty($page['focus'])) {
+            $text .= " The visitor asked from a helper opened right on one part of the page: {$page['focus']['key']}"
+                . ($page['focus']['label'] !== '' ? " (\"{$page['focus']['label']}\")" : '')
+                . '. Their question is most likely about that part — answer for it, in one to three short sentences. '
+                . 'When they describe a property they want (area, bedrooms, bathrooms, budget, type), call search_properties '
+                . 'straight away — the website fills in the filters and opens the results for them.';
         }
 
         if (!empty($page['filters'])) {

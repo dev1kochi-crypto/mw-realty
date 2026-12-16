@@ -3,9 +3,10 @@ import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import SiteHeader from './layouts/SiteHeader.vue';
 import SiteFooter from './layouts/SiteFooter.vue';
-import ChatWidget from './components/ChatWidget.vue';
 import AssistantGuide from './components/AssistantGuide.vue';
+import AssistantSpot from './components/AssistantSpot.vue';
 import CompareTray from './components/compare/CompareTray.vue';
+import NoorShell from './components/NoorShell.vue';
 
 const route = useRoute();
 
@@ -36,7 +37,9 @@ watch(
     <template v-if="!route.meta.bare">
         <SiteFooter v-if="pageReady" />
         <CompareTray />
-        <ChatWidget />
+        <!-- The Noor assistant: edge dock on the right, opens the split-screen chat. -->
+        <NoorShell />
         <AssistantGuide />
+        <AssistantSpot />
     </template>
 </template>

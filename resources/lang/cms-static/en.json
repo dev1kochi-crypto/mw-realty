@@ -140,7 +140,13 @@
             "note_text_default": "Want to find out more about UAE real estate using AI?",
             "note_badge_default": "Comming Soon",
             "guide_text_default": "Let Us Guide Your Home",
-            "tabs_aria_label": "Listing type"
+            "tabs_aria_label": "Listing type",
+            "ai": {
+                "badge": "AI Assistant · Live",
+                "text": "Your dream home is one message away — just ask {name}",
+                "ask": "Ask AI",
+                "tour": "Show me around"
+            }
         },
         "bedroom_options": {
             "studio": "Studio",
@@ -1598,7 +1604,8 @@
             "home_why": "Why people choose MW Realty.",
             "home_realty": "Featured properties from MW Realty. Tap one to see it.",
             "home_find": "Find properties by type: tap a card to see all of them.",
-            "home_testimonials": "What our clients say about us."
+            "home_testimonials": "What our clients say about us.",
+            "home_ai": "Your AI assistant: ask it anything, or let it show you around the website."
         }
     },
     "chat_widget": {
@@ -2237,5 +2244,58 @@
     "marketing_listing": {
         "hero_title": "Realty Properties",
         "all_title": "All Realty Properties"
+    },
+    "assistant_spot": {
+        "prompt": "Curious? Ask me anything!",
+        "ask": "Ask AI",
+        "dismiss": "Hide for now",
+        "title": "Ask {name} about this",
+        "placeholder": "Type what you need…",
+        "placeholder_search": "e.g. 2 bed, 2 bath in Dubai Marina under 2M",
+        "send": "Send",
+        "thinking": "Thinking…",
+        "continue": "Continue in chat",
+        "close": "Close",
+        "applied": "Filters applied — showing your results.",
+        "kicker": "{name} · AI assistant",
+        "prompt_search": "Tell me, I’ll find it fast!",
+        "prompt_property": "Good buy? Let me check it!",
+        "worth_label": "Is this property a good buy?",
+        "worth_question": "Is this property worth buying? What makes it a good deal, and what should I check?",
+        "mic": "Speak your question",
+        "mic_stop": "Stop listening",
+        "listening": "Listening… speak now, I’ll send it when you stop",
+        "transcribing": "Writing down what you said…"
+    },
+    "noor_shell": {
+        "listening": "Listening… I’ll send it when you stop",
+        "transcribing": "Writing down what you said…",
+        "placeholder": "Ask {name} anything…",
+        "open": "Ask {name}",
+        "orb_hint": "Tap and talk to {name}",
+        "concierge": "{name} Concierge",
+        "drawer": "{name} · AI",
+        "island": "{name} · Ask me anything",
+        "region": "{name}, AI assistant",
+        "thinking": "Thinking…",
+        "status": "AI assistant · online",
+        "latest": "Latest only",
+        "history": "History ({n})",
+        "clear": "New conversation",
+        "close": "Close",
+        "brief": "Your brief",
+        "see_results": "See the results on the page",
+        "see_all": "See all {n} on the page",
+        "details_title": "Share your details to keep chatting",
+        "details_submit": "Continue chatting",
+        "send": "Send",
+        "quick": {
+            "find": "Find a property",
+            "tour": "Show me around",
+            "mortgage": "Mortgage calculator",
+            "mortgage_ask": "Take me to the mortgage calculator",
+            "example": "2-bed in Dubai Marina",
+            "example_ask": "2 bed apartment in Dubai Marina"
+        }
     }
 }

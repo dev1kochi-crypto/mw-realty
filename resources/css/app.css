@@ -29,3 +29,10 @@
 
 /* Property page contact card: an agency with no photo shows a building icon, padded so it isn't cropped. */
 .mw-agent-card__avatar-img--agency { object-fit: contain !important; padding: 16px; background: #eff3f6; }
+
+/* Font Awesome (free, from the CDN in welcome.blade.php): pages such as the home page set
+   `body.home-page * { font-family: inherit }`, which outranks Font Awesome's own rule and turns icons
+   into empty boxes. Keep the icon fonts on Font Awesome elements everywhere. */
+body .fa-solid, body .fa-solid::before, body .fas, body .fas::before { font-family: "Font Awesome 6 Free" !important; font-weight: 900 !important; }
+body .fa-regular, body .fa-regular::before, body .far, body .far::before { font-family: "Font Awesome 6 Free" !important; font-weight: 400 !important; }
+body .fa-brands, body .fa-brands::before, body .fab, body .fab::before { font-family: "Font Awesome 6 Brands" !important; font-weight: 400 !important; }

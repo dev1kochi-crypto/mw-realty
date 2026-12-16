@@ -1370,16 +1370,27 @@
       });
     }
 
+    // Reveal as soon as any part of an element is on screen. Anything already on screen when this runs
+    // (e.g. the first row of listing cards, which only peeks above the fold) is shown straight away;
+    // a stricter threshold left that row invisible until the visitor scrolled, so the page looked empty.
+    var io = null;
     if (!reduce && 'IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) {
+      io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
           entry.target.classList.add('is-inview');
           io.unobserve(entry.target);
         });
-      }, { threshold: 0.14, rootMargin: '0px 0px -8% 0px' });
+      }, { threshold: 0, rootMargin: '0px 0px 40px 0px' });
 
+      var viewH = window.innerHeight || document.documentElement.clientHeight;
       document.querySelectorAll('[data-reveal]').forEach(function (el) {
+        if (el.classList.contains('is-inview')) return;
+        var r = el.getBoundingClientRect();
+        if (r.top < viewH && r.bottom > 0) {
+          el.classList.add('is-inview');
+          return;
+        }
         io.observe(el);
       });
     } else {
@@ -1393,6 +1404,7 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     initAboutPage.cleanup = function () {
+      if (io) io.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
