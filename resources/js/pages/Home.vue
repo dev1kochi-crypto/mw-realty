@@ -99,6 +99,19 @@ watch(heroVideoUrl, (url, previous) => {
 });
 // The card under the search: the AI assistant is live — ask it (opens the chat) or let it show you around.
 const assistantName = window.MW_CHATBOT_NAME || 'Noor';
+// Banner AI line: {name} = the assistant's name; words wrapped in *stars* (set in CMS static texts) are highlighted.
+const heroAiParts = computed(() => {
+    const text = t('home.hero.ai.text', 'Your *dream home* is one message away — just ask {name}');
+    // One token per word (highlighted phrases stay whole) so each can animate in turn; spaces kept between.
+    const tokens = [];
+    text.split(/(\*[^*]+\*|\{name\})/).filter(Boolean).forEach((s) => {
+        if (s === '{name}') tokens.push({ kind: 'name', text: assistantName });
+        else if (/^\*[^*]+\*$/.test(s)) tokens.push({ kind: 'hl', text: s.slice(1, -1) });
+        else s.split(/(\s+)/).filter(Boolean).forEach((w) => tokens.push({ kind: /^\s+$/.test(w) ? 'space' : 'text', text: w }));
+    });
+    let i = 0;
+    return tokens.map((tk) => (tk.kind === 'space' ? tk : { ...tk, i: i++ }));
+});
 const { open: openAssistant, isOpen: assistantOpen } = useChatbot();
 const { startTour } = useGuide();
 // "Ask AI" turns the banner card into the chat (the same Noor conversation, moved into the card);
@@ -602,7 +615,9 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
                             <span class="mw-hero__ai-spark" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M10 3.5l1.6 4.4a3 3 0 0 0 1.8 1.8L17.8 11.3l-4.4 1.6a3 3 0 0 0-1.8 1.8L10 19.1l-1.6-4.4a3 3 0 0 0-1.8-1.8L2.2 11.3l4.4-1.6a3 3 0 0 0 1.8-1.8L10 3.5z" fill="#fff"/><path d="M18.5 2.5l.7 1.8a1.3 1.3 0 0 0 .8.8l1.8.7-1.8.7a1.3 1.3 0 0 0-.8.8l-.7 1.8-.7-1.8a1.3 1.3 0 0 0-.8-.8L15.2 5.8l1.8-.7a1.3 1.3 0 0 0 .8-.8l.7-1.8z" fill="#ffd36e"/></svg>
                             </span>
-                            <span>{{ t('home.hero.ai.text', 'Your dream home is one message away — just ask {name}').replace('{name}', assistantName) }}</span>
+                            <span class="mw-hero__ai-text">
+                                <template v-for="(part, k) in heroAiParts" :key="k"><template v-if="part.kind === 'space'">{{ ' ' }}</template><span v-else class="mw-hero__ai-w" :class="{ 'is-name': part.kind === 'name' }" :style="{ '--i': part.i }"><strong v-if="part.kind === 'name'" class="mw-hero__ai-name">{{ part.text }}</strong><span v-else-if="part.kind === 'hl'" class="mw-hero__ai-hl">{{ part.text }}</span><template v-else>{{ part.text }}</template></span></template>
+                            </span>
                         </p>
                         <div class="mw-hero__ai-actions">
                             <button type="button" class="mw-hero__ai-ask" @click="askAssistant">
@@ -1273,15 +1288,98 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
     font-family: "Plus Jakarta Sans", sans-serif;
     font-size: 15px;
 }
+/* The note: a glass pill with a colour-cycling border, shimmering text and a glowing name. */
+@property --mw-ai-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 .mw-hero__ai-note {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     margin: 0;
     color: #fff;
+    animation: mwHeroAiIn 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
 }
+@keyframes mwHeroAiSpin { to { --mw-ai-angle: 360deg; } }
+@keyframes mwHeroAiIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+.mw-hero__ai-text {
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 1px 8px rgba(8, 16, 32, 0.35);
+}
+/* Words: blur-rise in one by one on load, then a gentle wave runs through the line every 7s. */
+.mw-hero__ai-w {
+    display: inline-block;
+    animation:
+        mwHeroAiWordIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) calc(0.3s + var(--i) * 0.07s) both,
+        mwHeroAiWave 7s ease-in-out calc(2.2s + var(--i) * 0.09s) infinite;
+}
+@keyframes mwHeroAiWordIn {
+    from { opacity: 0; transform: translateY(12px); filter: blur(6px); }
+    to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes mwHeroAiWave {
+    0%, 9%, 100% { transform: none; filter: none; }
+    4% { transform: translateY(-4px); filter: brightness(1.35) drop-shadow(0 0 6px rgba(255, 211, 110, 0.6)); }
+}
+/* The name: a pop with a glow when the wave reaches it. */
+.mw-hero__ai-w.is-name {
+    animation:
+        mwHeroAiWordIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) calc(0.3s + var(--i) * 0.07s) both,
+        mwHeroAiPop 7s cubic-bezier(0.3, 1.6, 0.5, 1) calc(2.2s + var(--i) * 0.09s) infinite;
+}
+@keyframes mwHeroAiPop {
+    0%, 12%, 100% { transform: none; filter: none; }
+    5% { transform: scale(1.22) translateY(-3px); filter: drop-shadow(0 0 12px rgba(127, 212, 255, 0.9)); }
+    8% { transform: scale(0.96); }
+}
+/* Highlighted words: warm gradient that slowly flows, with a soft underline glow. */
+.mw-hero__ai-hl {
+    position: relative;
+    font-weight: 700;
+    background: linear-gradient(90deg, #ffd36e, #ff8fa3, #ffb36b, #ffd36e);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    animation: mwHeroAiHue 6s linear infinite;
+}
+.mw-hero__ai-hl::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #ffd36e, #ff8fa3);
+    transform-origin: left;
+    animation: mwHeroAiLine 3.5s ease-in-out infinite;
+}
+@keyframes mwHeroAiLine {
+    0% { transform: scaleX(0); opacity: 1; }
+    40%, 75% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0; }
+}
+/* The assistant's name: colour-changing gradient with a glow. */
+.mw-hero__ai-name {
+    font-weight: 800;
+    background: linear-gradient(90deg, #ff8fa3, #ffd36e, #7fd4ff, #c3a6ff, #ff8fa3);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 0 8px rgba(255, 143, 163, 0.55));
+    animation: mwHeroAiHue 5s linear infinite;
+}
+@keyframes mwHeroAiHue { to { background-position: 300% 0; } }
 .mw-hero__ai-spark {
+    position: relative;
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -1290,12 +1388,27 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
     justify-content: center;
     flex-shrink: 0;
     background: linear-gradient(135deg, #b9233c, #244373);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18), 0 0 18px rgba(255, 107, 129, 0.55);
+    box-shadow: 0 0 18px rgba(255, 107, 129, 0.55);
+    animation: mwHeroAiPulse 2.4s ease-in-out infinite;
 }
-.mw-hero__ai-spark svg { animation: mwHeroAiTwinkle 2.4s ease-in-out infinite; }
+.mw-hero__ai-spark::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: conic-gradient(from var(--mw-ai-angle), #ff6b81, #ffd36e, #7fd4ff, #b28dff, #ff6b81);
+    -webkit-mask: radial-gradient(circle, transparent 15px, #000 15.5px);
+    mask: radial-gradient(circle, transparent 15px, #000 15.5px);
+    animation: mwHeroAiSpin 2.5s linear infinite;
+}
+.mw-hero__ai-spark svg { position: relative; animation: mwHeroAiTwinkle 2.4s ease-in-out infinite; }
 @keyframes mwHeroAiTwinkle {
     0%, 100% { transform: scale(1) rotate(0); }
     50% { transform: scale(1.15) rotate(10deg); }
+}
+@keyframes mwHeroAiPulse {
+    0%, 100% { box-shadow: 0 0 14px rgba(255, 107, 129, 0.45); }
+    50% { box-shadow: 0 0 24px rgba(127, 212, 255, 0.7); }
 }
 .mw-hero__ai-actions { display: flex; align-items: center; gap: 18px; }
 /* Ask AI: brand gradient pill with a soft glow that breathes. */
@@ -1392,11 +1505,16 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
     .mw-hero__ai, .mw-hero__ai-note { flex-wrap: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .mw-hero__ai-spark svg, .mw-hero__ai-ask { animation: none; }
+    .mw-hero__ai-spark svg, .mw-hero__ai-ask, .mw-hero__ai-note,
+    .mw-hero__ai-w, .mw-hero__ai-w.is-name, .mw-hero__ai-hl, .mw-hero__ai-hl::after, .mw-hero__ai-name,.mw-hero__ai-spark, .mw-hero__ai-spark::before { animation: none; }
 }
 /* Phones: the hero panel is on white — dark text, the gradient pill stays. */
 @media (max-width: 767px) {
     .mw-hero__ai { flex-direction: column; gap: 12px; margin: 16px 0 0; font-size: 13px; text-align: center; white-space: normal; }
     .mw-hero__ai-note { justify-content: center; color: #141415; }
+    .mw-hero__ai-text { color: #141415; text-shadow: none; }
+    .mw-hero__ai-hl { background-image: linear-gradient(90deg, #b9233c, #e0702f, #b9233c); }
+    .mw-hero__ai-hl::after { background: linear-gradient(90deg, #b9233c, #e0702f); }
+    .mw-hero__ai-name { background-image: linear-gradient(90deg, #b9233c, #e0702f, #244373, #7a3fd1, #b9233c); filter: none; }
 }
 </style>

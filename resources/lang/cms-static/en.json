@@ -143,7 +143,7 @@
             "tabs_aria_label": "Listing type",
             "ai": {
                 "badge": "AI Assistant · Live",
-                "text": "Your dream home is one message away — just ask {name}",
+                "text": "Your *dream home* is one message away — just ask {name}",
                 "ask": "Ask AI",
                 "tour": "Show me around"
             }

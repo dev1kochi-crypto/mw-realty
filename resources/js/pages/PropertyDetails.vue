@@ -32,7 +32,7 @@ const { selectedLanguage } = useLanguages();
 const { getRecaptchaToken } = useRecaptcha();
 const { t } = useStaticText();
 // Prices arrive in AED (price_value) and are shown in the visitor's chosen currency.
-const { selectedCurrency, formatAmount, formatPrice } = useCurrency();
+const { selectedCurrency, formatAmount, formatPrice, formatCompact } = useCurrency();
 // AED amount → "<currency> <amount>" in the visitor's currency (AI Overview figures).
 const aiMoney = (aed) => (aed === null || aed === undefined ? '—' : `${selectedCurrency.value.code} ${formatAmount(aed)}`);
 const botName = window.MW_CHATBOT_NAME || 'Noor';
@@ -425,18 +425,27 @@ const assessmentBadge = computed(() => insights.value?.assessment?.headline || n
 const topPrice = computed(() => {
     const p = property.value;
     if (!p?.price) return { currency: '', amount: t('property_details.price_on_request') };
+    // Big prices in short form (18.4M, 950K); the exact figure stays in the tooltip.
     return p.price_value
-        ? { currency: selectedCurrency.value.code, amount: formatAmount(p.price_value) }
+        ? { currency: selectedCurrency.value.code, amount: formatCompact(p.price_value, false), full: `${selectedCurrency.value.code} ${formatAmount(p.price_value)}` }
         : { currency: p.currency || '', amount: p.price };
 });
+// Price card plan line, in parts so the card can highlight them: "Payment plan · 20% down · AED 268K / month".
 const planSummary = computed(() => {
     const plan = property.value?.payment_plan;
-    if (!plan) return '';
+    if (!plan) return null;
     if (plan.type === 'installments') {
         const per = { monthly: 'month', quarterly: 'quarter', half_yearly: 'half-year', yearly: 'year' }[plan.frequency] || plan.frequency;
-        return `${t('property_details.pp.top_plan', 'Payment plan')}: ${plan.down_percent}% ${t('property_details.pp.top_down', 'down')}, ${aiMoney(plan.payment)} / ${per}`;
+        return {
+            title: t('property_details.pp.top_plan', 'Payment plan'),
+            down: `${plan.down_percent}%`,
+            downLabel: t('property_details.pp.top_down', 'down'),
+            amount: formatCompact(plan.payment),
+            amountFull: aiMoney(plan.payment),
+            per: `/ ${per}`,
+        };
     }
-    return `${plan.label} ${t('property_details.pp.top_plan_lower', 'payment plan')}`;
+    return { title: `${plan.label} ${t('property_details.pp.top_plan_lower', 'payment plan')}` };
 });
 function scrollToEnquiry() {
     const el = document.querySelector('.mw-property-enquiry');
@@ -558,7 +567,7 @@ function agentAria(template, name) {
         <div class="mw-about-progress" aria-hidden="true"><span></span></div>
 
         <PropertyTopLayout :property="property"
-            :price-label="priceLabel" :price-currency="topPrice.currency" :price-amount="topPrice.amount" :plan-summary="planSummary"
+            :price-label="priceLabel" :price-currency="topPrice.currency" :price-amount="topPrice.amount" :price-full="topPrice.full" :plan-summary="planSummary"
             :saved="isWishlisted(property.id)" :saving="saving"
             :insight-label="assessmentBadge?.tone === 'positive' ? badgeLabel(t, assessmentBadge.key) : ''"
             :open-house="viewingDates.length ? `${t('property_details.open_house_short', 'Open house')} · ${viewingDates[0].short}${viewingDates.length > 1 ? ` +${viewingDates.length - 1}` : ''}` : ''"

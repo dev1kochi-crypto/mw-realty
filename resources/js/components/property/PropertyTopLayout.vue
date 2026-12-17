@@ -11,7 +11,9 @@ const props = defineProps({
     priceLabel: { type: String, default: '' },
     priceCurrency: { type: String, default: '' },
     priceAmount: { type: String, default: '' },
-    planSummary: { type: String, default: '' },
+    priceFull: { type: String, default: '' },
+    // { title, down?, downLabel?, amount?, amountFull?, per? } — instalment plans carry the parts; others just a title.
+    planSummary: { type: Object, default: null },
     saved: { type: Boolean, default: false },
     saving: { type: Boolean, default: false },
     insightLabel: { type: String, default: '' },
@@ -77,8 +79,20 @@ const statusLabel = computed(() => (props.property.listing_type === 'rent'
                 </div>
                 <aside class="mw-pdt__card" v-ai-guide="{ key: 'property-price', order: 10, label: t('assistant_guide.targets.property_price', 'The price, with the key facts. Change the currency at the top if you like.') }">
                     <span class="mw-pdt__price-label">{{ priceLabel }}</span>
-                    <strong class="mw-pdt__price"><small v-if="priceCurrency">{{ priceCurrency }}</small>{{ priceAmount }}</strong>
-                    <p v-if="planSummary" class="mw-pdt__plan">🗓 {{ planSummary }}</p>
+                    <strong class="mw-pdt__price" :title="priceFull || null"><small v-if="priceCurrency">{{ priceCurrency }}</small>{{ priceAmount }}</strong>
+                    <div v-if="planSummary" class="mw-pdt__plan">
+                        <span class="mw-pdt__plan-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8.5 15l2.2 2.2 4.8-4.8"/></svg>
+                        </span>
+                        <span class="mw-pdt__plan-body">
+                            <span class="mw-pdt__plan-title">{{ planSummary.title }}</span>
+                            <span v-if="planSummary.down" class="mw-pdt__plan-line">
+                                <b class="mw-pdt__plan-down">{{ planSummary.down }}</b> {{ planSummary.downLabel }}
+                                <i class="mw-pdt__plan-dot" aria-hidden="true"></i>
+                                <b class="mw-pdt__plan-amt" :title="planSummary.amountFull">{{ planSummary.amount }}</b> {{ planSummary.per }}
+                            </span>
+                        </span>
+                    </div>
                     <div class="mw-pdt__actions">
                         <button type="button" class="mw-property__save mw-pdt__pill" :class="{ 'is-saved': saved }" :aria-pressed="saved ? 'true' : 'false'"
                             :aria-label="saved ? t('property_details.saved_aria', 'Remove from saved properties') : t('property_details.save_aria', 'Save property')"
@@ -139,7 +153,23 @@ const statusLabel = computed(() => (props.property.listing_type === 'rent'
 .mw-pdt__price-label{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6b7785}
 .mw-pdt__price{display:flex;align-items:baseline;gap:8px;font-size:clamp(28px,2.4vw,38px);font-weight:800;line-height:1.2;color:#141415}
 .mw-pdt__price small{font-size:.5em;font-weight:700;color:#244373}
-.mw-pdt__plan{margin:10px 0 0;font-size:14px;font-weight:600;color:#1f7a45}
+/* Payment plan: a highlighted green box — light sweep, icon bob, the figures pop in. */
+.mw-pdt__plan{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:10px 14px;border-radius:12px;background:linear-gradient(120deg,#e9f8ef 0%,#f3fbf6 55%,#e6f4ff 100%);border:1px solid #cdebd9;color:#14532d;animation:mwPlanIn .7s cubic-bezier(.2,.9,.3,1.1) .2s both}
+.mw-pdt__plan::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);animation:mwPlanSweep 4.5s ease-in-out 1.2s infinite;pointer-events:none}
+.mw-pdt__plan-icon{flex-shrink:0;width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#1f9d55,#0f766e);box-shadow:0 6px 14px rgba(31,157,85,.3);animation:mwPlanBob 3s ease-in-out infinite}
+.mw-pdt__plan-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mw-pdt__plan-title{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1f7a45}
+.mw-pdt__plan-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;font-size:14px;font-weight:600;color:#3f4b57}
+.mw-pdt__plan-down,.mw-pdt__plan-amt{display:inline-block;font-size:17px;font-weight:800;animation:mwPlanPop .6s cubic-bezier(.3,1.6,.5,1) both}
+.mw-pdt__plan-down{color:#15803d;animation-delay:.6s}
+.mw-pdt__plan-amt{background:linear-gradient(90deg,#244373,#b9233c,#244373);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mwPlanPop .6s cubic-bezier(.3,1.6,.5,1) .8s both,mwPlanFlow 4s linear 1.4s infinite}
+.mw-pdt__plan-dot{width:4px;height:4px;margin:0 4px;border-radius:50%;background:#9ccfb1;align-self:center}
+@keyframes mwPlanIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes mwPlanSweep{0%{left:-60%}35%,100%{left:130%}}
+@keyframes mwPlanBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes mwPlanPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes mwPlanFlow{to{background-position:200% 0}}
+@media (prefers-reduced-motion:reduce){.mw-pdt__plan,.mw-pdt__plan::after,.mw-pdt__plan-icon,.mw-pdt__plan-down,.mw-pdt__plan-amt{animation:none}}
 .mw-pdt__actions{display:flex;gap:10px;margin-top:16px}
 /* Save and Compare: identical white buttons, side by side */
 .mw-pdt__actions>.mw-pdt__pill{flex:1 1 0;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;height:44px!important;margin:0!important;padding:0 12px!important;border:1px solid #d6dee7!important;border-radius:12px!important;background:#fff!important;color:#244373!important;box-shadow:none!important;font:700 14px/1 "Plus Jakarta Sans",sans-serif!important;opacity:1!important;cursor:pointer;transition:border-color .2s}
