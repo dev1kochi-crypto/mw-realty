@@ -821,6 +821,9 @@ onBeforeUnmount(() => {
 .noor .noor__head .noor__icon-btn svg path { fill: #fff; }
 .noor .noor__head .noor__icon-btn:focus-visible { outline: 2px solid #7fe3ff; outline-offset: 2px; }
 .noor .noor__lang-code { font: 800 12px/1 "Plus Jakarta Sans", sans-serif; color: #fff; opacity: 1; }
+/* The header (and its language menu) must sit above the thread and composer: their entry
+   animations give them their own layers, which would otherwise paint over the open menu. */
+.noor .noor__head { position: relative; z-index: 20; }
 .noor__lang { position: relative; }
 .noor__lang-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 5; width: 220px; max-height: min(360px, 60vh); overflow-y: auto; padding: 6px; border-radius: 14px; background: #fff; color: var(--noor-ink); box-shadow: 0 18px 44px rgba(16, 22, 44, 0.3); animation: noorMsgIn 0.2s ease-out; }
 .noor .noor__lang-title { margin: 4px 8px 6px; font: 700 11px "Plus Jakarta Sans", sans-serif; letter-spacing: 0.04em; color: var(--noor-muted); }

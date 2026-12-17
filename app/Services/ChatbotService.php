@@ -57,7 +57,12 @@ class ChatbotService
         }
 
         $tools = array_values(array_filter([$this->searchPropertiesDeclaration(), PageContext::openPageDeclaration($page)]));
-        $first = $this->provider->firstTurn($this->systemInstruction($brief, $language, $page, $lang), $history, $message, $tools);
+        // The model tends to answer in the language the visitor typed in (often half-mixed with English),
+        // whatever the system instruction says — so the picked language is restated right next to the
+        // message. Only the model sees this note; the saved transcript keeps the visitor's own words.
+        $languageName = config("chatbot.languages.{$language}.name");
+        $forModel = $message . "\n\n[Reply only in {$languageName}, whatever language this message is in. Do not mix in other languages.]";
+        $first = $this->provider->firstTurn($this->systemInstruction($brief, $language, $page, $lang), $history, $forModel, $tools);
         if ($first === null) {
             return $this->fallback(null, $brief, $language);
         }
@@ -399,7 +404,10 @@ class ChatbotService
             . " LANGUAGE: the visitor chose {$languageName}. Write every reply entirely in {$languageName}, in a warm, "
             . "natural tone that suits {$languageName} speakers — even when they write in another language, when earlier "
             . 'messages in this conversation are in another language, or when listing data is in English. Understand '
-            . "messages in any language. Keep property names, community names and amounts as they are. Always call "
+            . "messages in any language, but never answer in the language they wrote in unless it is {$languageName}. "
+            . 'Never mix languages in one reply'
+            . ($language !== 'en' ? ": no English words such as bedroom, villa, budget, off-plan or listing page — use the normal {$languageName} words" : '')
+            . '. Keep only property names, community names and amounts as they are. Always call '
             . 'search_properties with English values (locations as written in the listings, e.g. "Dubai Marina").'
             . ($brief ? ' The buyer\'s requirements captured so far in this conversation: ' . json_encode($brief)
                 . '. When they refine or add something, search again — earlier requirements are kept automatically.' : '')
