@@ -23,7 +23,8 @@
 }
 
 /* Platform logo (ads._logo) */
-.ads-logo { display: grid; place-items: center; flex: none; color: #fff; border-radius: 12px; }
+.ads-logo { display: grid; place-items: center; flex: none; color: var(--am-ink); background: #fff; border: 1px solid var(--am-line); border-radius: 12px; }
+.ads-logo .am-brand { width: 56%; height: 56%; }
 .ads-logo--sm { width: 28px; height: 28px; border-radius: 8px; font-size: 0.8rem; }
 .ads-logo--md { width: 44px; height: 44px; font-size: 1.2rem; }
 .ads-logo--lg { width: 36px; height: 36px; border-radius: 10px; font-size: 1.05rem; }

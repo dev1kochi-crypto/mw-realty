@@ -29,12 +29,12 @@ export function column(provider, key) {
 }
 
 /* ---- Platforms ---- */
-export const PROVIDERS = {   // brand colours: Facebook blue, Google Ads blue (with Google's four colours as an accent), Bing teal
-    meta: { short: 'Meta Ads', label: 'Facebook & Instagram (Meta)', icon: 'fab fa-facebook-f', color: '#1877f2', bg: 'linear-gradient(135deg, #1877f2, #0c5fd6)' },
-    google: { short: 'Google Ads', label: 'Google Ads', icon: 'fab fa-google', color: '#1a73e8', bg: 'linear-gradient(135deg, #4285f4, #1a73e8)' },
-    microsoft: { short: 'Microsoft Ads', label: 'Microsoft Advertising (Bing)', icon: 'fab fa-microsoft', color: '#008373', bg: 'linear-gradient(135deg, #00a99d, #008373)' },
+export const PROVIDERS = {   // brand looks, one colour each: Facebook blue, Google Ads blue/green/yellow, Microsoft's four colours; fg = text / icon colour on bg
+    meta: { short: 'Meta Ads', label: 'Facebook & Instagram (Meta)', icon: 'fab fa-facebook-f', color: '#1877f2', bg: 'linear-gradient(135deg, #1b67cc, #124fa6)', fg: '#fff' },
+    google: { short: 'Google Ads', label: 'Google Ads', icon: 'fab fa-google', color: '#1a73e8', bg: 'linear-gradient(115deg, #1c5cb8 0%, #3567b8 30%, #2f8049 66%, #c9980f 100%)', fg: '#fff' },
+    microsoft: { short: 'Microsoft Ads', label: 'Microsoft Advertising (Bing)', icon: 'fab fa-microsoft', color: '#0078d4', bg: 'linear-gradient(115deg, #c4492a 0%, #cf7a1c 24%, #6c9420 54%, #1f85bd 82%, #165f9e 100%)', fg: '#fff' },
 };
-export const provider = (key) => PROVIDERS[key] || { short: key, label: key, icon: 'fas fa-rectangle-ad', color: '#244373', bg: '#244373' };
+export const provider = (key) => PROVIDERS[key] || { short: key, label: key, icon: 'fas fa-rectangle-ad', color: '#244373', bg: '#244373', fg: '#fff' };
 
 /* ---- Numbers (LeadSnap Metrics::format / display) ---- */
 const nf = (v, digits) => Number(v).toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });

@@ -447,6 +447,7 @@ Route::middleware('crm.auth')->group(function () {
             $prov = ['meta', 'google', 'microsoft'];
             Route::get('/catalog', [$ads, 'catalog'])->name('catalog');
             Route::get('/accounts', [$ads, 'index'])->name('accounts');
+            Route::get('/agent-options', [$ads, 'agentOptions'])->name('agent-options')->middleware('throttle:120,1');
             Route::get('/dashboard', [$ads, 'dashboard'])->name('dashboard')->middleware('throttle:60,1');
             Route::get('/platform/{provider}', [$ads, 'platform'])->name('platform')->whereIn('provider', $prov);
             Route::get('/platform/{provider}/connect', [$ads, 'connect'])->name('connect')->whereIn('provider', $prov)->middleware('throttle:20,1');
@@ -475,6 +476,7 @@ Route::middleware('crm.auth')->group(function () {
                 Route::post('/import-leads', [$acc, 'storeImportLeads'])->name('import-leads.store')->middleware('throttle:10,1');
                 Route::post('/import-leads-csv', [$acc, 'importLeadsCsv'])->name('import-leads-csv')->middleware('throttle:10,1');
                 Route::post('/lead-delivery', [$acc, 'leadDelivery'])->name('lead-delivery')->middleware('throttle:10,1');
+                Route::get('/lead-forms', [$acc, 'leadForms'])->name('lead-forms')->middleware('throttle:30,1');
                 Route::get('/ads/{id}/edit', [$acc, 'editAd'])->name('ad.edit')->where('id', '[0-9~A-Za-z]+')->middleware('throttle:60,1');
                 Route::post('/ads/{id}/edit', [$acc, 'updateAd'])->name('ad.update')->where('id', '[0-9~A-Za-z]+')->middleware('throttle:30,1');
                 Route::post('/{level}/{id}/status', [$acc, 'status'])->name('status')->where(['level' => 'campaigns|ad_groups|ad_sets|ads|keywords', 'id' => '[0-9~A-Za-z]+'])->middleware('throttle:30,1');

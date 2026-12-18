@@ -144,3 +144,8 @@ a.am-acc-chip:hover { text-decoration: underline; }
     .am-acc-trend__m, .am-acc-spark, .am-acc-trend > p { grid-column: 2; }
     .am-acc-dl { grid-template-columns: 1fr; }
 }
+
+/* Settings › Lead destination: the searchable agent picker */
+.am-acc-agent { min-width: 280px; }
+.am-acc-agent .dropdown-menu { border-radius: 12px; border: 1px solid var(--am-line); box-shadow: var(--am-shadow-lg); padding: 0.4rem !important; }
+.am-acc-agent .dropdown-item { border-radius: 8px; font-size: 0.82rem; }

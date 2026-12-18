@@ -190,7 +190,7 @@ class AdsController extends Controller
             'accounts' => AdConnection::where('provider', $provider)->with('agent')->orderBy('name')->get()->map(fn ($c) => self::connectionJson($c)
                 + ['failed_leads' => AdLead::where('ad_connection_id', $c->id)->whereNull('lead_id')->whereNull('duplicate_of')->where('is_test', false)->count(),
                     'expires_at' => $c->expires_at?->toIso8601String()]),
-            'agents' => $this->agentChoices()->values(),   // who an account's leads can go to (empty: an independent agent)
+            'has_agents' => $this->hasAgents(),   // any agent to send an account's leads to (none: an independent agent)
         ]);
     }
 
@@ -290,7 +290,9 @@ class AdsController extends Controller
         if (count($reach) === 1) {   // nothing to choose: the sign-in reaches one ad account
             $made = $this->connectAccounts($pending, $open);
 
-            return $this->signInDone("ad-manager/accounts/{$made[0]->id}?" . http_build_query(['ok' => AdConnection::SHORT[$provider] . " account {$made[0]->display()} is connected."]));
+            // Google: the account page then offers to connect the account's existing lead forms (asked, never done unasked)
+            return $this->signInDone("ad-manager/accounts/{$made[0]->id}?" . http_build_query(['ok' => AdConnection::SHORT[$provider] . " account {$made[0]->display()} is connected."]
+                + ($provider === 'google' ? ['ask_forms' => $made[0]->id] : [])));
         }
         $selection = Str::random(40);
         Cache::put(self::PENDING_CACHE . $selection, encrypt($pending), now()->addMinutes(self::PENDING_MINUTES));
@@ -435,8 +437,9 @@ class AdsController extends Controller
     public function update(Request $r, int $account)
     {
         $c = AdConnection::findOrFail($account);
-        $agents = $this->agentChoices()->pluck('id')->all();
-        $v = $r->validate(['agent_id' => ['nullable', 'integer', Rule::in($agents)]], ['agent_id.in' => 'Choose one of your agents.']);
+        $v = $r->validate(['agent_id' => ['nullable', 'integer', function ($attr, $id, $fail) {
+            $this->agentQuery()?->whereKey($id)->exists() || $fail('Choose one of your agents.');
+        }]]);
         $c->fill(['agent_id' => $v['agent_id'] ?? null])->save();
 
         return $this->ok('Saved.', ['account' => self::connectionJson($c->load('agent'))]);
@@ -457,10 +460,34 @@ class AdsController extends Controller
     }
 
     /** The agency's active agents a connection's leads can go to (an independent agent has none). */
-    public function agentChoices()
+    private function agentQuery()
     {
-        $owner = PortalUser::find($this->effectiveOwnerId());
+        return PortalUser::find($this->effectiveOwnerId())?->agents()->where('status', 'approved');
+    }
 
-        return $owner ? $owner->agents()->where('status', 'approved')->orderBy('name')->get(['id', 'name'])->map(fn ($u) => ['id' => $u->id, 'name' => $u->displayName()]) : collect();
+    /** Whether there is any agent to send an account's leads to (shows the "New ad leads go to" picker). */
+    public function hasAgents(): bool
+    {
+        return (bool) $this->agentQuery()?->exists();
+    }
+
+    /**
+     * Agents for the lead picker
+     *
+     * The agency's active agents, searched and paged on the server (20 a page), for "New ad leads go to".
+     *
+     * @queryParam search string Example: aru
+     * @queryParam page integer Example: 2
+     */
+    public function agentOptions(Request $r)
+    {
+        $term = mb_substr(trim((string) $r->query('search', '')), 0, 100);
+        $page = $this->agentQuery()?->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%")))
+            ->orderBy('name')->paginate(20, ['id', 'name', 'type', 'company_name'], 'page', max(1, $r->integer('page', 1)));
+
+        return response()->json([
+            'data' => $page ? collect($page->items())->map(fn ($u) => ['id' => $u->id, 'name' => $u->displayName()])->values() : [],
+            'next_page' => $page?->hasMorePages() ? $page->currentPage() + 1 : null,
+        ]);
     }
 }

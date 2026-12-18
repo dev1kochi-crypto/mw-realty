@@ -160,7 +160,8 @@ class AdLeads
             $lines = $a->except($used)->map(fn ($v, $k) => Str::of($k)->replace('_', ' ')->ucfirst() . ': ' . $v)->values()->all();
             $origin = collect(['Ad account' => $c->name, 'Campaign' => $info['campaign'] ?? null, 'Ad set' => $info['adset'] ?? null, 'Ad group' => $info['ad_group'] ?? null,
                 'Ad' => $info['ad'] ?? null, 'Form' => $info['form'] ?? null])->filter()->map(fn ($v, $k) => "$k: $v")->values()->all();
-            $sourceName = $info['campaign'] ?? $info['form'] ?? "$label lead form";
+            // the platform leads the source name, so Leads (list, filter, reports) tells Google / Meta / Microsoft leads apart
+            $sourceName = $label . ' · ' . ($info['campaign'] ?? $info['form'] ?? 'Lead form');
             $lead = $creator->create([
                 'name' => $name !== '' ? Str::limit($name, 255, '') : "$label lead",
                 'email' => $email,

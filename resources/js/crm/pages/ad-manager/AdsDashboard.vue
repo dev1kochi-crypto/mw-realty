@@ -14,11 +14,11 @@
                     </p>
                 </div>
                 <div class="am-x-head-acts">
-                    <button v-if="data?.accounts.length" type="button" class="btn portal-btn-ghost" :disabled="loading" title="Read every account from its platform again" @click="load(true)">
-                        <i class="fas fa-rotate me-1" :class="{ 'fa-spin': loading }" aria-hidden="true"></i>Refresh
+                    <button v-if="data?.accounts.length" type="button" class="am-x-hbtn is-icon" :disabled="loading" title="Refresh: read every account from its platform again" aria-label="Refresh" @click="load(true)">
+                        <i class="fas fa-rotate" :class="{ 'fa-spin': loading }" aria-hidden="true"></i>
                     </button>
-                    <RouterLink v-if="data?.accounts.length" :to="{ name: 'ad-manager.new' }" class="btn portal-btn-ghost"><i class="fas fa-plus me-1" aria-hidden="true"></i>New campaign</RouterLink>
-                    <RouterLink :to="{ name: 'ad-manager.accounts' }" class="btn btn-primary"><i class="fas fa-arrow-trend-up me-1" aria-hidden="true"></i>Ad accounts</RouterLink>
+                    <RouterLink :to="{ name: 'ad-manager.accounts' }" class="am-x-hbtn"><i class="fas fa-plug" aria-hidden="true"></i>Ad accounts</RouterLink>
+                    <RouterLink v-if="data?.accounts.length" :to="{ name: 'ad-manager.new' }" class="am-x-hbtn is-main"><i class="fas fa-plus" aria-hidden="true"></i>New campaign</RouterLink>
                 </div>
             </div>
 
@@ -49,9 +49,9 @@
                     </div>
                     <div class="row mt-1">
                         <div v-for="(p, i) in catalog.data?.providers || []" :key="p.key" class="col-md-4">
-                            <section class="am-x-pcard dl-anim" :class="`is-${p.key}`" :style="{ '--pc': provider(p.key).color, '--pbg': provider(p.key).bg, animationDelay: `${i * 70}ms` }">
+                            <section class="am-x-pcard dl-anim" :class="`is-${p.key}`" :style="{ '--pc': provider(p.key).color, '--pbg': provider(p.key).bg, '--pfg': provider(p.key).fg, animationDelay: `${i * 70}ms` }">
                                 <div class="am-x-pcard-band">
-                                    <span class="am-x-pcard-logo"><i :class="provider(p.key).icon" aria-hidden="true"></i></span>
+                                    <span class="am-x-pcard-logo"><BrandMark :provider="p.key" /></span>
                                     <div class="min-w-0"><h3 class="am-x-pcard-name">{{ p.label }}</h3><span class="am-x-pcard-short">{{ p.short }}</span></div>
                                 </div>
                                 <div class="am-x-pcard-body"><p class="am-x-pcard-empty">{{ CONNECT_TEXT[p.key] }}</p></div>
@@ -100,9 +100,9 @@
                         <!-- ============ By platform ============ -->
                         <div class="row mt-1">
                             <div v-for="(pf, i) in data.platforms" :key="pf.key" class="col-md-6 col-xl-4">
-                                <section class="am-x-pcard dl-anim" :class="`is-${pf.key}`" :style="{ '--pc': provider(pf.key).color, '--pbg': provider(pf.key).bg, animationDelay: `${i * 70}ms` }">
+                                <section class="am-x-pcard dl-anim" :class="`is-${pf.key}`" :style="{ '--pc': provider(pf.key).color, '--pbg': provider(pf.key).bg, '--pfg': provider(pf.key).fg, animationDelay: `${i * 70}ms` }">
                                     <div class="am-x-pcard-band">
-                                        <span class="am-x-pcard-logo"><i :class="provider(pf.key).icon" aria-hidden="true"></i></span>
+                                        <span class="am-x-pcard-logo"><BrandMark :provider="pf.key" /></span>
                                         <div class="min-w-0">
                                             <h3 class="am-x-pcard-name">{{ pf.label }}</h3>
                                             <span class="am-x-pcard-short">{{ plural(pf.connected, 'account') }}<template v-if="pf.attention"> · {{ pf.attention }} {{ pf.attention === 1 ? 'needs' : 'need' }} attention</template></span>
@@ -147,7 +147,7 @@
                                     <tr v-for="a in data.accounts" :key="a.c.id">
                                         <td>
                                             <div class="am-x-acct">
-                                                <span class="am-x-acct-logo" :style="{ background: provider(a.c.provider).bg }"><i :class="provider(a.c.provider).icon" aria-hidden="true"></i></span>
+                                                <span class="am-x-acct-logo"><BrandMark :provider="a.c.provider" /></span>
                                                 <div class="min-w-0">
                                                     <RouterLink :to="accountTo(a.c)" class="am-x-acct-name">{{ a.c.name }}</RouterLink>
                                                     <div class="am-x-acct-sub">{{ a.c.short }} · {{ a.c.external_account_id }}<template v-if="a.c.currency"> · {{ a.c.currency }}</template></div>
@@ -210,7 +210,7 @@
                                                 <span class="am-x-rank">{{ i + 1 }}</span>
                                                 <div class="min-w-0">
                                                     <RouterLink :to="campaignTo(x)" class="am-x-acct-name">{{ x.name || x.id }}</RouterLink>
-                                                    <div class="am-x-acct-sub"><i :class="provider(x.account.provider).icon" class="me-1" aria-hidden="true"></i>{{ x.account.name }}</div>
+                                                    <div class="am-x-acct-sub"><span class="am-x-mini"><BrandMark :provider="x.account.provider" /></span>{{ x.account.name }}</div>
                                                 </div>
                                             </div>
                                         </td>
@@ -251,6 +251,7 @@ import { planLocked } from '../../utils/planLocked';
 import { catalog, change, fmt, loadCatalog, periodQuery, provider } from './ads';
 import { useAdsConnect } from './useAdsConnect';
 import ProviderLogo from './components/ProviderLogo.vue';
+import BrandMark from './components/BrandMark.vue';
 import PeriodBar from './components/PeriodBar.vue';
 import MetricChart from './components/MetricChart.vue';
 import MsSignInDialog from './components/MsSignInDialog.vue';

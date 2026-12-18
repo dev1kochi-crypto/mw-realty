@@ -8,7 +8,9 @@
                     <div class="portal-section-title mb-0">Ad accounts</div>
                     <p class="am-x-head-sub">Connect as many Google, Facebook &amp; Instagram and Microsoft ad accounts as you run. Each one gets its own dashboard; you keep paying each platform directly.</p>
                 </div>
-                <RouterLink :to="{ name: 'ad-manager.dashboard' }" class="btn portal-btn-ghost"><i class="fas fa-chart-line me-1" aria-hidden="true"></i>Ads dashboard</RouterLink>
+                <div class="am-x-head-acts">
+                    <RouterLink :to="{ name: 'ad-manager.dashboard' }" class="am-x-hbtn is-main"><i class="fas fa-chart-line" aria-hidden="true"></i>Ads dashboard</RouterLink>
+                </div>
             </div>
 
             <div v-if="connecting.error" class="alert alert-danger" role="alert">{{ connecting.error }}</div>
@@ -29,9 +31,9 @@
                 <!-- ============ One card per platform ============ -->
                 <div class="row">
                     <div v-for="(p, i) in data.platforms" :key="p.key" class="col-md-6 col-xl-4">
-                        <section class="am-x-pcard dl-anim" :class="`is-${p.key}`" :style="{ '--pc': provider(p.key).color, '--pbg': provider(p.key).bg, animationDelay: `${i * 70}ms` }">
+                        <section class="am-x-pcard dl-anim" :class="`is-${p.key}`" :style="{ '--pc': provider(p.key).color, '--pbg': provider(p.key).bg, '--pfg': provider(p.key).fg, animationDelay: `${i * 70}ms` }">
                             <div class="am-x-pcard-band">
-                                <span class="am-x-pcard-logo"><i :class="provider(p.key).icon" aria-hidden="true"></i></span>
+                                <span class="am-x-pcard-logo"><BrandMark :provider="p.key" /></span>
                                 <div class="min-w-0">
                                     <h3 class="am-x-pcard-name">{{ p.label }}</h3>
                                     <span class="am-x-pcard-short">{{ provider(p.key).short }}</span>
@@ -48,16 +50,7 @@
                                     <div><span class="num"><CountUp :to="reconnect(p)" /></span><small>To reconnect</small></div>
                                 </div>
 
-                                <ul v-if="p.accounts.length" class="am-x-acc">
-                                    <li v-for="a in p.accounts.slice(0, 3)" :key="a.id">
-                                        <span class="am-x-dot" :class="a.state === 'connected' ? 'is-ok' : 'is-warn'" aria-hidden="true"></span>
-                                        <RouterLink v-if="a.state === 'connected'" :to="{ name: 'ad-manager.account', params: { id: a.id } }" class="text-truncate">{{ a.name || a.external_account_id }}</RouterLink>
-                                        <span v-else class="text-truncate">{{ a.name || 'Account not chosen yet' }}</span>
-                                        <small>{{ a.state === 'connected' ? a.currency : a.state_label }}</small>
-                                    </li>
-                                    <li v-if="p.accounts.length > 3" class="am-x-acc-more">+ {{ p.accounts.length - 3 }} more</li>
-                                </ul>
-                                <p v-else class="am-x-pcard-empty">
+                                <p v-if="!p.accounts.length" class="am-x-pcard-empty">
                                     <i class="far fa-circle-dot me-1" aria-hidden="true"></i>
                                     {{ p.configured ? 'No account connected yet. Sign in with ' + provider(p.key).short.replace(' Ads', '') + ' to add one.' : 'This platform is not set up on this server yet.' }}
                                 </p>
@@ -104,6 +97,7 @@ import PlanLockedCard from '../../components/PlanLockedCard.vue';
 import CountUp from '../../components/CountUp.vue';
 import { planLocked } from '../../utils/planLocked';
 import { provider } from './ads';
+import BrandMark from './components/BrandMark.vue';
 import { useAdsConnect } from './useAdsConnect';
 import MsSignInDialog from './components/MsSignInDialog.vue';
 import { plural, useFlashQuery } from './components/entry/entry';

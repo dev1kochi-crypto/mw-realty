@@ -83,7 +83,7 @@ class AdAccountController extends Controller
                 $data['leadDeliveryError'] = $e ?? null;
             }
             $account->provider === 'meta' && $data['metaWebhook'] = ['url' => url('/api/webhooks/facebook'), 'token_set' => (bool) config('services.meta.webhook_verify_token')];   // Settings › Meta app webhook
-            $data += ['agents' => app(AdsController::class)->agentChoices(), 'pages' => \App\Models\FacebookPageConnection::where('portal_user_id', $account->portal_user_id)->orderBy('page_name')->get(['id', 'page_name', 'page_id'])] + ['adLeads' => AdLead::where('ad_connection_id', $account->id)->latest('id')->limit(10)->get()];
+            $data += ['has_agents' => app(AdsController::class)->hasAgents(), 'pages' => \App\Models\FacebookPageConnection::where('portal_user_id', $account->portal_user_id)->orderBy('page_name')->get(['id', 'page_name', 'page_id'])] + ['adLeads' => AdLead::where('ad_connection_id', $account->id)->latest('id')->limit(10)->get()];
         } elseif ($section === 'campaigns' && $account->provider !== 'meta' && in_array($r->query('view'), ['drafts', 'settings'], true)) {   // Ads Manager has no such views
             $data['view'] = $r->query('view');
             if ($data['view'] === 'drafts') {   // drafts saved in the CRM, plus the ones made in the platform itself
@@ -423,6 +423,27 @@ class AdAccountController extends Controller
         fclose($h);
 
         return $out;
+    }
+
+    /**
+     * Google lead forms
+     *
+     * The account's Google Ads lead forms and whether each already sends its leads to the CRM. Asked right after a
+     * Google Ads account is connected, so the person can choose to connect the forms that do not yet.
+     */
+    public function leadForms(int $account)
+    {
+        $account = AdConnection::findOrFail($account);   // loaded here, after sign-in: the owner scope applies
+        abort_unless($account->ready() && $account->provider === 'google', 404);
+        $forms = self::attempt(fn () => $account->remember('lead-delivery', fn () => \App\Services\Ads\GoogleAds::leadForms($account), 600), $error);
+        if ($error) {
+            return $this->fail($account->label()." did not answer: $error");
+        }
+
+        return response()->json([
+            'account' => $account->display(),
+            'forms' => array_map(fn ($f) => ['name' => $f['name'], 'connected' => (bool) $f['connected']], $forms ?? []),
+        ]);
     }
 
     /** Turns on instant lead delivery: Meta pages subscribed to the leadgen webhook; Google lead forms given this account's webhook. */

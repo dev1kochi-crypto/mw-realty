@@ -57,6 +57,7 @@
  * ad accounts (?selection= from the sign-in callback), or "Add accounts from this sign-in" (?from=ID),
  * tick the ones to connect. Accounts already connected are shown but cannot be ticked.
  */
+import { offerLeadForms } from './offerLeadForms';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import http, { errorMessage } from '../../api/http';
@@ -116,6 +117,8 @@ function submit() {
         .then((res) => {
             if (res.open) router.push({ name: 'ad-manager.account', params: { id: res.open } });
             else router.push({ name: 'ad-manager.platform', params: { provider: key.value } });
+            // Google: ask, account by account, whether to connect its existing lead forms to the CRM
+            if (key.value === 'google') offerLeadForms((res.accounts || []).map((a) => a.id));
         })
         .catch(() => { /* toast shown */ })
         .finally(() => { saving.value = false; });

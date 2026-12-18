@@ -4,6 +4,7 @@
 import { useRoute, useRouter } from 'vue-router';
 import { watch } from 'vue';
 import { useToast } from '../../../../composables/useToast';
+import { offerLeadForms } from '../../offerLeadForms';
 
 /** "3 hours ago" / "in 2 days" (LeadSnap's diffForHumans). */
 export function ago(value) {
@@ -29,12 +30,14 @@ export function useFlashQuery() {
     const route = useRoute();
     const router = useRouter();
     const toast = useToast();
-    watch(() => [route.query.ok, route.query.error], ([ok, error]) => {
-        if (!ok && !error) return;
-        const { ok: _o, error: _e, ...rest } = route.query;
+    watch(() => [route.query.ok, route.query.error, route.query.ask_forms], ([ok, error, askForms]) => {
+        if (!ok && !error && !askForms) return;
+        const { ok: _o, error: _e, ask_forms: _a, ...rest } = route.query;
         if (ok) toast.success(String(ok));
         if (error) toast.error(String(error));
         router.replace({ query: rest });
+        // a Google Ads account was just connected: ask whether to connect its existing lead forms (never done unasked)
+        if (askForms) offerLeadForms(String(askForms).split(','));
     }, { immediate: true });
 }
 

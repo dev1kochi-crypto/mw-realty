@@ -20,14 +20,13 @@
             <!-- Lead destination -->
             <section class="portal-card am-card">
                 <h3 class="am-card__title mb-1">Lead destination</h3>
-                <template v-if="agents.length">
+                <template v-if="data.has_agents">
                     <p class="small text-muted">Leads from this account's lead-form ads are added to Leads and given to this agent.</p>
                     <form class="am-acc-inline flex-wrap" @submit.prevent="saveAgent">
                         <label class="small fw-semibold w-100" for="am-acc-agent">New ad leads go to</label>
-                        <select id="am-acc-agent" v-model="agentId" class="form-select form-select-sm w-auto">
-                            <option :value="null">No set agent (your lead assignment rules decide)</option>
-                            <option v-for="a in agents" :key="a.id" :value="a.id">{{ a.name }}</option>
-                        </select>
+                        <RemoteSelect id="am-acc-agent" v-model="agentId" endpoint="/ad-manager/agent-options" class="am-acc-agent" button-class="form-select-sm"
+                                      placeholder="No set agent (your lead assignment rules decide)"
+                                      :initial="account.agent_id ? { id: account.agent_id, name: account.agent } : null" />
                         <button type="submit" class="btn btn-sm btn-primary" :disabled="saving">Save</button>
                     </form>
                 </template>
@@ -156,6 +155,7 @@
  * agency), the connection (reconnect, disconnect), how leads reach the CRM (instant delivery, webhooks,
  * "check now") and the latest ad leads. Emits `reload` after a change.
  */
+import RemoteSelect from '../../../../components/RemoteSelect.vue';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import http from '../../../../api/http';
@@ -177,7 +177,6 @@ const { confirm } = useConfirm();
 const { connect, state: connecting } = useAdsConnect();
 
 const info = computed(() => props.data.accountInfo || {});
-const agents = computed(() => props.data.agents || []);
 const adLeads = computed(() => props.data.adLeads || []);
 const delivery = computed(() => props.data.leadDelivery || []);
 const isOn = (x) => !!(x.subscribed ?? x.connected ?? false);

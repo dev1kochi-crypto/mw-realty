@@ -2,124 +2,119 @@
     <div class="am-ep">
         <PlanLockedCard v-if="locked" title="Ad accounts" heading="Unlock the Ads manager" icon="fas fa-rectangle-ad" feature="Ad accounts" plural :locked="locked"
                         description="Connect your Google Ads, Facebook & Instagram and Microsoft Advertising accounts and run them from the CRM." />
-        <template v-else>
-            <div class="am-phead">
-                <h1 class="am-h1"><ProviderLogo :provider="key" /> {{ data?.label || provider(key).label }}</h1>
-                <div class="am-acts">
-                    <RouterLink :to="{ name: 'ad-manager.accounts' }" class="btn portal-btn-ghost">All platforms</RouterLink>
-                    <RouterLink v-if="from" :to="{ name: 'ad-manager.choose', params: { provider: key }, query: { from: from.id } }" class="btn portal-btn-ghost"
-                                title="Pick more ad accounts this sign-in can reach, without signing in again">Add accounts from this sign-in</RouterLink>
-                    <button v-if="data?.configured" type="button" class="btn btn-primary" :disabled="connecting.busy" @click="connect(key)">Connect account</button>
-                </div>
-            </div>
-            <p class="am-muted am-lead">Every connected account is separate: its own sign-in, campaigns, numbers and lead settings. Sign in with another login to add accounts it manages.</p>
+        <div v-else class="dl am-x am-xp" :class="`is-${key}`" :style="{ '--pc': look.color, '--pbg': look.bg, '--pfg': look.fg }">
+            <RouterLink :to="{ name: 'ad-manager.accounts' }" class="am-xp-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> All platforms</RouterLink>
 
-            <p v-if="connecting.error" class="am-err" role="alert">{{ connecting.error }}</p>
+            <!-- Platform band, in the platform's own colours -->
+            <header class="am-xp-band dl-anim">
+                <span class="am-xp-band-logo"><BrandMark :provider="key" /></span>
+                <div class="am-xp-band-text">
+                    <h1 class="am-xp-band-name">{{ data?.label || look.label }}</h1>
+                    <div v-if="data && data.accounts.length" class="am-xp-band-stats">
+                        <span><strong>{{ counts.ok }}</strong> connected</span>
+                        <span v-if="counts.attention"><strong>{{ counts.attention }}</strong> need attention</span>
+                    </div>
+                    <p v-else class="am-xp-band-sub">Each account is separate: its own sign-in, campaigns, numbers and lead settings.</p>
+                </div>
+                <div class="am-xp-band-acts">
+                    <RouterLink v-if="from" :to="{ name: 'ad-manager.choose', params: { provider: key }, query: { from: from.id } }" class="am-xp-btn is-glass"
+                                title="Pick more ad accounts this sign-in can reach, without signing in again"><i class="fas fa-layer-group" aria-hidden="true"></i> Add from this sign-in</RouterLink>
+                    <button v-if="data?.configured" type="button" class="am-xp-btn is-white" :disabled="connecting.busy" @click="connect(key)">
+                        <i class="fas fa-plus" aria-hidden="true"></i> Connect account
+                    </button>
+                </div>
+            </header>
+
+            <div v-if="connecting.error" class="am-x-alert mt-3" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{ connecting.error }}</div>
 
             <div v-if="!data" class="text-center py-5">
                 <span v-if="!loadError" class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading…</span></span>
                 <div v-else class="am-muted">{{ loadError }} <button type="button" class="btn btn-link" @click="load">Try again</button></div>
             </div>
 
-            <section v-else-if="!data.accounts.length" class="am-box am-box--big mt-3">
-                <h3>No {{ data.label }} account connected yet</h3>
-                <p class="am-muted">Sign in to {{ data.label }}, then pick which of its ad accounts to bring into the CRM. You can connect more later.</p>
-                <button v-if="data.configured" type="button" class="btn btn-primary" :disabled="connecting.busy" @click="connect(key)">Connect account</button>
-                <span v-else class="am-chip is-no">Not set up on this server yet</span>
+            <section v-else-if="!data.accounts.length" class="dl-panel am-xp-empty dl-anim">
+                <span class="am-xp-empty-ic"><BrandMark :provider="key" /></span>
+                <h3 class="dl-title serif">No {{ data.label }} account connected yet</h3>
+                <p class="dl-sub">Sign in to {{ data.label }}, then pick which of its ad accounts to bring into the CRM. You can connect more later.</p>
+                <button v-if="data.configured" type="button" class="am-xp-btn is-brand" :disabled="connecting.busy" @click="connect(key)"><i class="fas fa-plug" aria-hidden="true"></i> Connect account</button>
+                <span v-else class="am-x-pill is-off">Not set up on this server yet</span>
             </section>
 
-            <div v-else class="am-box am-box--tbl am-tbl mt-3" :class="{ 'am-dim': busy }">
-                <table>
-                    <thead>
-                        <tr><th>Account</th><th>Account ID</th><th>Currency</th><th>Status</th><th>Last synced</th><th><span class="visually-hidden">Actions</span></th></tr>
-                    </thead>
-                    <tbody>
-                        <template v-for="c in data.accounts" :key="c.id">
-                            <tr>
-                                <td>
-                                    <RouterLink v-if="c.state === 'connected'" :to="{ name: 'ad-manager.account', params: { id: c.id } }"><strong>{{ c.name }}</strong></RouterLink>
-                                    <strong v-else>{{ c.name || 'Sign-in without an ad account' }}</strong>
-                                    <div v-if="c.agent" class="am-muted am-small">Ad leads go to {{ c.agent }}</div>
-                                    <div v-if="c.connected_by" class="am-muted am-small">Connected by {{ c.connected_by }}</div>
-                                </td>
-                                <td>{{ c.external_account_id || '—' }}</td>
-                                <td>{{ c.currency || '—' }}</td>
-                                <td>
-                                    <span class="am-chip" :class="c.state === 'connected' && !c.last_error ? 'is-ok' : 'is-no'">{{ c.state === 'connected' && c.last_error ? 'Sync problem' : c.state_label }}</span>
-                                    <div v-if="c.state === 'connected' && c.last_error" class="am-muted am-small" role="alert">{{ limit(c.last_error, 120) }}</div>
-                                    <div v-if="expiresSoon(c)" class="am-muted am-small">Facebook asks you to sign in again before {{ formatDate(c.expires_at) }}.</div>
-                                </td>
-                                <td class="text-nowrap">{{ c.last_synced_at ? ago(c.last_synced_at) : 'Not yet' }}</td>
-                                <td>
-                                    <div class="am-row-acts">
-                                        <RouterLink v-if="c.state === 'connected'" :to="{ name: 'ad-manager.account', params: { id: c.id } }" class="btn btn-sm btn-primary">Open dashboard</RouterLink>
-                                        <RouterLink v-if="c.state === 'choose'" :to="{ name: 'ad-manager.choose', params: { provider: key }, query: { from: c.id } }" class="btn btn-sm btn-primary">Choose ad account</RouterLink>
-                                        <button v-if="data.configured" type="button" class="btn btn-sm portal-btn-ghost" :disabled="connecting.busy" @click="connect(key, { account: c.id })">Reconnect</button>
-                                        <button type="button" class="btn btn-sm portal-btn-ghost" @click="disconnect(c)">Disconnect</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <!-- Lead delivery: who gets the leads, Pages (Meta) or the lead form webhook (Google / Microsoft) -->
-                            <tr class="am-sub">
-                                <td colspan="6">
-                                    <div class="am-sub__in">
-                                        <div v-if="data.agents.length" class="am-sub__agent">
-                                            <label :for="`am-agent-${c.id}`" class="fw-semibold">New ad leads go to</label>
-                                            <select :id="`am-agent-${c.id}`" class="form-select form-select-sm" :value="c.agent_id ?? ''" :disabled="saving === c.id" @change="saveAgent(c, $event.target.value)">
-                                                <option value="">The agency's lead assignment rules</option>
-                                                <option v-for="a in data.agents" :key="a.id" :value="a.id">{{ a.name }}</option>
-                                            </select>
-                                        </div>
-                                        <span v-if="c.leads_synced_at" class="am-muted am-small">Leads checked {{ ago(c.leads_synced_at) }}</span>
-                                        <span v-if="c.failed_leads > 0" class="am-warn">
-                                            {{ plural(c.failed_leads, 'ad lead') }} not added to Leads
-                                            <RouterLink v-if="c.state === 'connected'" :to="{ name: 'ad-manager.account', params: { id: c.id, section: 'settings' } }" class="ms-1">See why</RouterLink>
-                                        </span>
-                                        <span v-if="c.sync_error" class="am-muted am-small" role="alert">Lead sync: {{ limit(c.sync_error, 160) }}</span>
+            <div v-else class="am-xp-list" :class="{ 'am-dim': busy }">
+                <article v-for="(c, i) in data.accounts" :key="c.id" class="am-xp-acc dl-anim" :style="{ animationDelay: `${i * 60}ms` }">
+                    <div class="am-xp-acc-main">
+                        <span class="am-xp-avatar">{{ initials(c.name) }}</span>
+                        <div class="am-xp-acc-id">
+                            <RouterLink v-if="c.state === 'connected'" :to="{ name: 'ad-manager.account', params: { id: c.id } }" class="am-xp-acc-name">{{ c.name }}</RouterLink>
+                            <span v-else class="am-xp-acc-name">{{ c.name || 'Sign-in without an ad account' }}</span>
+                            <div class="am-xp-meta">
+                                <span v-if="c.external_account_id"><i class="fas fa-hashtag" aria-hidden="true"></i> {{ c.external_account_id }}</span>
+                                <span v-if="c.currency"><i class="fas fa-coins" aria-hidden="true"></i> {{ c.currency }}</span>
+                                <span><i class="fas fa-rotate" aria-hidden="true"></i> Synced {{ c.last_synced_at ? ago(c.last_synced_at) : 'not yet' }}</span>
+                                <span v-if="c.connected_by"><i class="fas fa-user" aria-hidden="true"></i> {{ c.connected_by }}</span>
+                            </div>
+                        </div>
+                        <span class="am-x-pill" :class="statusTone(c)">{{ c.state === 'connected' && c.last_error ? 'Sync problem' : c.state_label }}</span>
+                        <div class="am-xp-acc-acts">
+                            <RouterLink v-if="c.state === 'connected'" :to="{ name: 'ad-manager.account', params: { id: c.id } }" class="am-xp-btn is-brand">
+                                <i class="fas fa-chart-line" aria-hidden="true"></i> Open dashboard
+                            </RouterLink>
+                            <RouterLink v-if="c.state === 'choose'" :to="{ name: 'ad-manager.choose', params: { provider: key }, query: { from: c.id } }" class="am-xp-btn is-brand">
+                                <i class="fas fa-list-check" aria-hidden="true"></i> Choose ad account
+                            </RouterLink>
+                            <button v-if="data.configured" type="button" class="am-xp-btn is-soft" :disabled="connecting.busy" title="Sign in again" @click="connect(key, { account: c.id })">
+                                <i class="fas fa-arrows-rotate" aria-hidden="true"></i> Reconnect
+                            </button>
+                            <button type="button" class="am-xp-btn is-danger" title="Disconnect" @click="disconnect(c)">
+                                <i class="fas fa-link-slash" aria-hidden="true"></i><span class="visually-hidden">Disconnect</span>
+                            </button>
+                        </div>
+                    </div>
 
-                                        <details v-if="key === 'meta'" class="am-detail">
-                                            <summary>Facebook Pages of this sign-in ({{ c.pages.length }})</summary>
-                                            <ul v-if="c.pages.length" class="am-list">
-                                                <li v-for="pg in c.pages" :key="pg.id"><span>{{ pg.name }}</span><span class="am-muted am-small">{{ pg.id }}</span></li>
-                                            </ul>
-                                            <p v-else class="am-muted am-small mb-1">This sign-in manages no Facebook Pages, so there are no lead forms to read. Reconnect and allow your Pages.</p>
-                                            <p class="am-muted am-small mb-0">Pages that send lead-form leads into the CRM are connected in <RouterLink :to="{ name: 'integrations.facebook' }">Integrations › Facebook</RouterLink>.</p>
-                                        </details>
-                                        <details v-else-if="c.webhook_url" class="am-detail">
-                                            <summary>Lead form webhook</summary>
-                                            <p v-if="key === 'google'" class="am-muted am-small mt-2 mb-0">
-                                                Lead forms made in the CRM send their leads here by themselves. For other forms, open the <strong>lead form asset</strong> in Google Ads →
-                                                <strong>Lead delivery options</strong> → webhook integration, and paste this account's URL and key. <strong>Send test data</strong> shows up in the account's settings (it is not added to Leads).
-                                            </p>
-                                            <p v-else class="am-muted am-small mt-2 mb-0">
-                                                Microsoft Advertising sends each lead form submission to the CRM. In Microsoft Advertising, open the <strong>lead form</strong> asset → lead delivery → <strong>webhook</strong>, and paste this URL.
-                                            </p>
-                                            <div class="am-hook">
-                                                <label>Webhook URL
-                                                    <span class="input-group input-group-sm">
-                                                        <input class="form-control" readonly :value="c.webhook_url" @focus="$event.target.select()">
-                                                        <button type="button" class="btn portal-btn-ghost" @click="copyText(c.webhook_url, 'Webhook URL')">Copy</button>
-                                                    </span>
-                                                </label>
-                                                <label v-if="key === 'google'">Key
-                                                    <span class="input-group input-group-sm">
-                                                        <input class="form-control" readonly :value="hookKey(c)" @focus="$event.target.select()">
-                                                        <button type="button" class="btn portal-btn-ghost" @click="copyText(hookKey(c), 'Key')">Copy</button>
-                                                    </span>
-                                                </label>
-                                            </div>
-                                        </details>
-                                    </div>
-                                </td>
-                            </tr>
-                        </template>
-                    </tbody>
-                </table>
+                    <div v-if="(c.state === 'connected' && c.last_error) || c.sync_error || expiresSoon(c)" class="am-xp-issues">
+                        <p v-if="c.state === 'connected' && c.last_error" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ limit(c.last_error, 160) }}</p>
+                        <p v-if="c.sync_error" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> Lead sync: {{ limit(c.sync_error, 160) }}</p>
+                        <p v-if="expiresSoon(c)" class="is-warn"><i class="fas fa-clock" aria-hidden="true"></i> Facebook asks you to sign in again before {{ formatDate(c.expires_at) }}.</p>
+                    </div>
+
+                    <!-- Lead delivery: who gets the leads, Pages (Meta); webhooks live in the account's Settings -->
+                    <div class="am-xp-leads">
+                        <div v-if="data.has_agents" class="am-xp-agent" :class="{ 'is-saving': saving === c.id }">
+                            <span class="am-xp-agent-label"><i class="fas fa-user-tie" aria-hidden="true"></i> New ad leads go to</span>
+                            <RemoteSelect endpoint="/ad-manager/agent-options" button-class="am-xp-pick" placeholder="The agency's lead assignment rules"
+                                          :model-value="c.agent_id ?? null" :initial="c.agent_id ? { id: c.agent_id, name: c.agent } : null"
+                                          @update:model-value="saveAgent(c, $event)" />
+                        </div>
+                        <span v-else-if="c.agent" class="am-xp-tag"><i class="fas fa-user-tie" aria-hidden="true"></i> Ad leads go to {{ c.agent }}</span>
+                        <span v-if="c.leads_synced_at" class="am-xp-tag"><i class="fas fa-inbox" aria-hidden="true"></i> Leads checked {{ ago(c.leads_synced_at) }}</span>
+                        <span v-if="c.failed_leads > 0" class="am-xp-tag is-warn">
+                            <i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{ plural(c.failed_leads, 'ad lead') }} not added to Leads
+                            <RouterLink v-if="c.state === 'connected'" :to="{ name: 'ad-manager.account', params: { id: c.id, section: 'settings' } }">See why</RouterLink>
+                        </span>
+
+                        <RouterLink v-if="c.state === 'connected'" :to="{ name: 'ad-manager.import', params: { id: c.id } }" class="am-xp-btn is-soft am-xp-import"
+                                    :title="key === 'microsoft' ? 'Microsoft has no API for past leads: upload the CSV you export from Microsoft Advertising' : 'Pick leads from the last 7, 30 or 90 days and add them to Leads'">
+                            <i class="fas fa-download" aria-hidden="true"></i> {{ key === 'microsoft' ? 'Import past leads (CSV)' : 'Import past leads' }}
+                        </RouterLink>
+
+                        <details v-if="key === 'meta'" class="am-xp-detail">
+                            <summary><i class="fas fa-flag" aria-hidden="true"></i> Facebook Pages of this sign-in ({{ c.pages.length }})</summary>
+                            <ul v-if="c.pages.length" class="am-list">
+                                <li v-for="pg in c.pages" :key="pg.id"><span>{{ pg.name }}</span><span class="am-muted am-small">{{ pg.id }}</span></li>
+                            </ul>
+                            <p v-else class="am-muted am-small mb-1">This sign-in manages no Facebook Pages, so there are no lead forms to read. Reconnect and allow your Pages.</p>
+                            <p class="am-muted am-small mb-0">Pages that send lead-form leads into the CRM are connected in <RouterLink :to="{ name: 'integrations.facebook' }">Integrations › Facebook</RouterLink>.</p>
+                        </details>
+                    </div>
+                </article>
             </div>
 
-            <p class="am-muted am-lead mt-3">Facebook Pages for lead forms are connected in <RouterLink :to="{ name: 'integrations.facebook' }">Integrations › Facebook</RouterLink>.</p>
+            <div v-if="key === 'meta'" class="dl-panel am-x-note mt-3">
+                <span class="am-x-note-ic"><i class="fas fa-circle-info" aria-hidden="true"></i></span>
+                <p class="dl-sub mb-0">Facebook Pages for lead forms are connected in <RouterLink :to="{ name: 'integrations.facebook' }">Integrations › Facebook</RouterLink>.</p>
+            </div>
             <MsSignInDialog />
-        </template>
+        </div>
     </div>
 </template>
 
@@ -127,7 +122,7 @@
 /**
  * CRM › Ads › one platform (LeadSnap's ads_platform.blade.php): its connected ad accounts with state,
  * last sync, who gets their leads, Open / Choose / Reconnect / Disconnect, and the lead delivery details
- * (Meta: the sign-in's Pages; Google / Microsoft: the lead form webhook). The sign-in comes back here
+ * (Meta: the sign-in's Pages; lead form webhooks are in each account's Settings). The sign-in comes back here
  * with ?ok= or ?error=.
  */
 import { computed, onMounted, ref, watch } from 'vue';
@@ -139,9 +134,10 @@ import { useToast } from '../../composables/useToast';
 import { useConfirm } from '../../composables/useConfirm';
 import { formatDate, provider, report } from './ads';
 import { useAdsConnect } from './useAdsConnect';
-import ProviderLogo from './components/ProviderLogo.vue';
+import BrandMark from './components/BrandMark.vue';
+import RemoteSelect from '../../components/RemoteSelect.vue';
 import MsSignInDialog from './components/MsSignInDialog.vue';
-import { ago, copyText, plural, useFlashQuery } from './components/entry/entry';
+import { ago, plural, useFlashQuery } from './components/entry/entry';
 
 const route = useRoute();
 const toast = useToast();
@@ -150,6 +146,7 @@ const { connect, state: connecting } = useAdsConnect();
 useFlashQuery();
 
 const key = computed(() => String(route.params.provider));
+const look = computed(() => provider(key.value));
 const data = ref(null);
 const loadError = ref('');
 const locked = ref(null);
@@ -162,7 +159,12 @@ const from = computed(() => data.value?.accounts.find((c) => c.state === 'connec
 const limit = (s, n) => (s && s.length > n ? `${s.slice(0, n - 1)}…` : s);
 const statusTone = (c) => (c.state === 'connected' && !c.last_error ? 'is-ok' : c.state === 'choose' ? 'is-warn' : 'is-bad');
 const expiresSoon = (c) => key.value === 'meta' && c.state === 'connected' && c.expires_at && new Date(c.expires_at).getTime() < Date.now() + 10 * 86400000;
-const hookKey = (c) => String(c.webhook_url || '').split('/').pop();
+const counts = computed(() => {
+    const list = data.value?.accounts || [];
+    const ok = list.filter((c) => c.state === 'connected' && !c.last_error).length;
+    return { ok, attention: list.length - ok };
+});
+const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
 
 function load() {
     loadError.value = '';
@@ -178,7 +180,8 @@ function load() {
 
 function saveAgent(c, value) {
     saving.value = c.id;
-    report(http.put(`/ad-manager/accounts/${c.id}`, { agent_id: value === '' ? null : Number(value) }), toast)
+    if ((value ?? null) === (c.agent_id ?? null)) return;
+    report(http.put(`/ad-manager/accounts/${c.id}`, { agent_id: value == null || value === '' ? null : Number(value) }), toast)
         .then((res) => {
             const i = data.value.accounts.findIndex((x) => x.id === c.id);
             if (i >= 0 && res.account) data.value.accounts[i] = { ...data.value.accounts[i], ...res.account };
