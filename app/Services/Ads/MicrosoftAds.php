@@ -65,7 +65,9 @@ class MicrosoftAds
         if (self::via() === 'google') {
             return 'https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query([
                 'client_id' => config('services.microsoft_ads.google_client_id'), 'redirect_uri' => $redirect, 'response_type' => 'code', 'state' => $state,
-                'scope' => 'profile email', 'access_type' => 'offline', 'prompt' => 'consent',   // offline + consent: a refresh token
+                // openid email (not Microsoft's example "profile email"): Google echoes the granted scopes in the callback address, and
+                // the live server's firewall refuses one containing "userinfo.profile" (403). The email identifies the Microsoft Advertising user.
+                'scope' => 'openid email', 'access_type' => 'offline', 'prompt' => 'consent',   // offline + consent: a refresh token
             ]);
         }
 
