@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import { useHomePage } from '../composables/useHomePage';
 import { useSearchFilters, quickSelect } from '../composables/useSearchFilters';
 import LocationAutocomplete from '../components/LocationAutocomplete.vue';
+import HeroFinder from '../components/home/HeroFinder.vue';
 import { useWishlist } from '../composables/useWishlist';
 import CompareToggle from '../components/compare/CompareToggle.vue';
 import { useStaticText } from '../composables/useStaticText';
@@ -18,6 +19,7 @@ import AdBlock from '../components/AdBlock.vue';
 import PhoneInput from '../components/PhoneInput.vue';
 import { cloudinaryUrl } from '../utils/cloudinary';
 import { contactError as findContactProblem } from '../composables/useContactValidation';
+import '../../css/home-hero-designs.css';
 
 // One fetch for the whole page (see routes/api.php -> Api\HomeController) instead of a
 // request per section — every section below just reads its own slice of `homePage.value`.
@@ -85,12 +87,162 @@ const popularPlacesSection = computed(() => homePage.value?.popularPlaces || nul
 const testimonialsSection = computed(() => homePage.value?.testimonials || null);
 const contactInfo = computed(() => homePage.value?.contact || null);
 
+// Phones get a lighter poster (the LCP image) — welcome.blade.php preloads the same file per width.
+const heroPoster = window.innerWidth < 768 ? '/frontend/assets/images/home/hero-bg-mobile.jpg' : '/frontend/assets/images/home/hero-bg.jpg';
+// Banner design: the switch on the banner itself (remembered in this browser); ?hero=<design> opens one.
+const HERO_DESIGNS = [
+    { key: 'classic', label: 'Classic' },
+    { key: 'cinematic', label: 'Cinematic' },
+    { key: 'spotlight', label: 'Spotlight' },
+    { key: 'framed', label: 'Framed' },
+    { key: 'rise', label: 'Rise (animated)' },
+    { key: 'reveal', label: 'Skyline reveal (animated)' },
+    { key: 'shutters', label: 'Shutters (animated)' },
+    { key: 'pins', label: 'Pin drop (animated)' },
+];
+const HERO_DESIGN_KEY = 'mw-hero-design';
+const isHeroDesign = (key) => HERO_DESIGNS.some((d) => d.key === key);
+const heroDesign = ref((() => {
+    const asked = new URLSearchParams(window.location.search).get('hero');
+    if (isHeroDesign(asked)) return asked;
+    try { const saved = localStorage.getItem(HERO_DESIGN_KEY); if (isHeroDesign(saved)) return saved; } catch { /* private mode */ }
+    return 'classic';
+})());
+const designMenuOpen = ref(false);
+function pickHeroDesign(key) {
+    heroDesign.value = key;
+    designMenuOpen.value = false;
+    slideIndex.value = 0;
+    try { localStorage.setItem(HERO_DESIGN_KEY, key); } catch { /* private mode */ }
+    // Back to classic: its dropdowns + price slider are new elements — bind them again.
+    if (key === 'classic') refreshLegacyScripts();
+}
+// A click anywhere else closes the design menu.
+function closeDesignMenu(e) { if (!e.target.closest?.('.mw-hero__designs')) designMenuOpen.value = false; }
+document.addEventListener('click', closeDesignMenu);
+onBeforeUnmount(() => document.removeEventListener('click', closeDesignMenu));
+const heroDesignLabel = computed(() => HERO_DESIGNS.find((d) => d.key === heroDesign.value)?.label);
+const heroUsesSlides = computed(() => heroDesign.value !== 'classic');
+// Each new design has its own photos (public/frontend/assets/images/home/hero; phones get the -m size).
+// Classic keeps the CMS banner video.
+const HERO_IMG = '/frontend/assets/images/home/hero/';
+const heroPhoto = (name) => `${HERO_IMG}${name}${window.innerWidth < 768 ? '-m' : ''}.webp`;
+const HERO_PHOTOS = {
+    cinematic: [['villa-burj-dusk', 1], ['villa-pool-skyline', 2], ['villa-waterfront-night', 3], ['villa-community-dusk', 4]],
+    spotlight: [['villa-sea-sunset']],
+    framed: [['living-room-skyline']],
+    rise: [['apartment-building']],
+    shutters: [['villa-garden-day']],
+    pins: [['community-lake']],
+};
+// Skyline reveal: the Dubai skyline time-lapse, seen through the letters first.
+const REVEAL_VIDEO = '/frontend/assets/video/31956-389724705.mp4';
+const REVEAL_POSTER = heroPhoto('villa-burj-dusk');
+// Cinematic: every photo brings its own headline (CMS › static texts, home.hero_copy.cinematic.slide_N_*).
+const CINEMATIC_COPY = {
+    1: ['Villas with a *Burj Khalifa* view', 'Private pools, palm gardens and the city skyline at sunset.'],
+    2: ['Wake up to the *skyline*', 'Waterfront homes minutes from Downtown Dubai.'],
+    3: ['Life on the *waterfront*', 'Infinity pools and sea views across the UAE.'],
+    4: ['Communities made for *family life*', 'Green streets, parks and schools close to home.'],
+};
+const heroSlides = computed(() => (HERO_PHOTOS[heroDesign.value] || []).map(([name, extra]) => {
+    const slide = { key: name, image: heroPhoto(name), alt: '' };
+    if (heroDesign.value === 'cinematic') {
+        slide.line_1 = t(`home.hero_copy.cinematic.slide_${extra}_title`, CINEMATIC_COPY[extra][0]);
+        slide.line_2 = t(`home.hero_copy.cinematic.slide_${extra}_sub`, CINEMATIC_COPY[extra][1]);
+    }
+    return slide;
+}));
+// Animated designs (rise, reveal, shutters, pins) play an intro; "Play again" replays it.
+const ANIMATED = ['rise', 'reveal', 'shutters', 'pins'];
+const RISE_FLOORS = 14;
+const SHUTTER_PANELS = 9;
+const introRun = ref(0);
+// Pin drop: one pin per property type (the admin's list), over the community photo.
+// A type whose name matches a building in the photo sits on that building; any other type takes a free spot.
+const PIN_PLACES = [
+    { match: /pent/i, at: [88, 22] },        // top of the tower, right
+    { match: /apart|flat/i, at: [84, 50] },  // the tower, right
+    { match: /town/i, at: [47, 60] },        // the townhouse row
+    { match: /villa/i, at: [60, 65] },       // the larger house at the end of the row
+];
+const PIN_FREE_SPOTS = [[72, 44], [92, 66], [44, 50]];
+const heroPins = computed(() => {
+    const places = PIN_PLACES.map((p) => ({ ...p, used: false }));
+    const free = [...PIN_FREE_SPOTS];
+    const pins = [];
+    for (const o of propertyTypeOptions.value) {
+        if (pins.length >= 5) break;
+        const place = places.find((p) => !p.used && p.match.test(`${o.label} ${o.value}`));
+        let at = null;
+        if (place) { place.used = true; at = place.at; } else if (free.length) at = free.shift();
+        if (at) pins.push({ ...o, x: at[0], y: at[1] });
+    }
+    return pins;
+});
+function pinSearch(pin) {
+    runHeroSearch({ tab: 'listing_type:sale', location: '', place: null, bedrooms: '', propertyType: pin.value, min: 0, max: 0 });
+}
+// Pin drop: the photo + pins lean with the pointer (a light 3D tilt).
+const tilt = reactive({ x: 0, y: 0 });
+function onHeroMove(e) {
+    if (heroDesign.value !== 'pins' || reducedMotionPref) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    tilt.x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    tilt.y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+}
+const reducedMotionPref = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const SLIDE_MS = 7000;
+const slideIndex = ref(0);
+const slideRun = ref(0); // bumps on every change, restarting the progress bar
+const slidePaused = ref(false);
+const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const heroSlideNav = computed(() => heroDesign.value === 'cinematic' && heroSlides.value.length > 1);
+function goSlide(i) {
+    const n = heroSlides.value.length;
+    if (!n) return;
+    slideIndex.value = (i + n) % n;
+    slideRun.value++;
+    restartSlideTimer();
+}
+let slideTimer = null;
+function restartSlideTimer() {
+    clearTimeout(slideTimer);
+    if (!heroSlideNav.value || reducedMotion) return;
+    slideTimer = setTimeout(() => {
+        if (slideHeld.value || document.hidden) restartSlideTimer();
+        else goSlide(slideIndex.value + 1);
+    }, SLIDE_MS);
+}
+watch(heroSlideNav, restartSlideTimer, { immediate: true });
+watch(() => heroSlides.value.length, () => { if (slideIndex.value >= heroSlides.value.length) slideIndex.value = 0; });
+onBeforeUnmount(() => clearTimeout(slideTimer));
+const activeSlide = computed(() => heroSlides.value[slideIndex.value] || null);
+// Banner text per design. Classic + cinematic use the CMS banner lines (cinematic: each slide's own);
+// the others have their own copy (CMS › static texts, home.hero_copy.*). *Words* in stars are highlighted.
+const emParts = (text) => String(text || '').split(/(\*[^*]+\*)/).filter(Boolean).map((x) => (/^\*[^*]+\*$/.test(x) ? { em: true, text: x.slice(1, -1) } : { text: x }));
+const heroCopy = computed(() => {
+    const d = heroDesign.value;
+    if (d === 'classic') return { eyebrow: '', title: emParts(heroLine1.value), sub: heroLine2.value };
+    if (d === 'cinematic') {
+        return { eyebrow: t('home.hero_copy.cinematic.eyebrow', 'Featured in the UAE'), title: emParts(activeSlide.value?.line_1), sub: activeSlide.value?.line_2 };
+    }
+    const COPY = {
+        spotlight: ['AI property search', 'Just say *what you want*.', 'Tell {name} in your own words — area, size, budget — and get homes that match.'],
+        framed: ['Buy · Rent · Invest', 'Live where *you love*', 'Every listing across the UAE, searched in one place.'],
+        rise: ['AI home finder', 'Watch your *next home* take shape', 'Tell {name} what you need and get matching homes in seconds.'],
+        reveal: ['Dubai, live', 'The city that *never stops* rising', 'Find your place in it — search any area, or just ask {name}.'],
+        shutters: ['Open the door', 'Your new home is *one sentence* away', 'Fill in the blanks and we’ll show you every match.'],
+        pins: ['Explore communities', 'Pick a pin, *find your street*', 'Tap a pin to browse that home type, or search any area in the UAE.'],
+    }[d];
+    const tx = (k, i) => t(`home.hero_copy.${d}.${k}`, COPY[i]).replace('{name}', assistantName);
+    return { eyebrow: tx('eyebrow', 0), title: emParts(tx('title', 1)), sub: tx('sub', 2) };
+});
+// Cinematic: each slide brings its own banner's headline.
 const heroLine1 = computed(() => banner.value?.line_1 || 'Your Trusted Partner in');
 const heroLine2 = computed(() => banner.value?.line_2 || 'Finding the Best Properties');
 // Wait for /api/home before picking a video — starting the bundled fallback first downloads two videos.
 const heroVideoUrl = computed(() => (homeLoaded.value ? banner.value?.video_url || '/frontend/assets/video/banner.mp4' : ''));
-// Phones get a lighter poster (the LCP image) — welcome.blade.php preloads the same file per width.
-const heroPoster = window.innerWidth < 768 ? '/frontend/assets/images/home/hero-bg-mobile.jpg' : '/frontend/assets/images/home/hero-bg.jpg';
 // The video starts empty (poster only) and its first <source> loads by itself — re-creating the
 // element then would repaint the hero late. Only a later URL change (language switch) re-mounts it.
 const heroVideoKey = ref(0);
@@ -112,13 +264,21 @@ const heroAiParts = computed(() => {
     let i = 0;
     return tokens.map((tk) => (tk.kind === 'space' ? tk : { ...tk, i: i++ }));
 });
-const { open: openAssistant, isOpen: assistantOpen } = useChatbot();
+const { open: openAssistant, isOpen: assistantOpen, sendMessage: sendToAssistant } = useChatbot();
 const { startTour } = useGuide();
 // "Ask AI" turns the banner card into the chat (the same Noor conversation, moved into the card);
 // the chat's close button brings the banner back. Phones open the usual chat panel.
 const { embedTarget, embedIn, unembed } = useChatEmbed();
 const heroChatEl = ref(null);
 const heroChatting = computed(() => assistantOpen.value && !!heroChatEl.value && embedTarget.value === heroChatEl.value);
+// The slider waits while the pointer is on the banner or the chat is open in it.
+const slideHeld = computed(() => slidePaused.value || heroChatting.value);
+// Let go: the current slide gets a fresh full turn (its bar restarts too).
+watch(slideHeld, (held) => {
+    if (held) return;
+    slideRun.value++;
+    restartSlideTimer();
+});
 // The banner flips back in when the chat closes.
 const heroBack = ref(false);
 let heroBackTimer = null;
@@ -131,6 +291,11 @@ watch(heroChatting, (on, was) => {
 function askAssistant() {
     if (window.innerWidth >= 768 && heroChatEl.value) embedIn(heroChatEl.value);
     openAssistant();
+}
+// Banner designs' "Ask Noor": open the chat in the banner, then send what the visitor typed (if anything).
+function askWith(text) {
+    askAssistant();
+    if (text) nextTick(() => sendToAssistant(text));
 }
 // Leaving the home page while chatting: the chat carries on in its usual panel.
 onBeforeUnmount(() => { if (embedTarget.value === heroChatEl.value) unembed(); });
@@ -204,21 +369,25 @@ const heroTypeLabel = computed(() => propertyTypeOptions.value.find((o) => o.val
  * filters (same query keys as the listing page) — a picked city/community filters exactly by it.
  */
 function submitHeroSearch() {
-    const place = heroSearch.place;
+    // The price slider lives in a script.js-managed dropdown, so read its thumbs directly.
+    runHeroSearch({ ...heroSearch, min: Number(heroPriceMin.value?.value || 0), max: Number(heroPriceMax.value?.value || priceMax.value) });
+}
+/** Every banner design searches through here: { tab, location, place, bedrooms, propertyType, min, max }. */
+function runHeroSearch(c) {
+    const place = c.place;
     if (['address', 'property'].includes(place?.type) && place.slug) {
         router.push(`/property-details/${place.slug}`);
         return;
     }
     const query = {};
-    const [tabKey, tabValue] = heroSearch.tab.split(':');
+    const [tabKey, tabValue] = c.tab.split(':');
     query[tabKey] = tabValue;
     if (place && (place.type === 'city' || place.type === 'community')) query[place.type] = place.label;
-    else if (heroSearch.location.trim()) query.location = heroSearch.location.trim();
-    if (heroSearch.bedrooms) query.bedrooms = heroSearch.bedrooms;
-    if (heroSearch.propertyType) query.property_type = heroSearch.propertyType;
-    // The price slider lives in a script.js-managed dropdown, so read its thumbs directly.
-    const lo = Number(heroPriceMin.value?.value || 0);
-    const hi = Number(heroPriceMax.value?.value || priceMax.value);
+    else if (String(c.location || '').trim()) query.location = String(c.location).trim();
+    if (c.bedrooms) query.bedrooms = c.bedrooms;
+    if (c.propertyType) query.property_type = c.propertyType;
+    const lo = Number(c.min || 0);
+    const hi = Number(c.max || priceMax.value);
     if (lo > 0) query.min_price = String(lo);
     if (hi < priceMax.value) query.max_price = String(hi);
     router.push({ path: '/properties', query });
@@ -383,6 +552,8 @@ const popularPlaces = computed(() => {
 });
 
 // Nothing to show until the admin has added at least one real place — no placeholder cities.
+// Popular places' names — the cinematic banner offers them as one-tap searches.
+const heroPlaceNames = computed(() => (popularPlacesSection.value?.places || []).map((p) => p.name).filter(Boolean));
 const showPopularPlaces = computed(() => popularPlaces.value.length > 0);
 
 watch(popularPlaces, () => {
@@ -539,18 +710,62 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
 
 <template>
     <main :style="restReady ? null : { minHeight: '100vh' }">
-        <section class="mw-hero">
-            <video :key="heroVideoKey" class="mw-hero__video" autoplay muted loop playsinline :poster="heroPoster" aria-hidden="true">
+        <!-- Banner design (CMS › Home Banners › Banner Design; ?hero=<design> previews one): classic is the
+             original video + glass card; the others restyle the same title / tabs / search / AI line. -->
+        <section class="mw-hero" :class="`mw-hero--${heroDesign}`" @mouseenter="slidePaused = true" @mouseleave="slidePaused = false; tilt.x = 0; tilt.y = 0" @mousemove="onHeroMove">
+            <video v-if="!heroUsesSlides" :key="heroVideoKey" class="mw-hero__video" autoplay muted loop playsinline :poster="heroPoster" aria-hidden="true">
                 <source v-if="heroVideoUrl" :src="heroVideoUrl" type="video/mp4">
             </video>
+            <!-- New designs: their own photos / video and intro animations. -->
+            <div v-else :key="ANIMATED.includes(heroDesign) ? `${heroDesign}-${introRun}` : heroDesign" class="mw-hero__media" aria-hidden="true" :style="heroDesign === 'pins' ? { '--tx': tilt.x, '--ty': tilt.y } : null">
+                <!-- Rise: a blueprint of the building, then its floors stack up one by one. -->
+                <div v-if="heroDesign === 'rise'" class="mw-rise" :style="{ '--floors': RISE_FLOORS }">
+                    <img class="mw-rise__blueprint" :src="heroSlides[0].image" alt="">
+                    <i class="mw-rise__grid"></i>
+                    <img v-for="n in RISE_FLOORS" :key="n" class="mw-rise__floor" :src="heroSlides[0].image" alt="" :style="{ '--f': n - 1 }">
+                    <i class="mw-rise__laser"></i>
+                    <i class="mw-rise__flash"></i>
+                </div>
+                <!-- Skyline reveal: the video plays inside giant letters, then the camera flies through them. -->
+                <div v-else-if="heroDesign === 'reveal'" class="mw-reveal">
+                    <video class="mw-reveal__video" autoplay muted loop playsinline :poster="REVEAL_POSTER"><source :src="REVEAL_VIDEO" type="video/mp4"></video>
+                    <div class="mw-reveal__mask"><span>{{ t('home.hero_copy.reveal.mask_word', 'DUBAI') }}</span></div>
+                </div>
+                <!-- Shutters: the photo opens like window blinds, panel by panel. -->
+                <div v-else-if="heroDesign === 'shutters'" class="mw-shutters" :style="{ '--n': SHUTTER_PANELS }">
+                    <img class="mw-shutters__base" :src="heroSlides[0].image" alt="">
+                    <div v-for="i in SHUTTER_PANELS" :key="i" class="mw-shutters__panel" :style="{ '--i': i - 1 }"><img :src="heroSlides[0].image" alt=""></div>
+                    <i class="mw-shutters__sun"></i>
+                </div>
+                <!-- Pin drop: the photo, leaning with the pointer. -->
+                <div v-else-if="heroDesign === 'pins'" class="mw-pinsbg"><img :src="heroSlides[0].image" alt=""></div>
+                <template v-else>
+                    <div v-for="(slide, i) in heroSlides" :key="slide.key" class="mw-hero__slide" :class="{ 'is-active': i === slideIndex }" :style="{ '--n': i }">
+                        <img :src="slide.image" :alt="slide.alt" :loading="i === 0 ? 'eager' : 'lazy'" decoding="async">
+                    </div>
+                </template>
+            </div>
+            <!-- Pin drop: one pin per property type; tapping one searches it. -->
+            <div v-if="heroDesign === 'pins'" :key="`pins-${introRun}`" class="mw-pins" :style="{ '--tx': tilt.x, '--ty': tilt.y }">
+                <button v-for="(pin, i) in heroPins" :key="pin.value" type="button" class="mw-pin" :style="{ left: `${pin.x}%`, top: `${pin.y}%`, '--d': i }" @click="pinSearch(pin)">
+                    <span class="mw-pin__label">{{ pin.label }} <b>→</b></span>
+                    <i class="mw-pin__dot"></i>
+                </button>
+            </div>
             <div class="container-ctn mw-hero__inner">
                 <div class="mw-hero__stage">
                 <!-- The chat (NoorShell) is placed here while it is open from "Ask AI". -->
                 <div ref="heroChatEl" class="mw-hero__chat" :class="{ 'is-on': heroChatting }"></div>
                 <div class="mw-hero__panel" :class="{ 'is-chatting': heroChatting, 'is-back': heroBack }" :aria-hidden="heroChatting ? 'true' : null">
-                    <h1 class="mw-hero__title">{{ heroLine1 }}</h1>
-                    <p class="mw-hero__subtitle">{{ heroLine2 }}</p>
+                    <div class="mw-hero__head" :key="heroDesign === 'cinematic' ? `slide-${slideIndex}` : `head-${heroDesign}-${introRun}`">
+                        <p v-if="heroCopy.eyebrow" class="mw-hero__eyebrow"><i aria-hidden="true"></i>{{ heroCopy.eyebrow }}</p>
+                        <h1 class="mw-hero__title"><template v-for="(part, k) in heroCopy.title" :key="k"><span v-if="part.em" class="mw-hero__em">{{ part.text }}</span><template v-else>{{ part.text }}</template></template></h1>
+                        <p class="mw-hero__subtitle">{{ heroCopy.sub }}</p>
+                    </div>
 
+                    <!-- The other designs search their own way (components/home/HeroFinder.vue). -->
+                    <HeroFinder v-if="heroDesign !== 'classic'" :key="ANIMATED.includes(heroDesign) ? `${heroDesign}-${introRun}` : heroDesign" :variant="heroDesign" :tabs="heroTabs" :bedroom-options="bedroomOptions" :type-options="propertyTypeOptions" :price-presets="pricePresets" :places="heroPlaceNames" :assistant-name="assistantName" v-ai-guide="{ key: 'home-search', order: 12, label: t('assistant_guide.targets.home_search', 'Then type an area or project, pick bedrooms, budget and property type, and press Search. Or just tell me — I’ll do it for you.') }" @search="runHeroSearch" @ask="askWith" @tour="assistantTour" />
+                    <div v-else class="mw-hero__box">
                     <div class="mw-hero__tabs" v-ai-guide="{ key: 'home-tabs', order: 10, label: t('assistant_guide.targets.home_tabs', 'First choose what you want: Buy, Rent, Ready to move in, or Off-Plan (still being built).') }" role="tablist" :aria-label="t('home.hero.tabs_aria_label')">
                         <button v-for="tab in heroTabs" :key="tabId(tab)" type="button" class="mw-hero__tab" :class="{ 'is-active': heroSearch.tab === tabId(tab) }" data-tab role="tab" :aria-selected="heroSearch.tab === tabId(tab)" @click="heroSearch.tab = tabId(tab)">{{ tab.label }}</button>
                     </div>
@@ -632,8 +847,38 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
                             </button>
                         </div>
                     </div>
+                    </div>
                 </div>
                 </div>
+            </div>
+            <button v-if="ANIMATED.includes(heroDesign)" type="button" class="mw-hero__replay" @click="introRun++">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                {{ heroDesign === 'rise' ? t('home.hero_copy.rise.replay', 'Build again') : t('home.hero_copy.replay', 'Play again') }}
+            </button>
+            <!-- Design switch: try the banner in each of its looks. -->
+            <div class="mw-hero__designs" :class="{ 'is-open': designMenuOpen }" @keydown.esc="designMenuOpen = false">
+                <button type="button" class="mw-hero__designs-btn" :aria-expanded="designMenuOpen" @click="designMenuOpen = !designMenuOpen">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="2" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="2" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="2" stroke="currentColor" stroke-width="2"/></svg>
+                    <span>{{ heroDesignLabel }}</span>
+                </button>
+                <div v-if="designMenuOpen" class="mw-hero__designs-menu" role="listbox">
+                    <button v-for="(d, i) in HERO_DESIGNS" :key="d.key" type="button" role="option" :aria-selected="heroDesign === d.key" :class="{ 'is-active': heroDesign === d.key }" @click="pickHeroDesign(d.key)">
+                        <i>{{ i + 1 }}</i>{{ d.label }}
+                    </button>
+                </div>
+            </div>
+            <!-- Slide controls: arrows + one bar per slide that fills while it shows. -->
+            <div v-if="heroSlideNav" class="mw-hero__slidenav">
+                <button type="button" class="mw-hero__slidearrow" :aria-label="t('home.hero.slider.prev', 'Previous slide')" @click="goSlide(slideIndex - 1)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button v-for="(slide, i) in heroSlides" :key="slide.key" type="button" class="mw-hero__slidebar" :class="{ 'is-active': i === slideIndex, 'is-paused': slideHeld }" :aria-label="`${i + 1} / ${heroSlides.length}`" :aria-current="i === slideIndex ? 'true' : null" @click="goSlide(i)">
+                    <span class="mw-hero__slidenum">{{ String(i + 1).padStart(2, '0') }}</span>
+                    <i :key="i === slideIndex ? `run-${slideRun}` : 'idle'" :style="{ '--slide-ms': `${SLIDE_MS}ms` }"></i>
+                </button>
+                <button type="button" class="mw-hero__slidearrow" :aria-label="t('home.hero.slider.next', 'Next slide')" @click="goSlide(slideIndex + 1)">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
             </div>
         </section>
 
