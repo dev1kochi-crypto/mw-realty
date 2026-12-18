@@ -57,7 +57,7 @@
  * ad accounts (?selection= from the sign-in callback), or "Add accounts from this sign-in" (?from=ID),
  * tick the ones to connect. Accounts already connected are shown but cannot be ticked.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import http, { errorMessage } from '../../api/http';
 import PlanLockedCard from '../../components/PlanLockedCard.vue';
@@ -122,4 +122,6 @@ function submit() {
 }
 
 onMounted(load);
+// Another sign-in ended while this page was open: show its accounts.
+watch(() => [route.query.selection, route.query.from], load);
 </script>

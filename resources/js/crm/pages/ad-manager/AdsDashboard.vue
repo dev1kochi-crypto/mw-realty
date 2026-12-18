@@ -2,182 +2,223 @@
     <div class="am-ep">
         <PlanLockedCard v-if="locked" title="Ads dashboard" heading="Unlock the Ads manager" icon="fas fa-rectangle-ad" feature="Ads" plural :locked="locked"
                         description="See every Google Ads, Facebook & Instagram and Microsoft Advertising account together: spend, clicks, conversions and the leads they bring in." />
-        <template v-else>
-            <div class="am-phead">
-                <h1 class="am-h1">Ads dashboard</h1>
-                <div class="am-acts">
+        <div v-else class="dl am-x">
+            <div class="am-x-head">
+                <div>
+                    <div class="portal-section-title mb-0">Ads dashboard</div>
+                    <p class="am-x-head-sub">
+                        <template v-if="data && data.accounts.length">
+                            All your connected ad accounts together: {{ plural(data.accounts.length, 'account') }}<template v-if="data.currency"> · amounts in {{ data.currency }}</template><template v-if="data.fetchedAt"> · updated {{ ago(data.fetchedAt) }}</template>.
+                        </template>
+                        <template v-else>Every Google Ads, Facebook &amp; Instagram and Microsoft Advertising account together: spend, clicks, conversions and the leads they bring in.</template>
+                    </p>
+                </div>
+                <div class="am-x-head-acts">
                     <button v-if="data?.accounts.length" type="button" class="btn portal-btn-ghost" :disabled="loading" title="Read every account from its platform again" @click="load(true)">
                         <i class="fas fa-rotate me-1" :class="{ 'fa-spin': loading }" aria-hidden="true"></i>Refresh
                     </button>
-                    <RouterLink :to="{ name: 'ad-manager.accounts' }" class="btn portal-btn-ghost">Ad accounts</RouterLink>
+                    <RouterLink v-if="data?.accounts.length" :to="{ name: 'ad-manager.new' }" class="btn portal-btn-ghost"><i class="fas fa-plus me-1" aria-hidden="true"></i>New campaign</RouterLink>
+                    <RouterLink :to="{ name: 'ad-manager.accounts' }" class="btn btn-primary"><i class="fas fa-arrow-trend-up me-1" aria-hidden="true"></i>Ad accounts</RouterLink>
                 </div>
             </div>
-            <p v-if="data" class="am-muted am-lead">
-                All your connected ad accounts together: {{ plural(data.accounts.length, 'account') }}<template v-if="data.currency"> · amounts in {{ data.currency }}</template><template v-if="data.fetchedAt"> · updated {{ ago(data.fetchedAt) }}</template>.
-            </p>
 
-            <div v-if="!data" class="text-center py-5">
-                <span v-if="!loadError" class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading…</span></span>
-                <div v-else class="am-muted">{{ loadError }} <button type="button" class="btn btn-link" @click="load()">Try again</button></div>
-            </div>
-
-            <template v-else>
-                <div v-if="data.attention.length" class="am-box am-warnbox" role="status">
-                    {{ data.attention.length }} {{ data.attention.length === 1 ? 'account needs' : 'accounts need' }} attention and {{ data.attention.length === 1 ? 'is' : 'are' }} not counted here:
+            <div v-if="data?.attention.length" class="am-x-alert" role="status">
+                <span class="am-x-alert-ic"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i></span>
+                <div>
+                    <strong>{{ data.attention.length }} {{ data.attention.length === 1 ? 'account needs' : 'accounts need' }} attention and {{ data.attention.length === 1 ? 'is' : 'are' }} not counted here:</strong>
                     <template v-for="(c, i) in data.attention" :key="c.id">
                         <RouterLink :to="{ name: 'ad-manager.platform', params: { provider: c.provider } }">{{ c.name || c.short }}</RouterLink>
                         ({{ c.state_label.toLowerCase() }})<template v-if="i < data.attention.length - 1">, </template>
                     </template>
                 </div>
+            </div>
 
-                <!-- Nothing connected yet -->
-                <section v-if="!data.accounts.length" class="am-box am-box--big mt-3">
-                    <h3>No ad account connected yet</h3>
-                    <p class="am-muted">Connect a Google Ads, Facebook &amp; Instagram or Microsoft Advertising account. Its spend, impressions and clicks then add up here.</p>
-                    <p v-if="connecting.error" class="am-err mt-0" role="alert">{{ connecting.error }}</p>
-                    <div class="am-cards am-cards--empty">
-                        <div v-for="p in catalog.data?.providers || []" :key="p.key" class="am-acard am-empty-p">
-                            <div class="am-acard__hd"><ProviderLogo :provider="p.key" /><div><h3>{{ p.label }}</h3></div></div>
-                            <div class="am-acard__acts">
-                                <button v-if="p.configured" type="button" class="btn btn-primary btn-sm" :disabled="connecting.busy" @click="connect(p.key)">Connect account</button>
-                                <span v-else class="am-chip is-no">Not set up on this server yet</span>
-                            </div>
-                        </div>
+            <div v-if="!data" class="text-center py-5">
+                <span v-if="!loadError" class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading…</span></span>
+                <div v-else class="text-muted">{{ loadError }} <button type="button" class="btn btn-link" @click="load()">Try again</button></div>
+            </div>
+
+            <template v-else>
+                <!-- ============ Nothing connected yet ============ -->
+                <template v-if="!data.accounts.length">
+                    <div class="dl-panel am-x-empty dl-anim">
+                        <span class="am-x-empty-ic"><i class="fas fa-bullhorn" aria-hidden="true"></i></span>
+                        <h2 class="dl-title serif">No ad account connected yet</h2>
+                        <p class="dl-sub">Connect a Google Ads, Facebook &amp; Instagram or Microsoft Advertising account. Its spend, impressions and clicks then add up here.</p>
+                        <div v-if="connecting.error" class="alert alert-danger small mt-3 mb-0" role="alert">{{ connecting.error }}</div>
                     </div>
-                    <RouterLink :to="{ name: 'ad-manager.accounts' }" class="btn portal-btn-ghost mt-3">All ad accounts</RouterLink>
-                </section>
-
-                <div v-else :class="{ 'am-dim': loading }">
-                    <PeriodBar :period="data.p" :loading="loading" :refreshable="false" />
-
-                    <p v-if="data.mixed" class="am-muted am-small mt-2 mb-0">
-                        Your accounts bill in different currencies, so spend is shown per currency and cost ratios are left out of the totals.
-                    </p>
-
-                    <template v-if="data.totals">
-                        <!-- Headline totals -->
-                        <div class="am-dkpis" aria-label="Totals across all accounts">
-                            <div v-for="k in kpiKeys" :key="k" class="am-box am-dkpi" :class="{ 'is-wide': k === 'cost' && data.mixed }">
-                                <span class="am-dkpi__l">{{ kpiLabel(k) }}</span>
-                                <ul v-if="k === 'cost' && data.mixed" class="am-cur">
-                                    <li v-for="row in spendRows(data.totals)" :key="row.cur"><span class="am-cur__v">{{ row.amount }}</span><span class="am-cur__c">{{ row.cur }}</span></li>
-                                </ul>
-                                <span v-else class="am-dkpi__v">{{ k === 'cost' ? spendText(data.totals) : fmt(data.totals[k], kpiFormat(k), data.currency) }}</span>
-                                <span v-if="kpiChange(k) !== null" class="am-dkpi__d" :class="kpiTone(k)" :title="`Previous ${dayWord}: ${prevText(k)}`">
-                                    {{ signed(kpiChange(k)) }} vs previous {{ dayWord }}
-                                </span>
-                                <span v-else-if="data.previous && k === 'cost' && data.mixed" class="am-dkpi__d">
-                                    Previous {{ dayWord }}: {{ spendRows(data.previous).map((r) => r.amount + (r.cur === 'Currency not set' ? '' : ` ${r.cur}`)).join(' · ') }}
-                                </span>
-                            </div>
-                        </div>
-                        <p class="am-muted am-small mt-2 mb-0">Leads received: lead-form leads that reached the CRM from all accounts in this period. Platform leads: leads as Meta reports them.</p>
-
-                        <!-- Combined daily chart -->
-                        <MetricChart :key="chartKey" :series="data.series" :totals="data.totals" :previous="data.previous" provider="all" :metrics="data.chartMetrics"
-                                     :currency="data.currency" title="Performance across all accounts" />
-
-                        <!-- By platform -->
-                        <h2 class="am-h2">By platform</h2>
-                        <div class="am-cards mt-0">
-                            <section v-for="pf in data.platforms" :key="pf.key" class="am-box am-box--big am-acard">
-                                <div class="am-acard__hd">
-                                    <ProviderLogo :provider="pf.key" />
-                                    <div>
-                                        <h3>{{ pf.label }}</h3>
-                                        <div class="am-muted am-small">{{ plural(pf.connected, 'account') }}<template v-if="pf.attention"> · {{ pf.attention }} {{ pf.attention === 1 ? 'needs' : 'need' }} attention</template></div>
-                                    </div>
+                    <div class="row mt-1">
+                        <div v-for="(p, i) in catalog.data?.providers || []" :key="p.key" class="col-md-4">
+                            <section class="am-x-pcard dl-anim" :class="`is-${p.key}`" :style="{ '--pc': provider(p.key).color, '--pbg': provider(p.key).bg, animationDelay: `${i * 70}ms` }">
+                                <div class="am-x-pcard-band">
+                                    <span class="am-x-pcard-logo"><i :class="provider(p.key).icon" aria-hidden="true"></i></span>
+                                    <div class="min-w-0"><h3 class="am-x-pcard-name">{{ p.label }}</h3><span class="am-x-pcard-short">{{ p.short }}</span></div>
                                 </div>
-                                <template v-if="pf.totals">
-                                    <dl class="am-pf">
-                                        <div><dt>Spend</dt><dd>{{ spendText(pf.totals) }}</dd></div>
-                                        <div><dt>Impressions</dt><dd>{{ fmt(pf.totals.impressions, 'int') }}</dd></div>
-                                        <div><dt>Clicks</dt><dd>{{ fmt(pf.totals.clicks, 'int') }}</dd></div>
-                                        <div><dt>CTR</dt><dd>{{ fmt(pf.totals.ctr, 'pct') }}</dd></div>
-                                        <div><dt>Conversions</dt><dd>{{ fmt(pf.totals.conversions, 'num') }}</dd></div>
-                                        <div><dt>Leads received</dt><dd>{{ fmt(pf.totals.ad_leads, 'int') }}</dd></div>
-                                    </dl>
-                                    <div v-if="pfChange(pf) !== null" class="am-muted am-small">Spend {{ signed(pfChange(pf)) }} vs previous {{ dayWord }}</div>
-                                </template>
-                                <p v-else class="am-muted am-small mb-0">No figures: the {{ pf.connected ? 'platform did not answer' : 'accounts need attention' }}.</p>
-                                <div class="am-acard__acts">
-                                    <RouterLink :to="{ name: 'ad-manager.platform', params: { provider: pf.key } }" class="btn portal-btn-ghost">View accounts</RouterLink>
+                                <div class="am-x-pcard-body"><p class="am-x-pcard-empty">{{ CONNECT_TEXT[p.key] }}</p></div>
+                                <div class="am-x-pcard-foot">
+                                    <button v-if="p.configured" type="button" class="btn am-x-btn" :disabled="connecting.busy" @click="connect(p.key)"><i class="fas fa-plus me-1" aria-hidden="true"></i>Connect account</button>
+                                    <span v-else class="am-x-pill is-bad">Not set up on this server yet</span>
                                 </div>
                             </section>
                         </div>
+                    </div>
+                </template>
+
+                <div v-else :class="{ 'am-dim': loading }">
+                    <PeriodBar :period="data.p" :loading="loading" :refreshable="false" />
+                    <p v-if="data.mixed" class="am-x-hint"><i class="fas fa-coins me-1" aria-hidden="true"></i>Your accounts bill in different currencies, so spend is shown per currency and cost ratios are left out of the totals.</p>
+
+                    <template v-if="data.totals">
+                        <!-- ============ Headline totals ============ -->
+                        <div class="am-x-kpis" aria-label="Totals across all accounts">
+                            <div v-for="(k, i) in kpiKeys" :key="k" class="dl-stat dl-anim" :class="[KPI_LOOK[k]?.[1] || 'g-grey', { 'am-x-wide': k === 'cost' && data.mixed, 'am-x-has-spark': SPARK.includes(k) }]"
+                                 :style="{ animationDelay: `${i * 40}ms` }">
+                                <div class="dl-stat-top">
+                                    <span class="dl-stat-ic"><i class="fas" :class="KPI_LOOK[k]?.[0] || 'fa-chart-simple'"></i></span>
+                                    <span v-if="kpiChange(k) !== null" class="dl-delta" :class="deltaClass(k)" :title="`Previous ${dayWord}: ${prevText(k)}`">{{ signed(kpiChange(k)) }}</span>
+                                </div>
+                                <ul v-if="k === 'cost' && data.mixed" class="am-cur am-x-cur">
+                                    <li v-for="row in spendRows(data.totals)" :key="row.cur"><span class="am-cur__v num">{{ row.amount }}</span><span class="am-cur__c">{{ row.cur }}</span></li>
+                                </ul>
+                                <div v-else class="dl-stat-value num">{{ k === 'cost' ? spendText(data.totals) : fmt(data.totals[k], kpiFormat(k), data.currency) }}</div>
+                                <div class="dl-stat-label">{{ kpiLabel(k) }}</div>
+                                <div class="dl-stat-note">{{ data.previous ? `Previous ${dayWord}: ${prevText(k)}` : 'No earlier data to compare' }}</div>
+                                <div v-if="SPARK.includes(k) && sparkReady" class="dl-stat-spark"><ChartCanvas :config="spark(k)" /></div>
+                            </div>
+                        </div>
+                        <p class="am-x-hint">Leads received: lead-form leads that reached the CRM from all accounts in this period. Platform leads: leads as Meta reports them.</p>
+
+                        <!-- ============ Combined chart ============ -->
+                        <div class="dl-panel am-x-chart mt-3 dl-anim">
+                            <div class="dl-head">
+                                <div><h6 class="dl-title serif">Performance across all accounts</h6><p class="dl-sub">Pick up to two metrics; group by day, week or month.</p></div>
+                            </div>
+                            <MetricChart :key="chartKey" :series="data.series" :totals="data.totals" :previous="data.previous" provider="all" :metrics="data.chartMetrics"
+                                         :currency="data.currency" title="Performance across all accounts" />
+                        </div>
+
+                        <!-- ============ By platform ============ -->
+                        <div class="row mt-1">
+                            <div v-for="(pf, i) in data.platforms" :key="pf.key" class="col-md-6 col-xl-4">
+                                <section class="am-x-pcard dl-anim" :class="`is-${pf.key}`" :style="{ '--pc': provider(pf.key).color, '--pbg': provider(pf.key).bg, animationDelay: `${i * 70}ms` }">
+                                    <div class="am-x-pcard-band">
+                                        <span class="am-x-pcard-logo"><i :class="provider(pf.key).icon" aria-hidden="true"></i></span>
+                                        <div class="min-w-0">
+                                            <h3 class="am-x-pcard-name">{{ pf.label }}</h3>
+                                            <span class="am-x-pcard-short">{{ plural(pf.connected, 'account') }}<template v-if="pf.attention"> · {{ pf.attention }} {{ pf.attention === 1 ? 'needs' : 'need' }} attention</template></span>
+                                        </div>
+                                        <span v-if="pfChange(pf) !== null" class="dl-delta" :class="pfChange(pf) > 0 ? 'up' : pfChange(pf) < 0 ? 'down' : 'flat'" :title="`Spend vs previous ${dayWord}`">{{ signed(pfChange(pf)) }}</span>
+                                    </div>
+                                    <div class="am-x-pcard-body">
+                                        <div v-if="pf.totals" class="am-x-pcard-stats am-x-pcard-stats--6">
+                                            <div><span class="num">{{ spendText(pf.totals) }}</span><small>Spend</small></div>
+                                            <div><span class="num">{{ fmt(pf.totals.impressions, 'int') }}</span><small>Impressions</small></div>
+                                            <div><span class="num">{{ fmt(pf.totals.clicks, 'int') }}</span><small>Clicks</small></div>
+                                            <div><span class="num">{{ fmt(pf.totals.ctr, 'pct') }}</span><small>CTR</small></div>
+                                            <div><span class="num">{{ fmt(pf.totals.conversions, 'num') }}</span><small>Conversions</small></div>
+                                            <div><span class="num">{{ fmt(pf.totals.ad_leads, 'int') }}</span><small>Leads received</small></div>
+                                        </div>
+                                        <p v-else class="am-x-pcard-empty">No figures: the {{ pf.connected ? 'platform did not answer' : 'accounts need attention' }}.</p>
+                                    </div>
+                                    <div class="am-x-pcard-foot">
+                                        <RouterLink :to="{ name: 'ad-manager.platform', params: { provider: pf.key } }" class="dl-link ms-auto">View accounts <i class="fas fa-arrow-right"></i></RouterLink>
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
                     </template>
 
-                    <!-- Every account -->
-                    <h2 class="am-h2">All ad accounts</h2>
-                    <div class="am-box am-box--tbl am-tbl">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Account</th><th>Platform</th><th class="am-n">Spend</th><th class="am-n">Impressions</th><th class="am-n">Clicks</th><th class="am-n">CTR</th>
-                                    <th class="am-n">Avg. CPC</th><th class="am-n">Conversions</th><th class="am-n">Leads received</th><th class="am-n">Spend change</th>
-                                    <th><span class="visually-hidden">Actions</span></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="a in data.accounts" :key="a.c.id">
-                                    <td>
-                                        <RouterLink :to="accountTo(a.c)"><strong>{{ a.c.name }}</strong></RouterLink>
-                                        <div class="am-muted am-small">{{ a.c.external_account_id }}<template v-if="a.c.currency"> · {{ a.c.currency }}</template></div>
-                                        <div v-if="a.error" class="am-muted am-small" role="alert">Did not answer: {{ limit(a.error, 120) }}</div>
-                                    </td>
-                                    <td class="text-nowrap"><ProviderLogo :provider="a.c.provider" size="sm" /> <span class="am-small">{{ a.c.short }}</span></td>
-                                    <template v-if="a.totals">
-                                        <td class="am-n">{{ fmt(a.totals.cost ?? 0, 'money', a.c.currency) }}</td>
-                                        <td class="am-n">{{ fmt(a.totals.impressions ?? 0, 'int') }}</td>
-                                        <td class="am-n">{{ fmt(a.totals.clicks ?? 0, 'int') }}</td>
-                                        <td class="am-n">{{ fmt(a.totals.ctr, 'pct') }}</td>
-                                        <td class="am-n">{{ a.totals.cpc !== undefined && a.totals.cpc !== null ? fmt(a.totals.cpc, 'money', a.c.currency) : '—' }}</td>
-                                        <td class="am-n">{{ fmt(a.totals.conversions ?? 0, 'num') }}</td>
-                                        <td class="am-n">{{ fmt(a.totals.ad_leads, 'int') }}</td>
-                                        <td class="am-n">
-                                            <span v-if="costChange(a.totals, a.previous) !== null" :class="changeTone(costChange(a.totals, a.previous))">{{ signed(costChange(a.totals, a.previous)) }}</span>
-                                            <template v-else>—</template>
-                                        </td>
-                                    </template>
-                                    <td v-else colspan="8" class="am-n am-muted">No figures for this period</td>
-                                    <td><RouterLink :to="accountTo(a.c)" class="btn btn-sm portal-btn-ghost text-nowrap">Open dashboard</RouterLink></td>
-                                </tr>
-                            </tbody>
-                            <tfoot v-if="data.totals && !data.mixed && data.accounts.length > 1">
-                                <tr>
-                                    <td colspan="2">Total</td>
-                                    <td class="am-n">{{ spendText(data.totals) }}</td>
-                                    <td class="am-n">{{ fmt(data.totals.impressions, 'int') }}</td>
-                                    <td class="am-n">{{ fmt(data.totals.clicks, 'int') }}</td>
-                                    <td class="am-n">{{ fmt(data.totals.ctr, 'pct') }}</td>
-                                    <td class="am-n">{{ data.totals.cpc !== undefined && data.totals.cpc !== null ? fmt(data.totals.cpc, 'money', data.currency) : '—' }}</td>
-                                    <td class="am-n">{{ fmt(data.totals.conversions, 'num') }}</td>
-                                    <td class="am-n">{{ fmt(data.totals.ad_leads, 'int') }}</td>
-                                    <td class="am-n">{{ costChange(data.totals, data.previous) !== null ? signed(costChange(data.totals, data.previous)) : '—' }}</td>
-                                    <td></td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-
-                    <!-- Top campaigns across accounts -->
-                    <template v-if="data.topCampaigns.length">
-                        <h2 class="am-h2">Top campaigns across all accounts</h2>
-                        <p class="am-muted am-small mt-n2">By {{ data.mixed ? 'impressions' : 'spend' }}, {{ String(data.p?.label || '').toLowerCase() }}.</p>
-                        <div class="am-box am-box--tbl am-tbl">
+                    <!-- ============ Every account ============ -->
+                    <div class="dl-panel mt-3 dl-anim">
+                        <div class="dl-head">
+                            <div><h6 class="dl-title serif">All ad accounts</h6><p class="dl-sub">{{ plural(data.accounts.length, 'account') }} · {{ String(data.p?.label || '').toLowerCase() }}</p></div>
+                            <RouterLink :to="{ name: 'ad-manager.accounts' }" class="dl-link">Manage <i class="fas fa-arrow-right"></i></RouterLink>
+                        </div>
+                        <div class="am-x-tbl">
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>Campaign</th><th>Account</th><th>Status</th><th class="am-n">Spend</th><th class="am-n">Impressions</th>
+                                        <th>Account</th><th class="am-n">Spend</th><th class="am-n">Impressions</th><th class="am-n">Clicks</th><th class="am-n">CTR</th>
+                                        <th class="am-n">Avg. CPC</th><th class="am-n">Conversions</th><th class="am-n">Leads received</th><th class="am-n">Spend change</th>
+                                        <th><span class="visually-hidden">Actions</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="a in data.accounts" :key="a.c.id">
+                                        <td>
+                                            <div class="am-x-acct">
+                                                <span class="am-x-acct-logo" :style="{ background: provider(a.c.provider).bg }"><i :class="provider(a.c.provider).icon" aria-hidden="true"></i></span>
+                                                <div class="min-w-0">
+                                                    <RouterLink :to="accountTo(a.c)" class="am-x-acct-name">{{ a.c.name }}</RouterLink>
+                                                    <div class="am-x-acct-sub">{{ a.c.short }} · {{ a.c.external_account_id }}<template v-if="a.c.currency"> · {{ a.c.currency }}</template></div>
+                                                    <div v-if="a.error" class="am-x-acct-err" role="alert">Did not answer: {{ limit(a.error, 120) }}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <template v-if="a.totals">
+                                            <td class="am-n"><strong>{{ fmt(a.totals.cost ?? 0, 'money', a.c.currency) }}</strong></td>
+                                            <td class="am-n">{{ fmt(a.totals.impressions ?? 0, 'int') }}</td>
+                                            <td class="am-n">{{ fmt(a.totals.clicks ?? 0, 'int') }}</td>
+                                            <td class="am-n">{{ fmt(a.totals.ctr, 'pct') }}</td>
+                                            <td class="am-n">{{ a.totals.cpc !== undefined && a.totals.cpc !== null ? fmt(a.totals.cpc, 'money', a.c.currency) : '—' }}</td>
+                                            <td class="am-n">{{ fmt(a.totals.conversions ?? 0, 'num') }}</td>
+                                            <td class="am-n">{{ fmt(a.totals.ad_leads, 'int') }}</td>
+                                            <td class="am-n">
+                                                <span v-if="costChange(a.totals, a.previous) !== null" class="dl-delta" :class="deltaDir(costChange(a.totals, a.previous))">{{ signed(costChange(a.totals, a.previous)) }}</span>
+                                                <template v-else>—</template>
+                                            </td>
+                                        </template>
+                                        <td v-else colspan="8" class="am-n text-muted">No figures for this period</td>
+                                        <td class="text-end"><RouterLink :to="accountTo(a.c)" class="dl-link">Open <i class="fas fa-arrow-right"></i></RouterLink></td>
+                                    </tr>
+                                </tbody>
+                                <tfoot v-if="data.totals && !data.mixed && data.accounts.length > 1">
+                                    <tr>
+                                        <td>Total</td>
+                                        <td class="am-n">{{ spendText(data.totals) }}</td>
+                                        <td class="am-n">{{ fmt(data.totals.impressions, 'int') }}</td>
+                                        <td class="am-n">{{ fmt(data.totals.clicks, 'int') }}</td>
+                                        <td class="am-n">{{ fmt(data.totals.ctr, 'pct') }}</td>
+                                        <td class="am-n">{{ data.totals.cpc !== undefined && data.totals.cpc !== null ? fmt(data.totals.cpc, 'money', data.currency) : '—' }}</td>
+                                        <td class="am-n">{{ fmt(data.totals.conversions, 'num') }}</td>
+                                        <td class="am-n">{{ fmt(data.totals.ad_leads, 'int') }}</td>
+                                        <td class="am-n">{{ costChange(data.totals, data.previous) !== null ? signed(costChange(data.totals, data.previous)) : '—' }}</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ============ Top campaigns across accounts ============ -->
+                    <div v-if="data.topCampaigns.length" class="dl-panel mt-3 dl-anim">
+                        <div class="dl-head">
+                            <div><h6 class="dl-title serif">Top campaigns across all accounts</h6><p class="dl-sub">By {{ data.mixed ? 'impressions' : 'spend' }}, {{ String(data.p?.label || '').toLowerCase() }}.</p></div>
+                        </div>
+                        <div class="am-x-tbl">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Campaign</th><th>Status</th><th class="am-n">Spend</th><th class="am-n">Impressions</th>
                                         <th class="am-n">Clicks</th><th class="am-n">CTR</th><th class="am-n">Conversions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="x in data.topCampaigns" :key="`${x.account.id}-${x.id}`">
-                                        <td><RouterLink :to="campaignTo(x)"><strong>{{ x.name || x.id }}</strong></RouterLink></td>
-                                        <td class="text-nowrap"><ProviderLogo :provider="x.account.provider" size="sm" /> <span class="am-small">{{ x.account.name }}</span></td>
-                                        <td><span class="am-chip" :class="{ 'is-ok': x.active }">{{ x.status || (x.active ? 'Active' : 'Paused') }}</span></td>
-                                        <td class="am-n">{{ fmt(x.cost ?? 0, 'money', x.account.currency) }}</td>
+                                    <tr v-for="(x, i) in data.topCampaigns" :key="`${x.account.id}-${x.id}`">
+                                        <td>
+                                            <div class="am-x-acct">
+                                                <span class="am-x-rank">{{ i + 1 }}</span>
+                                                <div class="min-w-0">
+                                                    <RouterLink :to="campaignTo(x)" class="am-x-acct-name">{{ x.name || x.id }}</RouterLink>
+                                                    <div class="am-x-acct-sub"><i :class="provider(x.account.provider).icon" class="me-1" aria-hidden="true"></i>{{ x.account.name }}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><span class="am-x-pill" :class="x.active ? 'is-ok' : 'is-off'">{{ x.status || (x.active ? 'Active' : 'Paused') }}</span></td>
+                                        <td class="am-n">
+                                            <strong>{{ fmt(x.cost ?? 0, 'money', x.account.currency) }}</strong>
+                                            <div class="am-x-share"><span :style="{ width: `${share(x)}%` }"></span></div>
+                                        </td>
                                         <td class="am-n">{{ fmt(x.impressions ?? 0, 'int') }}</td>
                                         <td class="am-n">{{ fmt(x.clicks ?? 0, 'int') }}</td>
                                         <td class="am-n">{{ fmt(x.ctr, 'pct') }}</td>
@@ -186,11 +227,11 @@
                                 </tbody>
                             </table>
                         </div>
-                    </template>
+                    </div>
                 </div>
             </template>
             <MsSignInDialog />
-        </template>
+        </div>
     </div>
 </template>
 
@@ -205,6 +246,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import http, { errorMessage } from '../../api/http';
 import PlanLockedCard from '../../components/PlanLockedCard.vue';
+import ChartCanvas from '../../components/ChartCanvas.vue';
 import { planLocked } from '../../utils/planLocked';
 import { catalog, change, fmt, loadCatalog, periodQuery, provider } from './ads';
 import { useAdsConnect } from './useAdsConnect';
@@ -229,6 +271,20 @@ const KPIS = ['cost', 'impressions', 'clicks', 'conversions', 'leads', 'ad_leads
 const NAMES = { cost: 'Total spend', impressions: 'Total impressions', clicks: 'Total clicks', leads: 'Platform leads', ad_leads: 'Leads received' };
 const LOWER_IS_BETTER = ['cpc', 'cpm', 'cost_per_conv'];
 
+/* Look of each headline card: [icon, colour] (the CRM Dashboard's g-* gradients), and which carry a sparkline. */
+const KPI_LOOK = {
+    cost: ['fa-wallet', 'g-red'], impressions: ['fa-eye', 'g-navy'], clicks: ['fa-arrow-pointer', 'g-teal'], conversions: ['fa-bullseye', 'g-green'],
+    leads: ['fa-id-card', 'g-violet'], ad_leads: ['fa-address-book', 'g-red'], ctr: ['fa-percent', 'g-amber'], cpc: ['fa-hand-pointer', 'g-navy'],
+    cpm: ['fa-chart-simple', 'g-teal'], cost_per_conv: ['fa-tags', 'g-violet'],
+};
+const SPARK = ['cost', 'impressions', 'clicks', 'conversions'];
+const SPARK_COLOR = { cost: '#ca2844', impressions: '#1b3358', clicks: '#16706b', conversions: '#22704a' };
+const CONNECT_TEXT = {
+    meta: 'Facebook and Instagram campaigns, ad sets, ads and lead forms.',
+    google: 'Search, Performance Max and the other Google campaigns, with lead forms.',
+    microsoft: 'Bing search campaigns, ad groups, keywords and ads.',
+};
+
 const days = computed(() => Number(data.value?.p?.days) || 30);
 const dayWord = computed(() => `${days.value} ${days.value === 1 ? 'day' : 'days'}`);
 const kpiLabel = (k) => NAMES[k] || catalog.data?.metrics?.[k]?.[0] || k;
@@ -243,14 +299,14 @@ const kpiKeys = computed(() => {
 const num = (v) => (v === null || v === undefined || v === '' || Number.isNaN(Number(v)) ? null : Number(v));
 const changeOf = (now, before, k) => (before ? change(num(now?.[k]), num(before?.[k])) : null);
 const kpiChange = (k) => (k === 'cost' && data.value.mixed ? null : changeOf(data.value.totals, data.value.previous, k));
-function kpiTone(k) {
-    const ch = kpiChange(k);
-    if (ch === null || Math.abs(ch) < 0.05) return '';
-    return (ch > 0) !== LOWER_IS_BETTER.includes(k) ? 'is-up' : 'is-down';
-}
 const prevText = (k) => (k === 'cost' ? spendText(data.value.previous) : fmt(data.value.previous?.[k], kpiFormat(k), data.value.currency));
 const signed = (ch) => `${ch >= 0 ? '+' : '−'}${Math.abs(ch).toFixed(1)}%`;
-const changeTone = (ch) => (Math.abs(ch) < 0.05 ? '' : ch > 0 ? 'am-up' : 'am-down');
+const deltaDir = (ch) => (Math.abs(ch) < 0.05 ? 'flat' : ch > 0 ? 'up' : 'down');
+function deltaClass(k) {
+    const ch = kpiChange(k);
+    if (ch === null || Math.abs(ch) < 0.05) return 'flat';
+    return (ch > 0) !== LOWER_IS_BETTER.includes(k) ? 'up' : 'down';
+}
 const costChange = (t, prev) => changeOf(t, prev, 'cost');
 const limit = (s, n) => (s && s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
@@ -267,6 +323,32 @@ function spendRows(t) {
     const nonZero = rows.filter(([, v]) => Number(v) !== 0);
     return (nonZero.length ? nonZero : rows).map(([cur, v]) => ({ amount: fmt(v, 'money', cur || null), cur: cur !== '' ? cur : 'Currency not set' }));
 }
+/* Top campaigns: each one's share of the biggest, as a thin bar under its spend. */
+function share(x) {
+    const key = data.value.mixed ? 'impressions' : 'cost';
+    const max = Math.max(1e-9, ...data.value.topCampaigns.map((c) => Number(c[key]) || 0));
+    return Math.round(((Number(x[key]) || 0) / max) * 100);
+}
+
+/* Sparkline of a metric over the period, under its headline card. */
+const sparkReady = computed(() => Object.keys(data.value?.series || {}).length > 1);
+function spark(k) {
+    const dates = Object.keys(data.value.series).sort();
+    const values = dates.map((d) => Number(data.value.series[d]?.[k] || 0));
+    const color = SPARK_COLOR[k] || '#1b3358';
+    return (canvas) => {
+        const g = canvas.getContext('2d').createLinearGradient(0, 0, 0, 32);
+        g.addColorStop(0, `${color}40`);
+        g.addColorStop(1, `${color}00`);
+        return {
+            type: 'line',
+            data: { labels: dates, datasets: [{ data: values, borderColor: color, backgroundColor: g, fill: true, borderWidth: 1.6, tension: 0.4, pointRadius: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                scales: { x: { display: false }, y: { display: false, beginAtZero: true } } },
+        };
+    };
+}
+
 const pfChange = (pf) => (Object.keys(pf.totals?.spend || {}).length === 1 ? costChange(pf.totals, pf.previous) : null);
 
 const accountTo = (c) => ({ name: 'ad-manager.account', params: { id: c.id }, query: periodQuery(route.query) });

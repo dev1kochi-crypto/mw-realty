@@ -204,4 +204,6 @@ async function disconnect(c) {
 
 onMounted(load);
 watch(key, () => { data.value = null; load(); });
+// A sign-in that ended while this page was open comes back here with ?ok= / ?error=: show its accounts.
+watch(() => route.query.ok || route.query.error, (now) => { if (now) load(); });
 </script>

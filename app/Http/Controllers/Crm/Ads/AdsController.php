@@ -241,7 +241,7 @@ class AdsController extends Controller
         $svc = AdConnection::service($provider);
         $label = AdConnection::PROVIDERS[$provider][0];
         $start = Cache::pull(self::STATE_CACHE . (string) $r->query('state'));
-        $back = fn (array $q = []) => redirect()->to(route('crm.app', "ad-manager/platform/$provider") . ($q ? '?' . http_build_query($q) : ''));
+        $back = fn (array $q = []) => $this->signInDone("ad-manager/platform/$provider" . ($q ? '?' . http_build_query($q) : ''));
         if (!$start || ($start['provider'] ?? null) !== $provider || !$r->code) {
             return $back(['error' => $r->error ? "$label sign-in was cancelled." : "$label sign-in failed. Try again."]);
         }
@@ -290,12 +290,24 @@ class AdsController extends Controller
         if (count($reach) === 1) {   // nothing to choose: the sign-in reaches one ad account
             $made = $this->connectAccounts($pending, $open);
 
-            return redirect()->to(route('crm.app', "ad-manager/accounts/{$made[0]->id}") . '?' . http_build_query(['ok' => AdConnection::SHORT[$provider] . " account {$made[0]->display()} is connected."]));
+            return $this->signInDone("ad-manager/accounts/{$made[0]->id}?" . http_build_query(['ok' => AdConnection::SHORT[$provider] . " account {$made[0]->display()} is connected."]));
         }
         $selection = Str::random(40);
         Cache::put(self::PENDING_CACHE . $selection, encrypt($pending), now()->addMinutes(self::PENDING_MINUTES));
 
-        return redirect()->to(route('crm.app', "ad-manager/platform/$provider/choose") . '?selection=' . $selection);
+        return $this->signInDone("ad-manager/platform/$provider/choose?selection=$selection");
+    }
+
+    /**
+     * End of a sign-in, which runs in its own window (Connect opens the platform in a popup): the page
+     * hands the CRM path of the result to the Ads screen that opened it and closes; without a popup
+     * (blocked, or the link opened directly) it continues to that path itself.
+     */
+    private function signInDone(string $path)
+    {
+        [$route, $query] = array_pad(explode('?', $path, 2), 2, '');
+
+        return response()->view('crm.ad-manager.sign-in-done', ['path' => $path, 'url' => route('crm.app', $route) . ($query !== '' ? "?$query" : '')]);
     }
 
     /**

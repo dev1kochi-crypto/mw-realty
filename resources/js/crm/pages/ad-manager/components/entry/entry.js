@@ -2,7 +2,7 @@
  * Small helpers of the Ads entry pages (Dashboard, Ad accounts, one platform, choose, import leads).
  */
 import { useRoute, useRouter } from 'vue-router';
-import { onMounted } from 'vue';
+import { watch } from 'vue';
 import { useToast } from '../../../../composables/useToast';
 
 /** "3 hours ago" / "in 2 days" (LeadSnap's diffForHumans). */
@@ -22,19 +22,20 @@ export const plural = (n, word, many = `${word}s`) => `${Number(n).toLocaleStrin
 
 /**
  * The sign-in callback comes back with ?ok= or ?error=: shows them as toasts, then takes them out of the
- * address bar so a reload does not show them again.
+ * address bar so a reload does not show them again. Also when the page is already open (the sign-in
+ * window sends this tab to the page it is on, with a new ?ok=).
  */
 export function useFlashQuery() {
     const route = useRoute();
     const router = useRouter();
     const toast = useToast();
-    onMounted(() => {
-        const { ok, error, ...rest } = route.query;
+    watch(() => [route.query.ok, route.query.error], ([ok, error]) => {
         if (!ok && !error) return;
+        const { ok: _o, error: _e, ...rest } = route.query;
         if (ok) toast.success(String(ok));
         if (error) toast.error(String(error));
         router.replace({ query: rest });
-    });
+    }, { immediate: true });
 }
 
 /** Copies text; a toast says whether it worked. */

@@ -29,10 +29,10 @@ export function column(provider, key) {
 }
 
 /* ---- Platforms ---- */
-export const PROVIDERS = {
-    meta: { short: 'Meta Ads', label: 'Facebook & Instagram (Meta)', icon: 'fab fa-meta', color: '#0866ff', bg: 'linear-gradient(135deg, #0866ff, #0a4fd1)' },
-    google: { short: 'Google Ads', label: 'Google Ads', icon: 'fab fa-google', color: '#1a73e8', bg: 'linear-gradient(135deg, #4285f4, #34a853)' },
-    microsoft: { short: 'Microsoft Ads', label: 'Microsoft Advertising (Bing)', icon: 'fab fa-microsoft', color: '#00a4ef', bg: 'linear-gradient(135deg, #00a4ef, #0078d4)' },
+export const PROVIDERS = {   // brand colours: Facebook blue, Google Ads blue (with Google's four colours as an accent), Bing teal
+    meta: { short: 'Meta Ads', label: 'Facebook & Instagram (Meta)', icon: 'fab fa-facebook-f', color: '#1877f2', bg: 'linear-gradient(135deg, #1877f2, #0c5fd6)' },
+    google: { short: 'Google Ads', label: 'Google Ads', icon: 'fab fa-google', color: '#1a73e8', bg: 'linear-gradient(135deg, #4285f4, #1a73e8)' },
+    microsoft: { short: 'Microsoft Ads', label: 'Microsoft Advertising (Bing)', icon: 'fab fa-microsoft', color: '#008373', bg: 'linear-gradient(135deg, #00a99d, #008373)' },
 };
 export const provider = (key) => PROVIDERS[key] || { short: key, label: key, icon: 'fas fa-rectangle-ad', color: '#244373', bg: '#244373' };
 
