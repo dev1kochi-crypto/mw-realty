@@ -459,6 +459,69 @@ class AdsController extends Controller
         return $this->ok(($c->external_account_id ? $c->display() : AdConnection::SHORT[$c->provider] . ' sign-in') . ' is disconnected.');
     }
 
+    /**
+     * Ads usage (Super Admin)
+     *
+     * Who uses the Ads module and on which platforms, across every agency and agent: per platform the users,
+     * ad accounts (working / needing attention) and the ad leads of the last 30 days; then the users, searched
+     * and paged on the server (20 a page), each with the platforms they connected. Counts only: no spend,
+     * tokens or lead details.
+     *
+     * @queryParam search string Name, company or email. Example: warn
+     * @queryParam provider string meta | google | microsoft. Example: google
+     * @queryParam page integer Example: 2
+     */
+    public function usage(Request $r)
+    {
+        abort_unless($this->isAdmin(), 403);
+        $since = now()->subDays(30);
+        $conns = fn () => AdConnection::withoutGlobalScopes()->whereNotNull('external_account_id');
+        $leads = fn () => AdLead::withoutGlobalScopes()->where('is_test', false)->where('submitted_at', '>=', $since);
+        $broken = "(status <> 'active' OR last_error IS NOT NULL)";
+
+        $per = $conns()->selectRaw("provider, COUNT(*) AS accounts, COUNT(DISTINCT portal_user_id) AS users, SUM(CASE WHEN $broken THEN 1 ELSE 0 END) AS attention")
+            ->groupBy('provider')->get()->keyBy('provider');
+        $leadsPer = $leads()->selectRaw('provider, COUNT(*) AS n, SUM(CASE WHEN lead_id IS NOT NULL THEN 1 ELSE 0 END) AS added')->groupBy('provider')->get()->keyBy('provider');
+        $platforms = collect(AdConnection::SHORT)->map(fn ($short, $key) => [
+            'key' => $key, 'short' => $short, 'label' => AdConnection::PROVIDERS[$key][0],
+            'users' => (int) ($per[$key]->users ?? 0), 'accounts' => (int) ($per[$key]->accounts ?? 0), 'attention' => (int) ($per[$key]->attention ?? 0),
+            'leads' => (int) ($leadsPer[$key]->n ?? 0), 'added' => (int) ($leadsPer[$key]->added ?? 0),
+        ])->values();
+
+        $term = mb_substr(trim((string) $r->query('search', '')), 0, 100);
+        $provider = in_array($r->query('provider'), array_keys(AdConnection::SHORT), true) ? $r->query('provider') : null;
+        $page = PortalUser::whereIn('id', $conns()->when($provider, fn ($q) => $q->where('provider', $provider))->select('portal_user_id'))
+            ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%$term%")->orWhere('company_name', 'like', "%$term%")->orWhere('email', 'like', "%$term%")))
+            ->orderBy('name')->paginate(20, ['id', 'name', 'company_name', 'email', 'type'], 'page', max(1, $r->integer('page', 1)));
+        $ids = collect($page->items())->pluck('id');
+        $rows = $conns()->whereIn('portal_user_id', $ids)
+            ->selectRaw("portal_user_id, provider, COUNT(*) AS accounts, SUM(CASE WHEN $broken THEN 1 ELSE 0 END) AS attention, MAX(last_synced_at) AS synced, MIN(created_at) AS since")
+            ->groupBy('portal_user_id', 'provider')->get()->groupBy('portal_user_id');
+        $userLeads = $leads()->whereIn('portal_user_id', $ids)->selectRaw('portal_user_id, COUNT(*) AS n')->groupBy('portal_user_id')->pluck('n', 'portal_user_id');
+
+        return response()->json([
+            'totals' => [
+                'users' => $conns()->distinct()->count('portal_user_id'),
+                'accounts' => $platforms->sum('accounts'), 'attention' => $platforms->sum('attention'),
+                'leads' => $platforms->sum('leads'), 'added' => $platforms->sum('added'),
+            ],
+            'platforms' => $platforms,
+            'users' => collect($page->items())->map(function ($u) use ($rows, $userLeads) {
+                $mine = $rows[$u->id] ?? collect();
+
+                return [
+                    'id' => $u->id, 'name' => $u->displayName(), 'email' => $u->email, 'type' => $u->type === 'company' ? 'Agency' : 'Agent',
+                    'platforms' => $mine->map(fn ($x) => ['key' => $x->provider, 'accounts' => (int) $x->accounts, 'attention' => (int) $x->attention])->values(),
+                    'accounts' => (int) $mine->sum('accounts'), 'attention' => (int) $mine->sum('attention'),
+                    'last_synced_at' => ($t = $mine->max('synced')) ? \Illuminate\Support\Carbon::parse($t)->toIso8601String() : null,
+                    'since' => ($t = $mine->min('since')) ? \Illuminate\Support\Carbon::parse($t)->toIso8601String() : null,
+                    'leads' => (int) ($userLeads[$u->id] ?? 0),
+                ];
+            })->values(),
+            'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem()],
+        ]);
+    }
+
     /** The agency's active agents a connection's leads can go to (an independent agent has none). */
     private function agentQuery()
     {

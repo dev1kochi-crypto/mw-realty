@@ -1,5 +1,7 @@
 <template>
-    <div class="am-ep">
+    <!-- Super Admin: how much Ads is used, by whom and on which platforms (it connects no ad accounts itself) -->
+    <div v-if="isAdmin" class="am-ep"><AdsUsage /></div>
+    <div v-else class="am-ep">
         <PlanLockedCard v-if="locked" title="Ads dashboard" heading="Unlock the Ads manager" icon="fas fa-rectangle-ad" feature="Ads" plural :locked="locked"
                         description="See every Google Ads, Facebook and Microsoft Advertising account together: spend, clicks, conversions and the leads they bring in." />
         <div v-else class="dl am-x">
@@ -256,6 +258,8 @@ import PeriodBar from './components/PeriodBar.vue';
 import MetricChart from './components/MetricChart.vue';
 import MsSignInDialog from './components/MsSignInDialog.vue';
 import { ago, plural, useFlashQuery } from './components/entry/entry';
+import AdsUsage from './AdsUsage.vue';
+import { useSession } from '../../composables/useSession';
 
 const route = useRoute();
 const { connect, state: connecting } = useAdsConnect();
@@ -355,7 +359,11 @@ const pfChange = (pf) => (Object.keys(pf.totals?.spend || {}).length === 1 ? cos
 const accountTo = (c) => ({ name: 'ad-manager.account', params: { id: c.id }, query: periodQuery(route.query) });
 const campaignTo = (x) => ({ name: 'ad-manager.campaign', params: { id: x.account.id, campaign: x.id }, query: periodQuery(route.query) });
 
+const { user } = useSession();
+const isAdmin = computed(() => !!user.value?.is_super_admin);
+
 function load(refresh = false) {
+    if (isAdmin.value) return Promise.resolve();   // Super Admin sees AdsUsage instead
     loadError.value = '';
     loading.value = true;
     return Promise.all([

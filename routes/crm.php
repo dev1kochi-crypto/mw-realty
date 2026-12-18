@@ -447,6 +447,7 @@ Route::middleware('crm.auth')->group(function () {
             $prov = ['meta', 'google', 'microsoft'];
             Route::get('/catalog', [$ads, 'catalog'])->name('catalog');
             Route::get('/accounts', [$ads, 'index'])->name('accounts');
+            Route::get('/usage', [$ads, 'usage'])->name('usage')->middleware('throttle:60,1');
             Route::get('/agent-options', [$ads, 'agentOptions'])->name('agent-options')->middleware('throttle:120,1');
             Route::get('/dashboard', [$ads, 'dashboard'])->name('dashboard')->middleware('throttle:60,1');
             Route::get('/platform/{provider}', [$ads, 'platform'])->name('platform')->whereIn('provider', $prov);
