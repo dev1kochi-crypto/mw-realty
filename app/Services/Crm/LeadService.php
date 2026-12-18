@@ -29,7 +29,7 @@ class LeadService
      * are excluded automatically by Eloquent's default scope.
      *
      * Supported $filters keys: search, status, owner_id, stage_id, source_id,
-     * tag_id, date_from, date_to.
+     * tag_id, facebook_page (Facebook page id), date_from, date_to.
      */
     public function filteredQuery(?int $ownerId, array $filters = []): Builder
     {
@@ -114,6 +114,13 @@ class LeadService
             } else {
                 $query->whereHas('tags', fn ($q) => $q->where('lead_tags.id', $filters['tag_id']));
             }
+        }
+
+        // Facebook Page (its page id): leads any of whose Facebook enquiries came from that Page.
+        // facebook_leads keeps every enquiry's Page, even after a merge overwrote extra_fields.
+        if (!empty($filters['facebook_page'])) {
+            $query->whereIn('leads.id', \App\Models\FacebookLead::query()->select('lead_id')
+                ->where('page_id', (string) $filters['facebook_page'])->whereNotNull('lead_id'));
         }
 
         if (!empty($filters['date_from'])) {

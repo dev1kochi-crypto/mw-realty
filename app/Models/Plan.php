@@ -56,6 +56,7 @@ class Plan extends Model
         'property_insights' => 'Property insights',
         'listing_settings' => 'Listing settings (watermark)',
         'facebook' => 'Facebook Lead Ads integration',
+        'facebook_ads' => 'Ads — Meta, Google Ads and Microsoft Advertising accounts, campaigns and their leads',
         'property_finder' => 'Property Finder integration',
         'agent_insights' => 'Agent insights (team performance)',
         'market_demand' => 'Market demand insights',

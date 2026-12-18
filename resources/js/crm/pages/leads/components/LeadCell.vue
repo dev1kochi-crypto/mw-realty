@@ -65,6 +65,10 @@
             <span v-if="lead.campaign" class="d-inline-block text-truncate" style="max-width: 220px;" :title="lead.campaign"><i class="fab fa-facebook text-primary me-1" aria-hidden="true"></i>{{ lead.campaign }}</span>
             <span v-else class="text-muted">-</span>
         </template>
+        <template v-else-if="column === 'facebook_page'">
+            <span v-if="lead.facebook_page" class="d-inline-block text-truncate" style="max-width: 220px;" :title="lead.facebook_page"><i class="fab fa-facebook text-primary me-1" aria-hidden="true"></i>{{ lead.facebook_page }}</span>
+            <span v-else class="text-muted">-</span>
+        </template>
         <template v-else-if="column === 'enquiries'">{{ lead.enquiry_count }}</template>
         <template v-else-if="column === 'last_enquiry'">{{ formatDate(lead.last_enquired_at ?? lead.created_at) }}</template>
         <template v-else-if="column === 'updated'">{{ formatDate(lead.updated_at) }}</template>

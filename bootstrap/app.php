@@ -26,6 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('credits:expire')->hourly()->withoutOverlapping();
         // Client ads still unreviewed when their booked time ended: closed and refunded.
         $schedule->command('ads:settle')->everyFifteenMinutes()->withoutOverlapping();
+        // CRM › Ads (connected ad accounts): new Meta lead-form leads + retries, and account health / dashboard cache.
+        $schedule->command('ad-manager:sync-leads')->everyTenMinutes()->withoutOverlapping();
+        $schedule->command('ad-manager:sync')->hourly()->withoutOverlapping();
         $schedule->command('visitors:prune')->dailyAt('03:30')->withoutOverlapping();
         // Anonymous marketplace demand (Buyer Demand on listings, CRM › Market Demand): today + yesterday,
         // so events are counted before visitors:prune drops anonymous ones.

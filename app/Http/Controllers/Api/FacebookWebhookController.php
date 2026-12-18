@@ -36,7 +36,10 @@ class FacebookWebhookController extends Controller
                 foreach ((array) ($entry['changes'] ?? []) as $change) {
                     $value = $change['value'] ?? [];
                     if (($change['field'] ?? null) === 'leadgen' && !empty($value['leadgen_id'])) {
-                        ImportFacebookLead::dispatch((string) ($value['page_id'] ?? $entry['id'] ?? ''), (string) $value['leadgen_id']);
+                        $pageId = (string) ($value['page_id'] ?? $entry['id'] ?? '');
+                        ImportFacebookLead::dispatch($pageId, (string) $value['leadgen_id']);
+                        // CRM › Ads: the same lead for connected Meta ad accounts (after the Integrations import, which it then links to).
+                        \App\Jobs\ReceiveMetaAdLead::dispatch($pageId, (string) $value['leadgen_id'])->delay(now()->addSeconds(30));
                     }
                 }
             }

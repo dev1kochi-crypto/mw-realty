@@ -1,0 +1,135 @@
+/* CRM › Ads: Dashboard, Ad accounts, platform, choose, import leads. Shared parts are in ad-manager.css.
+   LeadSnap's ads.css / app.css look (cards, chips, tables, platform cards, KPI tiles) with the CRM's tokens:
+   Tokens (--am-ink, --am-accent, --am-line…) come from ad-manager.css. */
+
+.am-ep { color: var(--am-ink); }
+
+/* Page heading (LeadSnap .top / .ad-head) */
+.am-ep .am-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+.am-ep .am-phead { display: flex; gap: 12px 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.am-ep .am-h1 { margin: 0; display: flex; gap: 10px; align-items: center; font-size: 1.6rem; font-weight: 750; letter-spacing: -0.02em; color: var(--am-ink); }
+.am-ep .am-h1 .ads-logo { width: 36px; height: 36px; border-radius: 10px; font-size: 1rem; }
+.am-ep .am-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.am-ep .am-muted { color: var(--am-mute); font-size: 0.82rem; }
+.am-ep .am-small { font-size: 0.78rem; }
+.am-ep .am-lead { margin: 6px 0 0; }
+
+/* Section heading (LeadSnap h2: small caps with a rule after it) */
+.am-ep .am-h2 { margin: 30px 0 12px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--am-mute); display: flex; align-items: center; gap: 8px; }
+.am-ep .am-h2::after { content: ""; flex: 1; height: 1px; background: var(--am-line); }
+
+/* Card (LeadSnap .card / .card.big / .card.tbl) */
+.am-ep .am-box { background: var(--am-card); border: 1px solid var(--am-line); border-radius: var(--am-r); padding: 18px; box-shadow: var(--am-shadow); color: inherit; }
+.am-ep .am-box--big { padding: 22px; }
+.am-ep .am-box--tbl { padding: 0; overflow-x: auto; }
+.am-ep .am-box h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 700; }
+.am-ep .am-err { color: var(--am-bad); font-size: 0.82rem; margin: 14px 0 0; }
+.am-ep .am-box.am-err { font-size: 0.88rem; }
+
+/* Chips (LeadSnap .chip / .chip.ok / .chip.no) */
+.am-ep .am-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 8px; background: var(--am-soft); color: var(--am-ink); font-size: 0.78rem; font-weight: 550; white-space: nowrap; text-decoration: none; }
+.am-ep .am-chip.is-ok { color: var(--am-good); }
+.am-ep .am-chip.is-no { color: var(--am-warn); }
+.am-ep .am-chip.is-bad { color: var(--am-bad); }
+.am-ep a.am-chip:hover { text-decoration: underline; }
+
+/* Platform cards (LeadSnap .ad-cards / .ad-card) */
+.am-ep .am-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+.am-ep .am-acard { display: flex; flex-direction: column; gap: 14px; }
+.am-ep .am-acard__hd { display: flex; gap: 12px; align-items: center; }
+.am-ep .am-acard__hd h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+.am-ep .am-count { font-size: 1.75rem; font-weight: 750; line-height: 1; }
+.am-ep .am-count small { font-size: 0.82rem; font-weight: 550; color: var(--am-mute); margin-left: 6px; }
+.am-ep .am-acard__acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.am-ep .am-warn { color: var(--am-warn); font-size: 0.82rem; font-weight: 600; }
+.am-ep .am-warnbox { margin-top: 14px; color: var(--am-warn); font-size: 0.85rem; font-weight: 600; }
+.am-ep .am-warnbox a { font-weight: 700; }
+
+/* Dashboard empty state: one small card a platform */
+.am-ep .am-cards--empty { margin-top: 4px; }
+.am-ep .am-empty-p { padding: 16px; border: 1px solid var(--am-line); border-radius: 12px; background: var(--am-soft); }
+
+/* Tables (LeadSnap table / .ad-tbl) */
+.am-ep .am-tbl table { width: 100%; min-width: 720px; border-collapse: collapse; }
+.am-ep .am-tbl th { text-align: left; padding: 12px 16px; font-size: 0.7rem; font-weight: 700; color: var(--am-mute); text-transform: uppercase; letter-spacing: 0.06em; background: var(--am-soft); white-space: nowrap; }
+.am-ep .am-tbl td { padding: 13px 16px; border-bottom: 1px solid var(--am-line); vertical-align: middle; font-size: 0.88rem; }
+.am-ep .am-tbl tbody tr:last-child td { border-bottom: 0; }
+.am-ep .am-tbl tbody tr:hover td { background: color-mix(in srgb, var(--am-soft) 55%, transparent); }
+.am-ep .am-tbl tfoot td { font-weight: 700; border-top: 2px solid var(--am-line); padding: 13px 16px; }
+.am-ep .am-tbl td .am-muted { max-width: 340px; white-space: normal; }
+.am-ep .am-tbl td strong { overflow-wrap: anywhere; }
+.am-ep .am-tbl .am-n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.am-ep .am-tbl tr.am-sub td { background: var(--am-soft); font-size: 0.8rem; padding-top: 8px; padding-bottom: 10px; }
+.am-ep .am-tbl tr.is-picked td { background: var(--am-accent-soft); }
+.am-ep .am-row-acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.am-ep .am-up { color: var(--am-good); font-weight: 650; }
+.am-ep .am-down { color: var(--am-bad); font-weight: 650; }
+
+/* Platform page: lead delivery under each account */
+.am-ep .am-sub__in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.am-ep .am-sub__agent { display: flex; align-items: center; gap: 8px; }
+.am-ep .am-sub__agent .form-select { width: auto; min-width: 220px; max-width: 320px; }
+.am-ep .am-detail { flex: 1 1 100%; }
+.am-ep .am-detail summary { cursor: pointer; color: var(--am-accent); font-weight: 600; font-size: 0.78rem; }
+.am-ep .am-detail dl { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 0.78rem; }
+.am-ep .am-detail dt { color: var(--am-mute); }
+.am-ep .am-detail dd { margin: 0; overflow-wrap: anywhere; }
+.am-ep .am-list { list-style: none; padding: 0; margin: 8px 0; }
+.am-ep .am-list li { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid var(--am-line); }
+.am-ep .am-list li:last-child { border-bottom: 0; }
+.am-ep .am-hook { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 16px; margin-top: 8px; }
+.am-ep .am-hook label { display: grid; gap: 4px; font-size: 0.78rem; font-weight: 600; color: var(--am-mute); }
+.am-ep .am-hook input { font-family: ui-monospace, monospace; font-size: 0.78rem; }
+
+/* Toolbar (LeadSnap .ad-tools) */
+.am-ep .am-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.am-ep .am-tools .form-select { width: auto; max-width: 260px; }
+.am-ep .am-tools input[type=search] { min-width: 220px; flex: 1; max-width: 340px; }
+.am-ep .am-tools__sp { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Dashboard KPI tiles (LeadSnap .ad-kpis / .ad-kpi, .ad-cur, .ad-pf) */
+.am-ep .am-dkpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 16px; }
+.am-ep .am-dkpi { padding: 14px 16px; min-width: 0; }
+.am-ep .am-dkpi__l { display: block; color: var(--am-mute); font-size: 0.82rem; font-weight: 650; }
+.am-ep .am-dkpi__v { display: block; font-size: 1.5rem; font-weight: 750; margin-top: 4px; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--am-ink); }
+.am-ep .am-dkpi__d { display: block; font-size: 0.75rem; font-weight: 650; color: var(--am-mute); }
+.am-ep .am-dkpi__d.is-up { color: var(--am-good); }
+.am-ep .am-dkpi__d.is-down { color: var(--am-bad); }
+.am-ep .am-dkpi.is-wide { grid-column: span 2; }
+.am-ep .am-cur { list-style: none; margin: 6px 0 4px; padding: 0; display: grid; gap: 2px; }
+.am-ep .am-cur li { display: flex; align-items: baseline; gap: 8px; }
+.am-ep .am-cur__v { font-size: 1.25rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.am-ep .am-cur__c { font-size: 0.75rem; font-weight: 650; color: var(--am-mute); letter-spacing: 0.02em; }
+.am-ep .am-pf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 0; }
+.am-ep .am-pf div { min-width: 0; }
+.am-ep .am-pf dt { color: var(--am-mute); font-size: 0.75rem; font-weight: 600; }
+.am-ep .am-pf dd { margin: 2px 0 0; font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.am-ep .am-connect { display: flex; flex-wrap: wrap; gap: 8px; }
+.am-ep .am-connect .btn { display: inline-flex; align-items: center; gap: 8px; }
+.am-ep .am-connect .ads-logo { width: 24px; height: 24px; border-radius: 7px; font-size: 0.75rem; box-shadow: none; }
+
+/* Choose ad accounts (LeadSnap .ad-choose) */
+.am-ep .am-choose { display: grid; gap: 8px; margin: 14px 0; padding: 0; border: 0; }
+.am-ep .am-choose label { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--am-line); border-radius: 12px; cursor: pointer; margin: 0; }
+.am-ep .am-choose label:has(input:checked) { border-color: var(--am-accent); background: var(--am-accent-soft); }
+.am-ep .am-choose label.is-taken { cursor: default; opacity: 0.7; }
+.am-ep .am-choose .form-check-input { flex: none; margin: 0; }
+.am-ep .am-selall { display: inline-flex; gap: 6px; align-items: center; }
+.am-ep .am-selall .form-check-input { margin: 0; }
+
+/* Import existing leads (LeadSnap .il-bar, .ad-ck) */
+.am-ep .am-ilbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 14px; margin-top: 14px; position: sticky; top: 8px; z-index: 5; }
+.am-ep .am-ilbar .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.am-ep .am-ck { width: 34px; text-align: center; }
+.am-ep .am-ck .form-check-input { float: none; margin: 0; }
+.am-ep .am-steps { margin: 16px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 0.9rem; }
+.am-ep .am-csvform input[type=file] { width: auto; flex: 1 1 260px; max-width: 420px; }
+.am-ep .am-narrow { max-width: 760px; }
+
+/* Loading: the current view stays, dimmed (also in ad-manager.css; kept here so these pages never depend on it) */
+.am-ep .am-dim { opacity: 0.55; pointer-events: none; transition: opacity 0.15s; }
+
+@media (max-width: 820px) {
+    .am-ep .am-dkpis { grid-template-columns: repeat(2, 1fr); }
+    .am-ep .am-dkpi.is-wide { grid-column: 1 / -1; }
+}

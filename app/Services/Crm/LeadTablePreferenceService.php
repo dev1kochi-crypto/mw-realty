@@ -27,6 +27,7 @@ class LeadTablePreferenceService
     public const COUNTRY = 'country';
     public const PROPERTY = 'property';
     public const CAMPAIGN = 'campaign';
+    public const FACEBOOK_PAGE = 'facebook_page';
     public const ENQUIRIES = 'enquiries';
     public const LAST_ENQUIRY = 'last_enquiry';
     public const UPDATED = 'updated';
@@ -195,6 +196,14 @@ class LeadTablePreferenceService
                 'label' => 'Campaign',
                 'group' => 'enquiry',
                 'field' => 'extra_fields.facebook_campaign',
+                'locked' => false,
+                'default' => false,
+                'sortable' => false,
+            ],
+            self::FACEBOOK_PAGE => [
+                'label' => 'Facebook Page',
+                'group' => 'enquiry',
+                'field' => 'extra_fields.facebook_page',
                 'locked' => false,
                 'default' => false,
                 'sortable' => false,

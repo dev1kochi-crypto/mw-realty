@@ -72,6 +72,12 @@
                             <RemoteSelect :key="`${f.key}-${resetKey}`" v-model="filters[f.key]" :endpoint="f.endpoint" :placeholder="f.placeholder" fixed @change="refetch" />
                         </div>
                     </div>
+                    <div v-if="meta.has_facebook_pages || filters.facebook_page" class="portal-filter-field" :class="{ 'is-set': filters.facebook_page }">
+                        <div class="portal-filter-control">
+                            <i class="fab fa-facebook" aria-hidden="true"></i>
+                            <RemoteSelect :key="`facebook_page-${resetKey}`" v-model="filters.facebook_page" endpoint="/leads/facebook-page-options" placeholder="All Facebook Pages" fixed @change="refetch" />
+                        </div>
+                    </div>
                     <div class="portal-filter-field portal-filter-field--range" :class="{ 'is-set': filters.date_from || filters.date_to }">
                         <div class="portal-filter-control portal-filter-control--range" title="Received between">
                             <i class="far fa-calendar" aria-hidden="true"></i>
