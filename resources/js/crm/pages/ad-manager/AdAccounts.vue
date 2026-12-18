@@ -1,12 +1,12 @@
 <template>
     <div class="am-ep">
         <PlanLockedCard v-if="locked" title="Ad accounts" heading="Unlock the Ads manager" icon="fas fa-rectangle-ad" feature="Ad accounts" plural :locked="locked"
-                        description="Connect your Google Ads, Facebook & Instagram and Microsoft Advertising accounts and run them from the CRM." />
+                        description="Connect your Google Ads, Facebook and Microsoft Advertising accounts and run them from the CRM." />
         <div v-else class="dl am-x">
             <div class="am-x-head">
                 <div>
                     <div class="portal-section-title mb-0">Ad accounts</div>
-                    <p class="am-x-head-sub">Connect as many Google, Facebook &amp; Instagram and Microsoft ad accounts as you run. Each one gets its own dashboard; you keep paying each platform directly.</p>
+                    <p class="am-x-head-sub">Connect as many Google, Facebook and Microsoft ad accounts as you run. Each one gets its own dashboard; you keep paying each platform directly.</p>
                 </div>
                 <div class="am-x-head-acts">
                     <RouterLink :to="{ name: 'ad-manager.dashboard' }" class="am-x-hbtn is-main"><i class="fas fa-chart-line" aria-hidden="true"></i>Ads dashboard</RouterLink>

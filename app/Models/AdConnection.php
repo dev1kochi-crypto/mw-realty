@@ -20,7 +20,7 @@ class AdConnection extends Model
 
     /** provider key => [label, service class] */
     public const PROVIDERS = [
-        'meta' => ['Facebook & Instagram (Meta)', Meta::class],
+        'meta' => ['Facebook (Meta)', Meta::class],
         'google' => ['Google Ads', GoogleAds::class],
         'microsoft' => ['Microsoft Advertising (Bing)', MicrosoftAds::class],
     ];

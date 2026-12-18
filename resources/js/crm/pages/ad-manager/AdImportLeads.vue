@@ -1,7 +1,7 @@
 <template>
     <div class="am-ep">
         <PlanLockedCard v-if="locked" title="Import ad leads" heading="Unlock the Ads manager" icon="fas fa-rectangle-ad" feature="Ads" plural :locked="locked"
-                        description="Bring the leads of your Google Ads, Facebook & Instagram and Microsoft Advertising lead forms into the CRM." />
+                        description="Bring the leads of your Google Ads, Facebook and Microsoft Advertising lead forms into the CRM." />
         <template v-else>
             <div v-if="!data" class="text-center py-5">
                 <span v-if="!loadError" class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading…</span></span>

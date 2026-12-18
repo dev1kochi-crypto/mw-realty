@@ -192,8 +192,8 @@
     box-shadow: 0 6px 14px rgba(27, 51, 88, 0.18); transition: transform 0.15s ease, filter 0.15s ease; }
 .am-x .am-x-btn:hover { color: var(--pfg, #fff); transform: translateY(-1px); filter: brightness(1.06); }
 
-/* Brand accents: each band blends its brand's colours; Meta keeps the Facebook → Instagram stripe */
-.am-x .am-x-pcard.is-meta .am-x-pcard-band::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #1877f2, #e1306c, #f77737); }
+/* Brand accents: each band blends its brand's colours; Meta keeps a Facebook-blue stripe */
+.am-x .am-x-pcard.is-meta .am-x-pcard-band::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #1877f2, #42a5ff); }
 
 /* Pills */
 .am-x .am-x-pill { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.6rem; font-weight: 800; padding: 0.16rem 0.55rem; border-radius: 50px; white-space: nowrap; }
@@ -268,7 +268,7 @@
     color: var(--pfg, #fff); background: var(--pbg, #1b3358); box-shadow: 0 14px 34px rgba(27, 51, 88, 0.16); }
 .am-x .am-xp-band::after { content: ''; position: absolute; right: -60px; top: -90px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.28), transparent 70%); pointer-events: none; }
 .am-x .am-xp-band::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; }
-.am-x.is-meta .am-xp-band::before { background: linear-gradient(90deg, #1877f2, #e1306c, #f77737); }
+.am-x.is-meta .am-xp-band::before { background: linear-gradient(90deg, #1877f2, #42a5ff); }
 .am-x .am-xp-band-logo { width: 42px; height: 42px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
     background: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18); }
 .am-x .am-xp-band-logo .am-brand { width: 24px; height: 24px; }

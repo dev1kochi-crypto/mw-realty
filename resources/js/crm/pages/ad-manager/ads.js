@@ -30,7 +30,7 @@ export function column(provider, key) {
 
 /* ---- Platforms ---- */
 export const PROVIDERS = {   // brand looks, one colour each: Facebook blue, Google Ads blue/green/yellow, Microsoft's four colours; fg = text / icon colour on bg
-    meta: { short: 'Meta Ads', label: 'Facebook & Instagram (Meta)', icon: 'fab fa-facebook-f', color: '#1877f2', bg: 'linear-gradient(135deg, #1b67cc, #124fa6)', fg: '#fff' },
+    meta: { short: 'Meta Ads', label: 'Facebook (Meta)', icon: 'fab fa-facebook-f', color: '#1877f2', bg: 'linear-gradient(135deg, #1b67cc, #124fa6)', fg: '#fff' },
     google: { short: 'Google Ads', label: 'Google Ads', icon: 'fab fa-google', color: '#1a73e8', bg: 'linear-gradient(115deg, #1c5cb8 0%, #3567b8 30%, #2f8049 66%, #c9980f 100%)', fg: '#fff' },
     microsoft: { short: 'Microsoft Ads', label: 'Microsoft Advertising (Bing)', icon: 'fab fa-microsoft', color: '#0078d4', bg: 'linear-gradient(115deg, #c4492a 0%, #cf7a1c 24%, #6c9420 54%, #1f85bd 82%, #165f9e 100%)', fg: '#fff' },
 };

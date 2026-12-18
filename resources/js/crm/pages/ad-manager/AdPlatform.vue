@@ -1,7 +1,7 @@
 <template>
     <div class="am-ep">
         <PlanLockedCard v-if="locked" title="Ad accounts" heading="Unlock the Ads manager" icon="fas fa-rectangle-ad" feature="Ad accounts" plural :locked="locked"
-                        description="Connect your Google Ads, Facebook & Instagram and Microsoft Advertising accounts and run them from the CRM." />
+                        description="Connect your Google Ads, Facebook and Microsoft Advertising accounts and run them from the CRM." />
         <div v-else class="dl am-x am-xp" :class="`is-${key}`" :style="{ '--pc': look.color, '--pbg': look.bg, '--pfg': look.fg }">
             <RouterLink :to="{ name: 'ad-manager.accounts' }" class="am-xp-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> All platforms</RouterLink>
 

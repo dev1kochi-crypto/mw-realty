@@ -24,7 +24,7 @@ class LeadDetailService
         'agency-profile-request' => 'Agency profile request',
         'custom-request' => 'Custom property request',
         'facebook-lead-ads' => 'Facebook Lead Ads',
-        'meta-ads' => 'Meta Ads lead form (Facebook / Instagram)',
+        'meta-ads' => 'Meta Ads lead form (Facebook)',
         'google-ads' => 'Google Ads lead form',
         'microsoft-ads' => 'Microsoft Ads lead form (Bing)',
         'manual' => 'Added in CRM',

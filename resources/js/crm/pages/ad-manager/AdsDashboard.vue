@@ -1,7 +1,7 @@
 <template>
     <div class="am-ep">
         <PlanLockedCard v-if="locked" title="Ads dashboard" heading="Unlock the Ads manager" icon="fas fa-rectangle-ad" feature="Ads" plural :locked="locked"
-                        description="See every Google Ads, Facebook & Instagram and Microsoft Advertising account together: spend, clicks, conversions and the leads they bring in." />
+                        description="See every Google Ads, Facebook and Microsoft Advertising account together: spend, clicks, conversions and the leads they bring in." />
         <div v-else class="dl am-x">
             <div class="am-x-head">
                 <div>
@@ -10,7 +10,7 @@
                         <template v-if="data && data.accounts.length">
                             All your connected ad accounts together: {{ plural(data.accounts.length, 'account') }}<template v-if="data.currency"> · amounts in {{ data.currency }}</template><template v-if="data.fetchedAt"> · updated {{ ago(data.fetchedAt) }}</template>.
                         </template>
-                        <template v-else>Every Google Ads, Facebook &amp; Instagram and Microsoft Advertising account together: spend, clicks, conversions and the leads they bring in.</template>
+                        <template v-else>Every Google Ads, Facebook and Microsoft Advertising account together: spend, clicks, conversions and the leads they bring in.</template>
                     </p>
                 </div>
                 <div class="am-x-head-acts">
@@ -44,7 +44,7 @@
                     <div class="dl-panel am-x-empty dl-anim">
                         <span class="am-x-empty-ic"><i class="fas fa-bullhorn" aria-hidden="true"></i></span>
                         <h2 class="dl-title serif">No ad account connected yet</h2>
-                        <p class="dl-sub">Connect a Google Ads, Facebook &amp; Instagram or Microsoft Advertising account. Its spend, impressions and clicks then add up here.</p>
+                        <p class="dl-sub">Connect a Google Ads, Facebook or Microsoft Advertising account. Its spend, impressions and clicks then add up here.</p>
                         <div v-if="connecting.error" class="alert alert-danger small mt-3 mb-0" role="alert">{{ connecting.error }}</div>
                     </div>
                     <div class="row mt-1">
@@ -281,7 +281,7 @@ const KPI_LOOK = {
 const SPARK = ['cost', 'impressions', 'clicks', 'conversions'];
 const SPARK_COLOR = { cost: '#ca2844', impressions: '#1b3358', clicks: '#16706b', conversions: '#22704a' };
 const CONNECT_TEXT = {
-    meta: 'Facebook and Instagram campaigns, ad sets, ads and lead forms.',
+    meta: 'Facebook campaigns, ad sets, ads and lead forms.',
     google: 'Search, Performance Max and the other Google campaigns, with lead forms.',
     microsoft: 'Bing search campaigns, ad groups, keywords and ads.',
 };

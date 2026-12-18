@@ -1,7 +1,7 @@
 <template>
     <div class="am-ep">
         <PlanLockedCard v-if="locked" title="Choose ad accounts" heading="Unlock the Ads manager" icon="fas fa-rectangle-ad" feature="Ad accounts" plural :locked="locked"
-                        description="Connect your Google Ads, Facebook & Instagram and Microsoft Advertising accounts and run them from the CRM." />
+                        description="Connect your Google Ads, Facebook and Microsoft Advertising accounts and run them from the CRM." />
         <template v-else>
             <div class="am-phead">
                 <h1 class="am-h1"><ProviderLogo :provider="key" /> Choose {{ data?.label || provider(key).label }} accounts</h1>
