@@ -19,6 +19,15 @@
                     <button v-if="data?.accounts.length" type="button" class="am-x-hbtn is-icon" :disabled="loading" title="Refresh: read every account from its platform again" aria-label="Refresh" @click="load(true)">
                         <i class="fas fa-rotate" :class="{ 'fa-spin': loading }" aria-hidden="true"></i>
                     </button>
+                    <CrmDropdown v-if="data?.currencies?.length" button-class="am-x-hbtn am-x-curpick" title="Show amounts in" aria-label="Show amounts in">
+                        <template #toggle><i class="fas fa-coins" aria-hidden="true"></i>{{ data.display }}<i class="fas fa-chevron-down am-x-curpick-caret" aria-hidden="true"></i></template>
+                        <li class="dropdown-header">Show amounts in</li>
+                        <li v-for="c in data.currencies" :key="c.code">
+                            <button type="button" class="dropdown-item am-x-curitem" :class="{ active: c.code === data.display }" @click="setCurrency(c.code)">
+                                <strong>{{ c.code }}</strong><span>{{ c.name }}</span>
+                            </button>
+                        </li>
+                    </CrmDropdown>
                     <RouterLink :to="{ name: 'ad-manager.accounts' }" class="am-x-hbtn"><i class="fas fa-plug" aria-hidden="true"></i>Ad accounts</RouterLink>
                     <RouterLink v-if="data?.accounts.length" :to="{ name: 'ad-manager.new' }" class="am-x-hbtn is-main"><i class="fas fa-plus" aria-hidden="true"></i>New campaign</RouterLink>
                 </div>
@@ -152,17 +161,17 @@
                                                 <span class="am-x-acct-logo"><BrandMark :provider="a.c.provider" /></span>
                                                 <div class="min-w-0">
                                                     <RouterLink :to="accountTo(a.c)" class="am-x-acct-name">{{ a.c.name }}</RouterLink>
-                                                    <div class="am-x-acct-sub">{{ a.c.short }} · {{ a.c.external_account_id }}<template v-if="a.c.currency"> · {{ a.c.currency }}</template></div>
+                                                    <div class="am-x-acct-sub">{{ a.c.short }} · {{ a.c.external_account_id }}<template v-if="a.c.currency && a.c.currency !== a.cur"> · billed in {{ a.c.currency }}</template></div>
                                                     <div v-if="a.error" class="am-x-acct-err" role="alert">Did not answer: {{ limit(a.error, 120) }}</div>
                                                 </div>
                                             </div>
                                         </td>
                                         <template v-if="a.totals">
-                                            <td class="am-n"><strong>{{ fmt(a.totals.cost ?? 0, 'money', a.c.currency) }}</strong></td>
+                                            <td class="am-n"><strong>{{ fmt(a.totals.cost ?? 0, 'money', a.cur) }}</strong></td>
                                             <td class="am-n">{{ fmt(a.totals.impressions ?? 0, 'int') }}</td>
                                             <td class="am-n">{{ fmt(a.totals.clicks ?? 0, 'int') }}</td>
                                             <td class="am-n">{{ fmt(a.totals.ctr, 'pct') }}</td>
-                                            <td class="am-n">{{ a.totals.cpc !== undefined && a.totals.cpc !== null ? fmt(a.totals.cpc, 'money', a.c.currency) : '—' }}</td>
+                                            <td class="am-n">{{ a.totals.cpc !== undefined && a.totals.cpc !== null ? fmt(a.totals.cpc, 'money', a.cur) : '—' }}</td>
                                             <td class="am-n">{{ fmt(a.totals.conversions ?? 0, 'num') }}</td>
                                             <td class="am-n">{{ fmt(a.totals.ad_leads, 'int') }}</td>
                                             <td class="am-n">
@@ -218,7 +227,7 @@
                                         </td>
                                         <td><span class="am-x-pill" :class="x.active ? 'is-ok' : 'is-off'">{{ x.status || (x.active ? 'Active' : 'Paused') }}</span></td>
                                         <td class="am-n">
-                                            <strong>{{ fmt(x.cost ?? 0, 'money', x.account.currency) }}</strong>
+                                            <strong>{{ fmt(x.cost ?? 0, 'money', x.cur) }}</strong>
                                             <div class="am-x-share"><span :style="{ width: `${share(x)}%` }"></span></div>
                                         </td>
                                         <td class="am-n">{{ fmt(x.impressions ?? 0, 'int') }}</td>
@@ -259,6 +268,7 @@ import MetricChart from './components/MetricChart.vue';
 import MsSignInDialog from './components/MsSignInDialog.vue';
 import { ago, plural, useFlashQuery } from './components/entry/entry';
 import AdsUsage from './AdsUsage.vue';
+import CrmDropdown from '../../components/CrmDropdown.vue';
 import { useSession } from '../../composables/useSession';
 
 const route = useRoute();
@@ -320,7 +330,7 @@ function spendText(t) {
     if (!t) return '—';
     const per = Object.entries(t.spend || {});
     if (per.length <= 1) return fmt(t.cost ?? 0, 'money', per[0]?.[0] || null);
-    return per.map(([cur, v]) => fmt(v, 'money', cur || null)).join(' · ');
+    return spendRows(t).map((r) => r.amount).join(' · ');   // nothing-spent currencies left out
 }
 /** Several currencies: one row each, biggest first; a currency with nothing spent is left out (unless all are zero). */
 function spendRows(t) {
@@ -360,6 +370,16 @@ const accountTo = (c) => ({ name: 'ad-manager.account', params: { id: c.id }, qu
 const campaignTo = (x) => ({ name: 'ad-manager.campaign', params: { id: x.account.id, campaign: x.id }, query: periodQuery(route.query) });
 
 const { user } = useSession();
+
+/** The currency every amount is shown in (converted with General Settings › Currencies rates); AED unless changed, kept per browser. */
+const CUR_KEY = 'crm.ads.currency';
+const display = ref(localStorage.getItem(CUR_KEY) || 'AED');
+function setCurrency(code) {
+    if (code === display.value) return;
+    display.value = code;
+    localStorage.setItem(CUR_KEY, code);
+    load();
+}
 const isAdmin = computed(() => !!user.value?.is_super_admin);
 
 function load(refresh = false) {
@@ -368,10 +388,11 @@ function load(refresh = false) {
     loading.value = true;
     return Promise.all([
         loadCatalog().catch(() => null),
-        http.get('/ad-manager/dashboard', { params: { ...periodQuery(route.query), refresh: refresh ? 1 : undefined } }),
+        http.get('/ad-manager/dashboard', { params: { ...periodQuery(route.query), currency: display.value, refresh: refresh ? 1 : undefined } }),
     ])
         .then(([, res]) => {
             data.value = res.data;
+            if (res.data.display) display.value = res.data.display;   // the server falls back to AED for an unknown code
             chartKey.value += 1;   // the chart picks its metrics and grouping when it is made
         })
         .catch((e) => {

@@ -109,21 +109,43 @@ class AdsController extends Controller
         $leadsNow = $leadCount($p);
         $leadsBefore = $leadCount($p->previous());
 
-        $accounts = $ready->map(function (AdConnection $c) use ($p, $leadsNow, $leadsBefore) {
+        // One display currency (default AED): every account's money figures are converted with the rates kept in
+        // General Settings › Currencies (units per 1 AED). An account whose currency has no rate keeps its own.
+        $rates = \App\Models\Currency::active()->pluck('rate', 'code')->map(fn ($x) => (float) $x)->filter(fn ($x) => $x > 0);
+        $show = strtoupper((string) $r->query('currency', \App\Models\Currency::BASE));
+        $show = $rates->has($show) ? $show : \App\Models\Currency::BASE;
+        $money = ['cost', 'cpc', 'cpm', 'cost_per_conv', 'cost_per_result'];
+        $convert = function (?array $row, float $f) use ($money) {
+            foreach ($money as $k) {
+                if ($row !== null && isset($row[$k]) && is_numeric($row[$k])) {
+                    $row[$k] = (float) $row[$k] * $f;
+                }
+            }
+
+            return $row;
+        };
+
+        $accounts = $ready->map(function (AdConnection $c) use ($p, $leadsNow, $leadsBefore, $rates, $show, $convert) {
             $error = null;
             $o = self::attempt(fn () => AccountData::overview($c, $p), $error);
             $prev = $o ? self::attempt(fn () => AccountData::overview($c, $p->previous()), $e) : null;
             $campaigns = $o ? self::attempt(fn () => AccountData::campaigns($c, $p), $e) ?? [] : [];
+            $own = strtoupper((string) $c->currency);
+            $f = $own !== '' && $rates->has($own) ? $rates[$show] / $rates[$own] : null;   // null: not convertible
+            $cur = $f === null ? ($c->currency ?: null) : $show;
+            $f ??= 1.0;
 
             return [
-                'c' => $c, 'error' => $error, 'series' => $o['series'] ?? [], 'campaigns' => $campaigns,
-                'totals' => $o ? $o['totals'] + ['ad_leads' => (int) ($leadsNow[$c->id] ?? 0)] : null,
-                'previous' => $prev ? $prev['totals'] + ['ad_leads' => (int) ($leadsBefore[$c->id] ?? 0)] : null,
+                'c' => $c, 'cur' => $cur, 'error' => $error,
+                'series' => array_map(fn ($day) => $convert($day, $f), $o['series'] ?? []),
+                'campaigns' => array_map(fn ($x) => $convert($x, $f) + ['cur' => $cur], $campaigns),
+                'totals' => $o ? $convert($o['totals'], $f) + ['ad_leads' => (int) ($leadsNow[$c->id] ?? 0)] : null,
+                'previous' => $prev ? $convert($prev['totals'], $f) + ['ad_leads' => (int) ($leadsBefore[$c->id] ?? 0)] : null,
             ];
         })->values();
 
         $ok = $accounts->filter(fn ($a) => $a['totals'] !== null);
-        $currencies = $ok->map(fn ($a) => $a['c']->currency ?: '')->unique()->values();
+        $currencies = $ok->map(fn ($a) => $a['cur'] ?: '')->unique()->values();
         $currency = $currencies->count() === 1 ? ($currencies[0] ?: null) : null;
         $mixed = $currencies->count() > 1;
 
@@ -134,7 +156,7 @@ class AdsController extends Controller
             }
             $t = Metrics::total($rows->all());
             $t['ad_leads'] = $rows->sum(fn ($x) => $x['ad_leads'] ?? 0);
-            $t['spend'] = $list->filter(fn ($a) => $a[$key])->groupBy(fn ($a) => $a['c']->currency ?: '')->map(fn ($g) => $g->sum(fn ($a) => (float) ($a[$key]['cost'] ?? 0)))->all();
+            $t['spend'] = $list->filter(fn ($a) => $a[$key])->groupBy(fn ($a) => $a['cur'] ?: '')->map(fn ($g) => $g->sum(fn ($a) => (float) ($a[$key]['cost'] ?? 0)))->all();
             if (count($t['spend']) > 1) {
                 unset($t['cost'], $t['cpc'], $t['cpm'], $t['cost_per_conv']);
             }
@@ -170,6 +192,7 @@ class AdsController extends Controller
             'p' => $p, 'accounts' => $accounts->map(fn ($a) => array_diff_key($a, ['campaigns' => 1])), 'platforms' => $platforms,
             'attention' => $all->filter(fn ($c) => !$c->ready())->values(), 'connected' => $all->count(),
             'totals' => $sum($ok, 'totals'), 'previous' => $sum($ok->filter(fn ($a) => $a['previous']), 'previous'),
+            'display' => $show, 'currencies' => \App\Models\Currency::active()->whereIn('code', $rates->keys())->orderBy('order_index')->get(['code', 'name', 'symbol']),
             'currency' => $currency, 'mixed' => $mixed, 'series' => $series, 'chartMetrics' => $chart, 'topCampaigns' => $topCampaigns,
             'fetchedAt' => AccountData::$fetchedAt,
         ]));
