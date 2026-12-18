@@ -23,7 +23,7 @@ class FacebookLeadAds
     public const SCOPES = ['pages_show_list', 'pages_read_engagement', 'pages_manage_metadata', 'pages_manage_ads', 'leads_retrieval', 'ads_read', 'business_management'];
 
     /** Lead fields read from Facebook. The ad / campaign ones need ads_read — see lead(). */
-    private const LEAD_FIELDS = 'id,created_time,field_data,form_id,ad_id,ad_name,adset_name,campaign_name,platform,is_organic';
+    private const LEAD_FIELDS = 'id,created_time,field_data,form_id,ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name,platform,is_organic';
     private const LEAD_FIELDS_BASIC = 'id,created_time,field_data,form_id,ad_id,platform,is_organic';
 
     public function configured(): bool
@@ -170,6 +170,18 @@ class FacebookLeadAds
         ], iterator_to_array($this->paginate("{$pageId}/leadgen_forms", ['fields' => 'id,name,status,leads_count', 'limit' => 100, 'access_token' => $pageToken]), false));
     }
 
+    /** A lead form's name (cached for a day). Null when Facebook won't say — never fails the lead. */
+    public function formName(string $formId, string $pageToken): ?string
+    {
+        return \Illuminate\Support\Facades\Cache::remember("facebook_form_name.{$formId}", now()->addDay(), function () use ($formId, $pageToken) {
+            try {
+                return $this->get($formId, ['fields' => 'name', 'access_token' => $pageToken])['name'] ?? null;
+            } catch (\Throwable) {
+                return null;
+            }
+        });
+    }
+
     /** Leads of a form created after $since (Unix time; 0 = all of them), newest first. */
     public function formLeads(string $formId, string $pageToken, int $since): \Generator
     {
@@ -184,16 +196,23 @@ class FacebookLeadAds
         }
     }
 
-    /** @return array{ad: ?string, adset: ?string, campaign: ?string} Names for an ad id (when the lead itself didn't carry them). */
+    /**
+     * @return array{ad: ?string, adset: ?string, campaign: ?string, adset_id: ?string, campaign_id: ?string}
+     * Names (and ids) for an ad id, when the lead itself didn't carry them.
+     */
     public function adInfo(string $adId, string $token): array
     {
         try {
-            $ad = $this->get($adId, ['fields' => 'name,adset{name},campaign{name}', 'access_token' => $token]);
+            $ad = $this->get($adId, ['fields' => 'name,adset{id,name},campaign{id,name}', 'access_token' => $token]);
         } catch (\Throwable) { // names are a nice-to-have: never fail the lead over them
-            return ['ad' => null, 'adset' => null, 'campaign' => null];
+            return ['ad' => null, 'adset' => null, 'campaign' => null, 'adset_id' => null, 'campaign_id' => null];
         }
 
-        return ['ad' => $ad['name'] ?? null, 'adset' => $ad['adset']['name'] ?? null, 'campaign' => $ad['campaign']['name'] ?? null];
+        return [
+            'ad' => $ad['name'] ?? null, 'adset' => $ad['adset']['name'] ?? null, 'campaign' => $ad['campaign']['name'] ?? null,
+            'adset_id' => isset($ad['adset']['id']) ? (string) $ad['adset']['id'] : null,
+            'campaign_id' => isset($ad['campaign']['id']) ? (string) $ad['campaign']['id'] : null,
+        ];
     }
 
     /** Webhook request really from Facebook: X-Hub-Signature-256 = sha256 HMAC of the raw body with the app secret. */

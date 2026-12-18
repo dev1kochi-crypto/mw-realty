@@ -54,6 +54,13 @@ class CrmNavigation
             $this->item('integrations', 'Integrations', 'fa-plug', 'Leads', null, route: 'integrations.index',
                 lock: $planLock('facebook', 'property_finder')),
 
+            // Ads — Meta, Google Ads and Microsoft Advertising ad accounts (keys "ad-manager-*": "ads" is the website
+            // Advertisements). Ad accounts sign in here; Facebook Pages stay in Integrations › Facebook. Badge = accounts needing a fresh login.
+            $this->item('ad-manager-dashboard', 'Dashboard', 'fa-chart-column', 'Ads', null, route: 'ad-manager.dashboard', lock: $planLock('facebook_ads')),
+            // Super Admin connects no ad accounts: its Ads dashboard shows who uses Ads and on which platforms
+            $isSuperAdmin ? null : $this->item('ad-manager-accounts', 'Ad accounts', 'fa-arrow-trend-up', 'Ads', null, route: 'ad-manager.accounts', lock: $planLock('facebook_ads'),
+                badge: $owner && !$notApproved && \App\Models\AdConnection::currentOwnerId() ? \App\Models\AdConnection::where('status', '!=', 'active')->count() : 0),
+
             $this->item('properties', 'Properties', 'fa-building', 'Listings', null, route: 'properties.index', lock: $kycLock,
                 badge: $owner && !$notApproved ? Property::accessibleBy($owner)->whereNull('sold_at')
                     ->whereIn('compliance_status', [Property::COMPLIANCE_CHANGES_REQUESTED, Property::COMPLIANCE_EXPIRED])->count() : 0),

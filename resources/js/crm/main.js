@@ -29,6 +29,11 @@ import './styles/checkout.css';
 import './styles/credits.css';
 import './styles/ads.css';
 import './styles/ads-admin.css';
+import './styles/ad-manager.css';
+import './styles/ad-manager-pages.css';
+import './styles/ad-manager-account.css';
+import './styles/ad-manager-tables.css';
+import './styles/ad-manager-builder.css';
 import './styles/selection-bar.css';
 
 createApp(App).use(router).mount('#crm-app');

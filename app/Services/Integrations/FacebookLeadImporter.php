@@ -79,14 +79,20 @@ class FacebookLeadImporter
         $adName = $data['ad_name'] ?? null;
         $adsetName = $data['adset_name'] ?? null;
         $campaignName = $data['campaign_name'] ?? null;
-        if (!empty($data['ad_id']) && (!$adName || !$adsetName || !$campaignName)) {
+        if (!empty($data['ad_id']) && (!$adName || !$adsetName || !$campaignName || empty($data['campaign_id']))) {
             $info = $this->facebook->adInfo((string) $data['ad_id'], $connection->page_access_token);
             $adName ??= $info['ad'];
             $adsetName ??= $info['adset'];
             $campaignName ??= $info['campaign'];
+            $data['campaign_id'] ??= $info['campaign_id'];
+            $data['adset_id'] ??= $info['adset_id'];
         }
         $this->lastCampaign = $campaignName;
         $answers = $this->answers($data['field_data'] ?? []);
+        // Webhook leads don't carry the form's name (sync passes it) — look it up once per form.
+        if (empty($data['form_name']) && !empty($data['form_id'])) {
+            $data['form_name'] = $this->facebook->formName((string) $data['form_id'], $connection->page_access_token);
+        }
 
         // Claim the leadgen id first: a webhook retry racing a sync can't import it twice.
         try {
@@ -97,9 +103,19 @@ class FacebookLeadImporter
                 'form_id' => $data['form_id'] ?? null,
                 'ad_id' => $data['ad_id'] ?? null,
                 'ad_name' => $adName,
+                'campaign_id' => $data['campaign_id'] ?? null,
+                'adset_id' => $data['adset_id'] ?? null,
                 'payload' => $data,
             ]);
         } catch (QueryException) {
+            return null;
+        }
+        // Already a CRM lead through CRM › Ads (the same lead read from its Meta ad account): link it, don't add it twice.
+        $fromAds = \App\Models\AdLead::withoutGlobalScopes()->where('provider', 'meta')->where('external_id', $leadgenId)
+            ->where('portal_user_id', $connection->portal_user_id)->whereNotNull('lead_id')->value('lead_id');
+        if ($fromAds) {
+            $record->update(['lead_id' => $fromAds]);
+
             return null;
         }
 
@@ -126,6 +142,7 @@ class FacebookLeadImporter
             'company' => $answers['company_name'] ?? null,
             'country' => $answers['country'] ?? null,
             'message' => $this->message(array_diff_key($answers, array_flip($used)), [
+                'Page' => $connection->page_name,
                 'Campaign' => $campaignName,
                 'Ad set' => $adsetName,
                 'Ad' => $adName,
@@ -137,7 +154,11 @@ class FacebookLeadImporter
             'extra_fields' => array_filter([
                 'facebook_lead_id' => $leadgenId,
                 'facebook_page' => $connection->page_name,
+                'facebook_page_id' => $connection->page_id,
                 'facebook_campaign' => $campaignName,
+                'facebook_campaign_id' => $data['campaign_id'] ?? null,
+                'facebook_adset_id' => $data['adset_id'] ?? null,
+                'facebook_ad_id' => $data['ad_id'] ?? null,
                 'facebook_adset' => $adsetName,
                 'facebook_ad' => $adName,
                 'facebook_form' => $data['form_name'] ?? null,
@@ -304,7 +325,7 @@ class FacebookLeadImporter
         return null;
     }
 
-    /** The form's other answers, then where the lead came from (campaign → ad set → ad → form). */
+    /** The form's other answers, then where the lead came from (Page → campaign → ad set → ad → form). */
     public function message(array $otherAnswers, array $origin): string
     {
         $lines = [];

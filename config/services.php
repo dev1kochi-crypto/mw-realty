@@ -130,4 +130,30 @@ return [
         'graph_version' => env('FACEBOOK_GRAPH_VERSION', 'v21.0'),
     ],
 
+    // CRM › Ads: each agency / agent connects its own ad accounts (Meta, Google Ads, Microsoft Advertising).
+    // Every OAuth app needs <APP>/crm/ad-manager/callback/{meta|google|microsoft} as a redirect URI.
+    // Meta defaults to the same Facebook app as Integrations › Facebook (Pages); it needs the Marketing API.
+    'meta' => [
+        'app_id' => env('META_APP_ID', env('FACEBOOK_APP_ID')),
+        'app_secret' => env('META_APP_SECRET', env('FACEBOOK_APP_SECRET')),
+        'version' => env('META_GRAPH_VERSION', 'v23.0'),
+        'webhook_verify_token' => env('META_WEBHOOK_VERIFY_TOKEN', env('FACEBOOK_WEBHOOK_VERIFY_TOKEN')),
+    ],
+
+    'google_ads' => [
+        'client_id' => env('GOOGLE_ADS_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_ADS_CLIENT_SECRET'),
+        'version' => env('GOOGLE_ADS_API_VERSION', 'v26'),
+    ],
+
+    'microsoft_ads' => [
+        'client_id' => env('MICROSOFT_ADS_CLIENT_ID'),
+        'client_secret' => env('MICROSOFT_ADS_CLIENT_SECRET'),
+        'developer_token' => env('MICROSOFT_ADS_DEVELOPER_TOKEN'),
+        'tenant' => env('MICROSOFT_ADS_TENANT', 'common'),
+        // "Sign in with Google" for Microsoft Advertising users with a Google login (by default the Google Ads client).
+        'google_client_id' => env('MICROSOFT_ADS_GOOGLE_CLIENT_ID') ?: env('GOOGLE_ADS_CLIENT_ID'),
+        'google_client_secret' => env('MICROSOFT_ADS_GOOGLE_CLIENT_SECRET') ?: env('GOOGLE_ADS_CLIENT_SECRET'),
+    ],
+
 ];

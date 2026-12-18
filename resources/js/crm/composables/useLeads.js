@@ -2,7 +2,7 @@ import { computed, reactive, ref } from 'vue';
 import http from '../api/http';
 
 /** Filters kept in the address bar (so a link like ?status=active or a refresh keeps them). */
-export const LEAD_FILTER_KEYS = ['search', 'owner_id', 'agent_id', 'stage_id', 'source_id', 'tag_id', 'status', 'date_from', 'date_to', 'quick'];
+export const LEAD_FILTER_KEYS = ['search', 'owner_id', 'agent_id', 'stage_id', 'source_id', 'tag_id', 'facebook_page', 'status', 'date_from', 'date_to', 'quick'];
 
 /**
  * The Leads screen's state — GET /api/crm/leads (+ /leads/meta for the table set-up).

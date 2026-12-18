@@ -225,5 +225,8 @@ Route::post('/stripe/webhook', \App\Http\Controllers\StripeWebhookController::cl
 // Facebook Lead Ads "leadgen" webhook (verify handshake + signature-checked events) — /api/webhooks/facebook
 Route::get('/webhooks/facebook', [\App\Http\Controllers\Api\FacebookWebhookController::class, 'verify'])->name('webhooks.facebook.verify');
 Route::post('/webhooks/facebook', [\App\Http\Controllers\Api\FacebookWebhookController::class, 'receive'])->name('webhooks.facebook')->middleware('throttle:600,1');
+// CRM › Ads lead-form webhooks (the URL's secret identifies the ad account) — /api/webhooks/ad-manager/{google|microsoft}/{token}
+Route::post('/webhooks/ad-manager/google/{token}', [\App\Http\Controllers\Crm\Ads\AdCampaignController::class, 'googleWebhook'])->name('webhooks.ad-manager.google')->middleware('throttle:120,1');
+Route::post('/webhooks/ad-manager/microsoft/{token}', [\App\Http\Controllers\Crm\Ads\AdCampaignController::class, 'microsoftWebhook'])->name('webhooks.ad-manager.microsoft')->middleware('throttle:120,1');
 // Facebook "Data deletion callback URL" (signed_request) — /api/webhooks/facebook/data-deletion
 Route::post('/webhooks/facebook/data-deletion', [\App\Http\Controllers\Api\FacebookDataDeletionController::class, 'callback'])->name('webhooks.facebook.data-deletion')->middleware('throttle:60,1');

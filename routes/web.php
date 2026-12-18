@@ -704,6 +704,10 @@ Route::get('/crm/{any?}', \App\Http\Controllers\Crm\CrmAppController::class)
 // Facebook Login comes back here (public — the one-time OAuth state identifies the Super Admin who started it).
 Route::get('/integrations/facebook/callback', [\App\Http\Controllers\Crm\Integrations\FacebookController::class, 'callback'])
     ->name('integrations.facebook.callback')->middleware('throttle:30,1');
+// CRM › Ads: Meta / Google Ads / Microsoft Advertising sign-ins come back here (public — the one-time state identifies who started it).
+// Register <APP>/integrations/ads/callback/{meta|google|microsoft} as a redirect URI in each platform's app.
+Route::get('/integrations/ads/callback/{provider}', [\App\Http\Controllers\Crm\Ads\AdsController::class, 'callback'])
+    ->name('ad-manager.callback')->whereIn('provider', ['meta', 'google', 'microsoft'])->middleware('throttle:30,1');
 
 Route::prefix('portal')->name('portal.')->group(function () {
     Route::middleware(['guest:portal'])->group(function () {

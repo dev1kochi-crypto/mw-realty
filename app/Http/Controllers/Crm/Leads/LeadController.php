@@ -82,6 +82,9 @@ class LeadController extends Controller
                 'default_order' => array_keys($this->tablePreferences->availableColumns()),
                 'groups' => collect(LeadTablePreferenceService::GROUPS)->map(fn ($group, $key) => ['key' => $key] + $group)->values(),
             ],
+            // Shows the Facebook Page filter only to accounts with a connected Page.
+            'has_facebook_pages' => \App\Models\FacebookPageConnection::query()
+                ->when(!$this->isAdmin(), fn ($q) => $q->where('portal_user_id', $this->ownerId() ?? 0))->exists(),
             'quick_filters' => collect(LeadService::QUICK_FILTERS)->map(fn ($label, $key) => ['key' => $key, 'label' => $label])->values(),
             'agency' => $isAgency ? [
                 'agents' => $owner->eligibleAgentsQuery()->get(['portal_users.id', 'portal_users.name']),
@@ -516,6 +519,37 @@ class LeadController extends Controller
     }
 
     /**
+     * Facebook Page options
+     *
+     * The connected Facebook Pages leads can be filtered by (Super Admin: every Page), searched and
+     * paged on the server. `id` is the Facebook page id — what the `facebook_page` filter takes.
+     *
+     * @queryParam id string Only this Page — resolves a preset filter's label. Example: 1029384756
+     * @queryParam search string Example: marina
+     * @queryParam page integer Example: 1
+     *
+     * @response 200 {"data": [{"id": "1029384756", "name": "Marina Homes", "color": null, "leads": 42}], "next_page": null, "total": 1}
+     */
+    public function facebookPageOptions(Request $request)
+    {
+        $search = mb_substr(trim((string) $request->input('search')), 0, 100);
+        $page = \App\Models\FacebookPageConnection::query()
+            ->when(!$this->isAdmin(), fn ($q) => $q->where('portal_user_id', $this->ownerId() ?? 0))
+            ->when($request->filled('id'), fn ($q) => $q->where('page_id', (string) $request->input('id')))
+            ->when($search !== '', fn ($q) => $q->where('page_name', 'like', "%{$search}%"))
+            ->orderBy('page_name')
+            ->paginate(20, ['id', 'page_id', 'page_name', 'leads_count'], 'page', max(1, (int) $request->input('page', 1)));
+
+        return response()->json([
+            'data' => collect($page->items())->map(fn ($c) => [
+                'id' => (string) $c->page_id, 'name' => $c->page_name, 'color' => null, 'leads' => (int) $c->leads_count,
+            ]),
+            'next_page' => $page->hasMorePages() ? $page->currentPage() + 1 : null,
+            'total' => $page->total(),
+        ]);
+    }
+
+    /**
      * Account options
      *
      * Super Admin only — accounts to filter by or transfer a lead to, searched and paged on the server.
@@ -838,6 +872,7 @@ class LeadController extends Controller
             'stage_id' => $request->input('stage_id'),
             'source_id' => $request->input('source_id'),
             'tag_id' => $request->input('tag_id'),
+            'facebook_page' => is_string($request->input('facebook_page')) ? $request->input('facebook_page') : null,
             'date_from' => $request->input('date_from'),
             'date_to' => $request->input('date_to'),
             'table_search' => is_string($request->input('q')) ? trim($request->input('q')) : null,

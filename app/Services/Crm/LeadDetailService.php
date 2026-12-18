@@ -23,6 +23,10 @@ class LeadDetailService
         'agent-profile-request' => 'Agent profile request',
         'agency-profile-request' => 'Agency profile request',
         'custom-request' => 'Custom property request',
+        'facebook-lead-ads' => 'Facebook Lead Ads',
+        'meta-ads' => 'Meta Ads lead form (Facebook)',
+        'google-ads' => 'Google Ads lead form',
+        'microsoft-ads' => 'Microsoft Ads lead form (Bing)',
         'manual' => 'Added in CRM',
         'import' => 'Excel import',
     ];
@@ -37,7 +41,21 @@ class LeadDetailService
         'furnishing_status' => 'Furnishing',
         'additional_details' => 'Additional details',
         'whatsapp_consent' => 'WhatsApp consent',
+        'facebook_page' => 'Facebook page',
+        'facebook_campaign' => 'Facebook campaign',
+        'facebook_adset' => 'Facebook ad set',
+        'facebook_ad' => 'Facebook ad',
+        'facebook_form' => 'Facebook form',
+        'ad_platform' => 'Ad platform',
+        'ad_account' => 'Ad account',
+        'ad_campaign' => 'Ad campaign',
+        'ad_group' => 'Ad set / ad group',
+        'ad_name' => 'Ad',
+        'ad_form' => 'Lead form',
     ];
+
+    /** Facebook ids kept on the lead for filtering / ad reports — not worth showing to people. */
+    private const HIDDEN_EXTRA_FIELDS = ['facebook_lead_id', 'facebook_page_id', 'facebook_campaign_id', 'facebook_adset_id', 'facebook_ad_id', 'facebook_form_id', 'facebook_created_time', 'ad_lead_id'];
 
     private const ACTIVITY_STYLES = [
         'note' => ['icon' => 'fa-note-sticky', 'label' => 'Note', 'tone' => 'primary'],
@@ -101,7 +119,7 @@ class LeadDetailService
     {
         $rows = [];
         foreach ((array) $lead->extra_fields as $key => $value) {
-            if ($value === null || $value === '' || ($key === 'whatsapp_consent' && !$value)) {
+            if ($value === null || $value === '' || ($key === 'whatsapp_consent' && !$value) || in_array($key, self::HIDDEN_EXTRA_FIELDS, true)) {
                 continue;
             }
             $rows[] = [

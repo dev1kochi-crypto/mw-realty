@@ -22,6 +22,10 @@
                         <template v-if="data.is_admin">Connect Facebook Pages and assign each one to an agency or agent — the Page's lead form leads go straight to their CRM. The ad's name becomes the lead's Source.</template>
                         <template v-else>Every lead from your Facebook / Instagram lead forms arrives in Leads automatically. The ad's name becomes the lead's Source.</template>
                     </p>
+                    <p class="small text-muted mb-0 mt-1">
+                        <i class="fas fa-circle-info me-1" aria-hidden="true"></i>This connects Facebook Pages for their lead forms. To connect an ad account (campaigns, spend and results), go to
+                        <RouterLink :to="{ name: 'ad-manager.accounts' }">Ads › Ad accounts</RouterLink>.
+                    </p>
                 </div>
                 <span v-if="!data.configured" class="intg-status intg-status--off"><i class="fas fa-circle-pause"></i>Not set up</span>
                 <span v-else-if="data.connected_count" class="intg-status intg-status--ok"><i class="fas fa-circle-check"></i>{{ data.connected_count }} page{{ data.connected_count === 1 ? '' : 's' }} connected</span>

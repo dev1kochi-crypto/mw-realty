@@ -35,6 +35,7 @@ class LeadResource extends JsonResource
             'assignment_label' => $this->assignmentLabel(),
             'property' => $this->property ? ['id' => $this->property->id, 'title' => $this->property->getTranslation('title')] : null,
             'campaign' => $this->extra_fields['facebook_campaign'] ?? null,
+            'facebook_page' => $this->extra_fields['facebook_page'] ?? null,
             'page_url' => $this->page_url,
             'page_source' => $this->page_source,
             'enquiry_count' => max(1, (int) $this->enquiry_count),

@@ -141,6 +141,7 @@ Route::middleware('crm.auth')->group(function () {
                 Route::put('/table-columns', 'updateTableColumns')->name('table-columns');
                 Route::get('/options/{type}', 'masterOptions')->name('options')->whereIn('type', ['stages', 'sources', 'tags']);
                 Route::get('/owner-options', 'ownerOptions')->name('owner-options');
+                Route::get('/facebook-page-options', 'facebookPageOptions')->name('facebook-page-options');
                 Route::post('/bulk/stage', 'bulkStage')->name('bulk.stage');
                 Route::post('/bulk/tags', 'bulkTags')->name('bulk.tags');
                 Route::post('/bulk/delete', 'bulkDestroy')->name('bulk.delete');
@@ -432,6 +433,56 @@ Route::middleware('crm.auth')->group(function () {
                 Route::delete('/', 'destroy')->name('destroy');
                 Route::get('/review', 'review')->name('review');
                 Route::post('/review', 'reviewAction')->name('review.action');
+            });
+        });
+
+        // Ads (ported from LeadSnap): Dashboard + Ad accounts — each agency / agent connects its own Meta
+        // (Facebook & Instagram), Google Ads and Microsoft Advertising accounts with that platform's own
+        // sign-in, then runs them from the CRM (reports, changes, new campaigns). Pages for lead delivery
+        // stay in Integrations › Facebook.
+        Route::prefix('ad-manager')->name('ad-manager.')->middleware(['portal.approved', 'plan.feature:facebook_ads'])->group(function () {
+            $ads = \App\Http\Controllers\Crm\Ads\AdsController::class;
+            $acc = \App\Http\Controllers\Crm\Ads\AdAccountController::class;
+            $new = \App\Http\Controllers\Crm\Ads\AdCampaignController::class;
+            $prov = ['meta', 'google', 'microsoft'];
+            Route::get('/catalog', [$ads, 'catalog'])->name('catalog');
+            Route::get('/accounts', [$ads, 'index'])->name('accounts');
+            Route::get('/usage', [$ads, 'usage'])->name('usage')->middleware('throttle:60,1');
+            Route::get('/agent-options', [$ads, 'agentOptions'])->name('agent-options')->middleware('throttle:120,1');
+            Route::get('/dashboard', [$ads, 'dashboard'])->name('dashboard')->middleware('throttle:60,1');
+            Route::get('/platform/{provider}', [$ads, 'platform'])->name('platform')->whereIn('provider', $prov);
+            Route::get('/platform/{provider}/connect', [$ads, 'connect'])->name('connect')->whereIn('provider', $prov)->middleware('throttle:20,1');
+            Route::get('/platform/{provider}/choose', [$ads, 'choose'])->name('choose')->whereIn('provider', $prov);
+            Route::post('/platform/{provider}/choose', [$ads, 'storeChosen'])->name('choose.store')->whereIn('provider', $prov)->middleware('throttle:20,1');
+            Route::get('/campaigns-home', [$acc, 'campaignsHome'])->name('campaigns-home');
+            Route::get('/campaigns/new', [$new, 'create'])->name('campaigns.create');
+            Route::post('/campaigns', [$new, 'store'])->name('campaigns.store')->middleware('throttle:10,1');
+            Route::prefix('/accounts/{account}')->whereNumber('account')->group(function () use ($ads, $acc) {
+                Route::put('/', [$ads, 'update'])->name('account.update');
+                Route::delete('/', [$ads, 'destroy'])->name('account.destroy');
+                Route::post('/sync-leads', [$acc, 'syncLeads'])->name('sync-leads')->middleware('throttle:6,1');
+                Route::get('/campaigns/{id}', [$acc, 'campaign'])->name('campaign')->whereNumber('id');
+                Route::post('/campaigns/{id}/rename', [$acc, 'rename'])->name('campaign.rename')->whereNumber('id')->middleware('throttle:30,1');
+                Route::delete('/campaigns/{id}', [$acc, 'destroyCampaign'])->name('campaign.destroy')->whereNumber('id')->middleware('throttle:10,1');
+                Route::post('/ad-groups', [$acc, 'storeAdGroup'])->name('ad-groups.store')->middleware('throttle:20,1');
+                Route::post('/keywords', [$acc, 'storeKeywords'])->name('keywords.store')->middleware('throttle:20,1');
+                Route::post('/{level}/bulk', [$acc, 'bulk'])->name('bulk')->where('level', '[a-z_]+')->middleware('throttle:20,1');
+                Route::post('/{level}/add', [$acc, 'add'])->name('add')->where('level', '[a-z_]+')->middleware('throttle:20,1');
+                Route::get('/geo-suggest', [$acc, 'geoSuggest'])->name('geo-suggest')->middleware('throttle:60,1');
+                Route::get('/keyword-ideas', [$acc, 'keywordIdeas'])->name('keyword-ideas')->middleware('throttle:20,1');
+                Route::get('/meta/{what}', [$acc, 'metaLookup'])->name('meta-lookup')->where('what', 'geo|interest|forms')->middleware('throttle:60,1');
+                Route::delete('/drafts/{draft}', [$acc, 'destroyDraft'])->name('drafts.destroy')->whereNumber('draft');
+                Route::get('/leads', [$acc, 'leads'])->name('leads')->middleware('throttle:60,1');
+                Route::get('/import-leads', [$acc, 'importLeads'])->name('import-leads')->middleware('throttle:30,1');
+                Route::post('/import-leads', [$acc, 'storeImportLeads'])->name('import-leads.store')->middleware('throttle:10,1');
+                Route::post('/import-leads-csv', [$acc, 'importLeadsCsv'])->name('import-leads-csv')->middleware('throttle:10,1');
+                Route::post('/lead-delivery', [$acc, 'leadDelivery'])->name('lead-delivery')->middleware('throttle:10,1');
+                Route::get('/lead-forms', [$acc, 'leadForms'])->name('lead-forms')->middleware('throttle:30,1');
+                Route::get('/ads/{id}/edit', [$acc, 'editAd'])->name('ad.edit')->where('id', '[0-9~A-Za-z]+')->middleware('throttle:60,1');
+                Route::post('/ads/{id}/edit', [$acc, 'updateAd'])->name('ad.update')->where('id', '[0-9~A-Za-z]+')->middleware('throttle:30,1');
+                Route::post('/{level}/{id}/status', [$acc, 'status'])->name('status')->where(['level' => 'campaigns|ad_groups|ad_sets|ads|keywords', 'id' => '[0-9~A-Za-z]+'])->middleware('throttle:30,1');
+                Route::post('/{level}/{id}/budget', [$acc, 'budget'])->name('budget')->where(['level' => 'campaigns|ad_sets', 'id' => '[0-9]+'])->middleware('throttle:30,1');
+                Route::get('/{section?}', [$acc, 'show'])->name('account')->where('section', '[a-z_]+');
             });
         });
 

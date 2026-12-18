@@ -348,6 +348,57 @@ const routes = [
         component: () => import('../pages/integrations/PropertyFinderReview.vue'),
         meta: { title: 'Property Finder review', nav: 'integrations', help: 'property-finder' },
     },
+    // Ads — Facebook & Instagram ad accounts (/ads is the website Advertisements). Connecting shares
+    // the Facebook login of Integrations › Facebook.
+    // Ads (LeadSnap's Ads module): Meta, Google Ads and Microsoft Advertising — pages/ad-manager.
+    {
+        path: '/ad-manager',
+        name: 'ad-manager.dashboard',
+        component: () => import('../pages/ad-manager/AdsDashboard.vue'),
+        meta: { title: 'Ads dashboard', nav: 'ad-manager-dashboard' },
+    },
+    {
+        path: '/ad-manager/accounts',
+        name: 'ad-manager.accounts',
+        component: () => import('../pages/ad-manager/AdAccounts.vue'),
+        meta: { title: 'Ad accounts', nav: 'ad-manager-accounts' },
+    },
+    {
+        path: '/ad-manager/platform/:provider(meta|google|microsoft)',
+        name: 'ad-manager.platform',
+        component: () => import('../pages/ad-manager/AdPlatform.vue'),
+        meta: { title: 'Ad accounts', nav: 'ad-manager-accounts' },
+    },
+    {
+        path: '/ad-manager/platform/:provider(meta|google|microsoft)/choose',
+        name: 'ad-manager.choose',
+        component: () => import('../pages/ad-manager/AdChooseAccounts.vue'),
+        meta: { title: 'Choose ad accounts', nav: 'ad-manager-accounts' },
+    },
+    {
+        path: '/ad-manager/campaigns/new',
+        name: 'ad-manager.new',
+        component: () => import('../pages/ad-manager/AdCampaignCreate.vue'),
+        meta: { title: 'New campaign', nav: 'ad-manager-accounts' },
+    },
+    {
+        path: '/ad-manager/accounts/:id(\\d+)/import-leads',
+        name: 'ad-manager.import',
+        component: () => import('../pages/ad-manager/AdImportLeads.vue'),
+        meta: { title: 'Import ad leads', nav: 'ad-manager-accounts' },
+    },
+    {
+        path: '/ad-manager/accounts/:id(\\d+)/campaigns/:campaign(\\d+)',
+        name: 'ad-manager.campaign',
+        component: () => import('../pages/ad-manager/AdCampaignShow.vue'),
+        meta: { title: 'Campaign', nav: 'ad-manager-accounts' },
+    },
+    {
+        path: '/ad-manager/accounts/:id(\\d+)/:section([a-z_]+)?',
+        name: 'ad-manager.account',
+        component: () => import('../pages/ad-manager/AdAccountShow.vue'),
+        meta: { title: 'Ad account', nav: 'ad-manager-accounts' },
+    },
     // Master › Stage / Tag / Source — one screen, configured per type (pages/master/masterTypes.js).
     {
         path: '/master/stages',
