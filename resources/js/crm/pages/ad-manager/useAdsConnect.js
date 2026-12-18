@@ -3,10 +3,10 @@ import http, { errorMessage } from '../../api/http';
 import router from '../../router';
 
 /**
- * Sign in to an ad platform (LeadSnap's /ads/connect/{provider}, target=_blank): the platform's
- * sign-in opens in a new tab; when it ends, that tab (sign-in-done.blade.php) tells this tab where
- * the result is (the platform page, the account picker or the account) and closes, and this tab
- * goes there. If the browser blocks the new tab, an error asks to allow pop-ups.
+ * Sign in to an ad platform: the platform's sign-in opens in a popup window; when it ends, that
+ * popup (sign-in-done.blade.php) tells this tab where the result is (the platform page, the account
+ * picker or the account) and closes, and this tab goes there. If the browser blocks the popup, an
+ * error asks to allow pop-ups.
  * Microsoft Advertising users sign in with a Microsoft or a Google login: when the server offers
  * both, `askVia` opens the choice (MsSignInDialog) first.
  *
@@ -29,9 +29,16 @@ function listen() {
     };
 }
 
-/** Opens the sign-in in a new tab now (inside the click, so the browser doesn't block it). */
+/**
+ * Opens the sign-in in a centred popup window now (inside the click, so the browser doesn't block it),
+ * like Integrations › Facebook Lead Ads.
+ */
 function openTab() {
-    const tab = window.open('', '_blank');
+    const w = 600;
+    const h = 720;
+    const left = window.screenX + Math.max(0, (window.outerWidth - w) / 2);
+    const top = window.screenY + Math.max(0, (window.outerHeight - h) / 2);
+    const tab = window.open('', WINDOW, `width=${w},height=${h},left=${left},top=${top},scrollbars=yes`);
     if (tab) {
         try {
             tab.document.title = 'Connecting…';
@@ -61,7 +68,7 @@ export function useAdsConnect() {
                     win.focus();
                     state.busy = false;
                 } else {
-                    state.error = 'Your browser blocked the new tab. Allow pop-ups for this site, then click Connect again.';
+                    state.error = 'Your browser blocked the sign-in window. Allow pop-ups for this site, then click Connect again.';
                     state.busy = false;
                 }
             })

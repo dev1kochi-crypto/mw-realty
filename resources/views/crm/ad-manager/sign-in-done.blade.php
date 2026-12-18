@@ -1,5 +1,5 @@
 <!doctype html>
-{{-- End of an ad platform sign-in (Crm\Ads\AdsController::signInDone), shown in the tab Connect opened:
+{{-- End of an ad platform sign-in (Crm\Ads\AdsController::signInDone), shown in the popup Connect opened:
      hand the result's CRM path to the Ads screen that opened it, then close. If the tab stays open
      (opened directly) continue to that path here. --}}
 <html lang="en">
