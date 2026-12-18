@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Mail\NewsletterSignupReceived;
 use App\Models\CmsKit\NewsletterSignup;
 use App\Models\CmsKit\SiteInformation;
-use App\Rules\RecaptchaRule;
+use App\Services\Spam\SpamGuard;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Mail;
@@ -30,8 +30,12 @@ class NewsletterController extends Controller
     {
         $request->validate([
             'email' => 'required|email|max:255',
-            'recaptcha_token' => ['nullable', new RecaptchaRule()],
+            'recaptcha_token' => 'nullable|string', // checked by the spam checks (SpamGuard)
         ]);
+
+        if (app(SpamGuard::class)->holds($request, 'newsletter', SpamGuard::contact($request, '', []))) {
+            return response()->json(['already_subscribed' => false, 'message' => 'Thanks for subscribing!']);
+        }
 
         $email = mb_strtolower(trim($request->input('email')));
         $signup = NewsletterSignup::whereRaw('LOWER(email) = ?', [$email])->first();

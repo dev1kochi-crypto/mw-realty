@@ -120,6 +120,7 @@ async function handleSubmit() {
 
 <template>
     <form class="mw-career-form" novalidate @submit.prevent="handleSubmit">
+        <HoneyField />
         <div class="mw-career-form__grid">
             <div class="mw-page-contact__field" :class="{ 'has-error': errors.name }">
                 <label :for="fieldId('name')">{{ t('careers.form.name_label', 'Full Name') }} <span aria-hidden="true">*</span></label>

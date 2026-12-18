@@ -10,6 +10,7 @@
         </div>
 
         <form class="mw-page-contact__form mc-enquiry__form" novalidate @submit.prevent="submit">
+            <HoneyField />
             <div class="mw-page-contact__field">
                 <label :for="`${uid}-name`">{{ t('contact_page.form.name_label', 'Name') }}</label>
                 <input :id="`${uid}-name`" v-model="form.name" type="text" name="name" :placeholder="t('contact_page.form.name_placeholder', 'Your name')" required>

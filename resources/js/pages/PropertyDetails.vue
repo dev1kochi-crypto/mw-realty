@@ -909,6 +909,7 @@ function agentAria(template, name) {
                         <div class="mw-property-enquiry" v-ai-guide="{ key: 'property-enquiry', order: 24, label: t('assistant_guide.targets.property_enquiry', 'Questions? Send the agent a message here — or call or WhatsApp them from the card above.') }">
                             <h4 class="mw-property-enquiry__title">{{ t('property_details.enquiry.title') }}</h4>
                             <form class="mw-property-enquiry__form" novalidate @submit.prevent="handleEnquirySubmit" @focusin.once="trackLeadClick(property.id, 'enquiry')">
+                                <HoneyField />
                                 <div class="mw-property-enquiry__field">
                                     <label for="enquiry-name">{{ t('property_details.enquiry.name_label') }}</label>
                                     <input type="text" id="enquiry-name" name="name" :placeholder="t('property_details.enquiry.name_placeholder')" v-model="enquiryForm.name" aria-required="true">
@@ -1054,6 +1055,7 @@ function agentAria(template, name) {
                     <p>{{ property.name }}</p>
 
                     <form class="mw-brochure-form" novalidate @submit.prevent="handleViewingSubmit">
+                        <HoneyField />
                         <div class="mw-viewing__group">
                             <span class="mw-viewing__label">{{ viewingDates.length ? t('property_details.viewing.open_house_days', 'Open house days') : t('property_details.viewing.choose_day', 'Choose a day') }}</span>
                             <div class="mw-viewing__days" role="radiogroup">
@@ -1105,6 +1107,7 @@ function agentAria(template, name) {
                 <p>{{ downloadConfig.text }}</p>
 
                 <form v-if="download.stage === 'form' || download.stage === 'sending'" class="mw-brochure-form" novalidate @submit.prevent="handleDownloadSubmit">
+                    <HoneyField />
                     <label>Name<input v-model="downloadForm.name" aria-required="true" autocomplete="name" maxlength="255" :disabled="download.stage === 'sending'"></label>
                     <label>Email<input v-model="downloadForm.email" aria-required="true" type="email" autocomplete="email" maxlength="255" :disabled="download.stage === 'sending'"></label>
                     <div class="mw-brochure-form__field"><label for="download-phone">Phone</label>

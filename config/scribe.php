@@ -70,7 +70,7 @@ return [
 
             ## Forms and reCAPTCHA
 
-            The website protects forms (enquiries, viewings, downloads, contact, newsletter, careers, chat details) with Google reCAPTCHA v3 through the `recaptcha_token` field. **While reCAPTCHA is enabled on the server, these endpoints answer `422` with `errors.recaptcha_token` when the field is missing.** Sign-in, sign-up and the user account endpoints don't use it. How the app will pass this check is still open; agree on it with the backend team before building the forms.
+            The enquiry forms (contact, property enquiry, viewing, brochure / floor plan download, custom and profile requests, careers, newsletter) go through spam checks instead of being rejected: the website sends a reCAPTCHA v3 `recaptcha_token` plus its own form token, and a submission that looks suspicious still answers `200` as normal but is held in the admin's Spam Enquiries until someone approves it. **Send the customer's Bearer token when they are signed in** — signed-in app submissions don't need the website's form token. Anonymous app submissions without a reCAPTCHA token may be held for review. The AI chat details form (`/chatbot/start`) still answers `422` with `errors.recaptcha_token` when reCAPTCHA is enabled and the field is missing. Sign-in, sign-up and the user account endpoints don't use reCAPTCHA.
 
             ## Images and files
 

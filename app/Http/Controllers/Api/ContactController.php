@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Mail\ContactEnquiryReceived;
 use App\Models\CmsKit\Enquiry;
 use App\Models\CmsKit\SiteInformation;
-use App\Rules\RecaptchaRule;
 use App\Services\HomePageService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -72,19 +71,25 @@ class ContactController extends Controller
         $fromCalculator = $request->input('source') === 'calculator' || $fromCompare;
 
         $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', 'max:255', new \App\Rules\PlainText()],
             'email' => \App\Rules\PhoneNumber::emailRules(),
             'phone' => \App\Rules\PhoneNumber::rules(),
             'phone_country_code' => \App\Rules\PhoneNumber::countryCodeRules(),
             'interest' => 'nullable|in:' . implode(',', array_keys(self::INTERESTS)),
-            'message' => $fromCalculator ? 'nullable|string|max:2000' : 'required_without:interest|nullable|string|max:2000',
+            'message' => [$fromCalculator ? 'nullable' : 'required_without:interest', 'nullable', 'string', 'max:2000', new \App\Rules\PlainText()],
             'source' => 'nullable|in:contact,home,calculator,compare',
             'calculation' => 'nullable|array|max:20',
             'calculation.*' => 'nullable|string|max:150',
-            'recaptcha_token' => ['nullable', new RecaptchaRule()],
+            'recaptcha_token' => 'nullable|string', // checked by the spam checks below
         ]);
 
-        $interest = self::INTERESTS[$request->input('interest')] ?? null;
+        $calculationText = implode("\n", array_filter((array) $request->input('calculation', []), 'is_string'));
+        if (app(\App\Services\Spam\SpamGuard::class)->holds($request, 'contact', ['text' => trim($request->input('message') . "\n" . $calculationText)] + \App\Services\Spam\SpamGuard::contact($request))) {
+            return response()->json(["message" => "Thanks — we've received your message and will be in touch soon."]
+                + ($fromCompare ? ['compare_unlock' => \App\Services\CompareUnlock::issue()] : []));
+        }
+
+        $interest = self::INTERESTS[(string) $request->input('interest')] ?? null;
         $message = trim((string) $request->input('message'));
 
         // Calculator pages: the visitor's figures go under their note, one "Label: value" per line.

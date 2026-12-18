@@ -51,7 +51,11 @@ class LandingPageController extends Controller
     private function rewireForms(string $html, LandingPage $page): string
     {
         $actionUrl = e(route('landing-pages.enquiry.store', $page->slug));
-        $csrfField = '<input type="hidden" name="_token" value="' . csrf_token() . '">';
+        $csrfField = '<input type="hidden" name="_token" value="' . csrf_token() . '">'
+            // Spam checks (App\Services\Spam\SpamGuard): when the page opened, and a trap field people never see.
+            . '<input type="hidden" name="' . \App\Services\Spam\SpamGuard::TOKEN_FIELD . '" value="' . e(\App\Services\Spam\SpamGuard::formToken()) . '">'
+            . '<div aria-hidden="true" style="position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden">'
+            . '<label>Leave this empty<input type="text" name="' . \App\Services\Spam\SpamGuard::LANDING_HONEYPOT . '" value="" tabindex="-1" autocomplete="off"></label></div>';
 
         return preg_replace_callback('/<form\b([^>]*)>/i', function ($matches) use ($actionUrl, $csrfField) {
             $attrs = $matches[1];

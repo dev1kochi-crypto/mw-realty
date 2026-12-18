@@ -44,7 +44,8 @@ class CrmNavigation
             $this->item('follow-ups', 'Follow-ups', 'fa-calendar-check', 'Leads', null, route: 'follow-ups.index', lock: $kycLock,
                 badge: $kycLock ? 0 : app(LeadFollowUpService::class)->visibleTo($this->context->ownerId())->open()->where('due_at', '<', now())->count()),
             $isSuperAdmin ? $this->item('website-leads', 'Website Leads', 'fa-user-clock', 'Leads', null, route: 'website-leads.index',
-                badge: VisitorLead::inPool()->where('created_at', '>=', now()->subDays(7))->count()) : null,
+                // New in the pool this week + website forms held in Spam, waiting for a look.
+                badge: VisitorLead::inPool()->where('created_at', '>=', now()->subDays(7))->count() + \App\Models\Spam\SpamSubmission::heldCount()) : null,
             $this->item('master', 'Master', 'fa-layer-group', 'Leads', null, lock: $kycLock, children: array_values(array_filter([
                 $this->item('master-stages', 'Stage', null, null, null, route: 'master.stages'),
                 $this->item('master-tags', 'Tag', null, null, null, route: 'master.tags'),

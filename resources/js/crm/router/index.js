@@ -316,6 +316,13 @@ const routes = [
         component: () => import('../pages/website-leads/WebsiteLeadsIndex.vue'),
         meta: { title: 'Website Leads', nav: 'website-leads', help: 'website-leads' },
     },
+    // Its "Needs review" / "Spam" tabs — website forms held back by the spam checks.
+    {
+        path: '/website-leads/spam',
+        name: 'website-leads.spam',
+        component: () => import('../pages/website-leads/WebsiteLeadsSpam.vue'),
+        meta: { title: 'Website Leads — held forms', nav: 'website-leads', help: 'website-leads' },
+    },
     {
         path: '/website-leads/:id(\\d+)',
         name: 'website-leads.show',

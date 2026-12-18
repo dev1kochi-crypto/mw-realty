@@ -30,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('ad-manager:sync-leads')->everyTenMinutes()->withoutOverlapping();
         $schedule->command('ad-manager:sync')->hourly()->withoutOverlapping();
         $schedule->command('visitors:prune')->dailyAt('03:30')->withoutOverlapping();
+        // Spam Enquiries older than 90 days (and their held uploads) — SpamSubmission::prunable().
+        $schedule->command('model:prune', ['--model' => [\App\Models\Spam\SpamSubmission::class]])->dailyAt('03:40')->withoutOverlapping();
         // Anonymous marketplace demand (Buyer Demand on listings, CRM › Market Demand): today + yesterday,
         // so events are counted before visitors:prune drops anonymous ones.
         $schedule->command('market-demand:aggregate')->hourlyAt(10)->withoutOverlapping();

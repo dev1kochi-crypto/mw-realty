@@ -17,3 +17,15 @@
 .wl-picker-item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; font-size: 13px; }
 .wl-picker-item:hover, .wl-picker-item:focus { background: #f5f6fb; }
 .wl-picker-item small { display: block; color: #8a8fae; }
+
+/* Spam tab (WebsiteLeadsSpam.vue) — set apart from the lead tabs */
+.wl-tab--spam { margin-left: 10px; }
+.wl-tab--spam:not(.is-active) .wl-tab-count { background: #fde7ea; color: #b9233c; }
+.ws-bot { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #fde7ea; color: #b9233c; margin-bottom: 4px; }
+.ws-reason { font-size: 12px; line-height: 1.35; margin-bottom: 3px; color: #3b4064; }
+.ws-reason i { margin-right: 6px; color: #e0a100; }
+.ws-reason.is-bot i { color: #b9233c; }
+.ws-detail > td { background: #f7f8fc; }
+.ws-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 18px; font-size: 12.5px; padding: 6px 0; }
+.ws-fields span { display: block; color: #8a8fae; font-size: 11px; text-transform: capitalize; }
+.ws-fields .ws-wide { grid-column: 1 / -1; word-break: break-all; }

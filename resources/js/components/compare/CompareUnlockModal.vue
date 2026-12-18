@@ -9,6 +9,7 @@
                 <h3 :id="`${uid}-title`" class="mc-modal__title">{{ t('compare.unlock_title', 'See the full comparison') }}</h3>
                 <p class="mc-modal__text">{{ t('compare.unlock_text', 'Share your contact details to unlock buying costs, total cash needed, rental yields and market data for these properties.') }}</p>
                 <form class="mw-page-contact__form mc-modal__form" novalidate @submit.prevent="submit">
+                    <HoneyField />
                     <div class="mw-page-contact__field">
                         <label :for="`${uid}-name`">{{ t('contact_page.form.name_label', 'Name') }}</label>
                         <input :id="`${uid}-name`" ref="nameInput" v-model="form.name" type="text" :placeholder="t('contact_page.form.name_placeholder', 'Your name')" required>

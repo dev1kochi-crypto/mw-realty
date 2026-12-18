@@ -1,0 +1,1 @@
+import{g as n}from"./useVoiceRecorder-C6colCYR.js";const e=n({pending:null,reconfiguring:!1,recoveryCodes:null});function o(){Object.assign(e,{pending:null,reconfiguring:!1,recoveryCodes:null})}function l(){return{flow:e,reset:o}}export{l as u};

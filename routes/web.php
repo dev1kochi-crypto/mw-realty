@@ -678,6 +678,14 @@ Route::middleware(['web'])->group(function () {
                 }
             });
 
+            // Spam settings (blocked words, throwaway domains, blocked / trusted senders) — the held forms
+            // themselves are reviewed in the CRM: Website Leads › Needs review / Spam.
+            Route::middleware(['cms.permission:enquiries.view'])->prefix('spam-enquiries')->name('cms.spam-enquiries.')
+                ->controller(\App\Http\Controllers\CmsKit\SpamEnquiryController::class)->group(function () {
+                    Route::get('/settings', 'settings')->name('settings');
+                    Route::post('/settings', 'updateSettings')->name('settings.update');
+                });
+
             // Property leads that came in with no agent/company assigned to the property (see
             // Crm\LeadCaptureController) — superadmin gets notified and picks them up here to
             // hand off to the right agent/company, since the portal CRM is otherwise scoped

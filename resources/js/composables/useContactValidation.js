@@ -25,9 +25,21 @@ export function emailError(value, required = true) {
     return EMAIL_PATTERN.test(text) ? null : 'Please enter a valid email address.';
 }
 
-/** First problem with a form's email/phone, or null. */
-export function contactError({ email, phone, emailRequired = true, phoneRequired = false }) {
-    return emailError(email, emailRequired) || phoneError(phone, phoneRequired);
+// Free-text fields must be plain text — same pattern as the server (App\Rules\PlainText).
+// A lone "<" ("under < 2M") is fine; only something shaped like a tag or a [url] code counts.
+const HTML_PATTERN = /<\s*\/?\s*[a-z!][a-z0-9-]*(\s[^<>]*)?\/?\s*>|\[\/?(url|link|img)\b/i;
+const TEXT_FIELDS = ['name', 'first_name', 'last_name', 'message', 'note', 'additional_details', 'specification', 'preferred_location', 'company', 'additional_information'];
+
+/** Error text when any free-text field of a form holds HTML code, or null. */
+export function htmlError(fields = {}) {
+    const hasHtml = TEXT_FIELDS.some((key) => typeof fields[key] === 'string' && HTML_PATTERN.test(fields[key]));
+    return hasHtml ? 'Please use plain text — HTML code (like <a> or <b>) isn’t allowed.' : null;
+}
+
+/** First problem with a form's text, email or phone, or null. */
+export function contactError(fields) {
+    const { email, phone, emailRequired = true, phoneRequired = false } = fields;
+    return htmlError(fields) || emailError(email, emailRequired) || phoneError(phone, phoneRequired);
 }
 
 /** First message from a Laravel 422 (or the response message), for the form's error line. */

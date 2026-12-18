@@ -22,6 +22,7 @@
                         <h2 class="mw-about-title mw-page-contact__title">{{ title }}</h2>
                         <p class="mw-page-contact__lead">{{ description }}</p>
                         <form class="mw-page-contact__form" novalidate @submit.prevent="handleSubmit">
+                            <HoneyField />
                             <div class="mw-page-contact__field">
                                 <label for="page-contact-name">{{ t('contact_page.form.name_label') }}</label>
                                 <input type="text" id="page-contact-name" name="name" :placeholder="t('contact_page.form.name_placeholder')" v-model="form.name" required>

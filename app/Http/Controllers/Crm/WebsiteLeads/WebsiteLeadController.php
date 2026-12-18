@@ -114,6 +114,9 @@ class WebsiteLeadController extends Controller
                 'all' => VisitorLead::count(),
             ],
             'bulk_limit' => self::BULK_LIMIT,
+            // The Spam tab (SpamEnquiryController) beside these: website forms held by the spam checks.
+            'spam_tabs' => SpamEnquiryController::TABS,
+            'spam_counts' => ['spam' => \App\Models\Spam\SpamSubmission::count()],
         ]);
     }
 

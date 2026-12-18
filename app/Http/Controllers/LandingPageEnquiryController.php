@@ -49,12 +49,22 @@ class LandingPageEnquiryController extends Controller
             return redirect($pageUrl . '?enquiry=error');
         }
 
+        // Held as possible spam: the visitor sees the usual outcome (redirect), nothing is saved or emailed.
+        if (app(\App\Services\Spam\SpamGuard::class)->holds($request, 'landing-page', [
+            'name' => $request->input('enquiry_name'),
+            'email' => $request->input('enquiry_email'),
+            'phone' => $request->input('enquiry_phone'),
+            'text' => trim($request->input('enquiry_company') . "\n" . $request->input('enquiry_message')),
+        ], ['slug' => $slug])) {
+            return $page->thank_you_url ? redirect(url()->to($page->thank_you_url)) : redirect($pageUrl . '?enquiry=success');
+        }
+
         $data = [];
         foreach (self::RESERVED_FIELDS as $field => $column) {
             $data[$column] = $request->input($field);
         }
 
-        $extra = $request->except([...array_keys(self::RESERVED_FIELDS), '_token']);
+        $extra = $request->except([...array_keys(self::RESERVED_FIELDS), '_token', \App\Services\Spam\SpamGuard::TOKEN_FIELD, \App\Services\Spam\SpamGuard::LANDING_HONEYPOT]);
         $extra = array_filter($extra, fn ($value) => $value !== null && $value !== '');
 
         $title = $page->getTranslation('title', config('app.fallback_locale'));

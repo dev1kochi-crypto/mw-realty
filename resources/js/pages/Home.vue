@@ -54,7 +54,7 @@ async function submitContactForm() {
     if (contactSubmitting.value) return;
     contactSubmitting.value = true;
     contactError.value = null;
-    const problem = findContactProblem({ email: contactForm.email, phone: contactForm.phone, phoneRequired: true });
+    const problem = findContactProblem({ ...contactForm, phoneRequired: true });
     if (problem) {
         contactError.value = problem;
         contactSubmitting.value = false;
@@ -1433,6 +1433,7 @@ const contactEmail = computed(() => contactInfo.value?.email || 'info@mightywarn
 
                     <div class="mw-contact__form-card">
                         <form class="mw-contact__form" @submit.prevent="submitContactForm">
+                            <HoneyField />
                             <div class="mw-contact__field">
                                 <label for="contact-name">{{ t('home.contact.form.name_label') }}</label>
                                 <input type="text" id="contact-name" name="name" v-model="contactForm.name" maxlength="255" :placeholder="t('home.contact.form.name_placeholder')" required>

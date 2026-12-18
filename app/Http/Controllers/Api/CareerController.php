@@ -6,7 +6,7 @@ use App\Mail\CareerApplicationReceived;
 use App\Models\CmsKit\Career;
 use App\Models\CmsKit\CareerCandidate;
 use App\Models\CmsKit\SiteInformation;
-use App\Rules\RecaptchaRule;
+use App\Services\Spam\SpamGuard;
 use App\Services\CareerPageService;
 use App\Services\ManagedFiles;
 use Illuminate\Http\Request;
@@ -76,22 +76,27 @@ class CareerController extends Controller
     {
         $request->validate([
             'career' => 'nullable|string|exists:careers,slug',
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', 'max:255', new \App\Rules\PlainText()],
             'email' => 'required|email|max:255',
             'phone' => 'required|string|max:50',
             'country' => 'nullable|string|max:100',
             'experience' => 'nullable|string|max:50',
-            'designation' => 'nullable|string|max:255',
-            'additional_information' => 'nullable|string|max:2000',
+            'designation' => ['nullable', 'string', 'max:255', new \App\Rules\PlainText()],
+            'additional_information' => ['nullable', 'string', 'max:2000', new \App\Rules\PlainText()],
             'attachment' => 'required|file|mimes:pdf,doc,docx|max:5120',
             'privacy' => 'accepted',
-            'recaptcha_token' => ['nullable', new RecaptchaRule()],
+            'recaptcha_token' => 'nullable|string', // checked by the spam checks (SpamGuard)
         ], [
             'attachment.required' => 'Please attach your CV.',
             'attachment.mimes' => 'Your CV must be a PDF or Word document.',
             'attachment.max' => 'Your CV must be 5 MB or smaller.',
             'privacy.accepted' => 'Please accept the privacy policy to continue.',
         ]);
+
+        $thanks = "Thanks for applying — our team will review your application and get back to you.";
+        if (app(SpamGuard::class)->holds($request, 'career', SpamGuard::contact($request, null, ['additional_information', 'designation']))) {
+            return response()->json(['message' => $thanks]);
+        }
 
         $career = $request->filled('career')
             ? Career::active()->where('slug', $request->input('career'))->first()

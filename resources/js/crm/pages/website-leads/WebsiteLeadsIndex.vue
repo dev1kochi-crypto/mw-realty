@@ -22,6 +22,10 @@
             <RouterLink v-for="(label, key) in page.statuses" :key="key" :to="{ query: { status: key } }" class="wl-tab" :class="{ 'is-active': filters.status === key }" :aria-current="filters.status === key ? 'page' : null">
                 <i class="fas" :class="tabIcons[key]"></i>{{ label }}<span class="wl-tab-count">{{ number(page.counts[key]) }}</span>
             </RouterLink>
+            <!-- Website forms the spam checks held back (WebsiteLeadsSpam.vue). -->
+            <RouterLink v-for="(label, key) in page.spam_tabs" :key="`spam-${key}`" :to="{ name: 'website-leads.spam', query: { tab: key } }" class="wl-tab" :class="'wl-tab--' + key">
+                <i class="fas fa-ban"></i>{{ label }}<span class="wl-tab-count">{{ number(page.spam_counts?.[key] ?? 0) }}</span>
+            </RouterLink>
         </nav>
 
         <div class="portal-card portal-filter-bar mb-3">

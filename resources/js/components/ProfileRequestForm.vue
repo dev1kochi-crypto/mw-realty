@@ -74,6 +74,7 @@ function closeDrawer() {
         <div class="offcanvas-body mw-profile-request__drawer-body">
             <p class="mw-profile-request__drawer-subtitle">{{ t('custom_request.subtitle') }}</p>
         <form class="quote-modal__form crm-modal__form mw-profile-request__form" @submit.prevent="submit">
+            <HoneyField />
             <div class="quote-modal__fields">
                 <p v-if="feedback" class="crm-modal__feedback" :class="feedback.type === 'success' ? 'is-success' : 'is-error'">{{ feedback.text }}</p>
                 <h3 class="crm-modal__section-title">{{ t('custom_request.section_personal_information') }}</h3>

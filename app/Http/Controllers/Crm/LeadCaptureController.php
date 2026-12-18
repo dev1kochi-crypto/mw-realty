@@ -6,7 +6,7 @@ use App\Models\Lead;
 use App\Models\PortalUser;
 use App\Models\Property;
 use App\Rules\PhoneNumber;
-use App\Rules\RecaptchaRule;
+use App\Services\Spam\SpamGuard;
 use App\Models\Visitors\VisitorLead;
 use App\Services\Crm\LeadCreationService;
 use App\Services\Visitors\VisitorTracker;
@@ -27,6 +27,7 @@ class LeadCaptureController extends Controller
     public function __construct(
         private readonly LeadCreationService $leadCreation,
         private readonly VisitorTracker $tracker,
+        private readonly SpamGuard $spam,
     ) {
     }
 
@@ -52,26 +53,30 @@ class LeadCaptureController extends Controller
         $data = $request->validate([
             'profile_type' => 'required|in:agent,agency',
             'profile_slug' => 'required|string|max:255',
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'nullable|string|max:255',
+            'first_name' => ['required', 'string', 'max:255', new \App\Rules\PlainText()],
+            'last_name' => ['nullable', 'string', 'max:255', new \App\Rules\PlainText()],
             'email' => PhoneNumber::emailRules(),
             'phone' => PhoneNumber::rules(),
             'phone_country_code' => PhoneNumber::countryCodeRules(),
             'property_category' => 'nullable|string|max:100',
-            'specification' => 'nullable|string|max:255',
+            'specification' => ['nullable', 'string', 'max:255', new \App\Rules\PlainText()],
             'price_range' => 'nullable|string|max:255',
             'area' => 'nullable|string|max:100',
-            'preferred_location' => 'nullable|string|max:255',
-            'additional_details' => 'nullable|string|max:2000',
+            'preferred_location' => ['nullable', 'string', 'max:255', new \App\Rules\PlainText()],
+            'additional_details' => ['nullable', 'string', 'max:2000', new \App\Rules\PlainText()],
             'move_in_timeline' => 'nullable|string|max:100',
             'furnishing_status' => 'nullable|string|max:100',
-            'recaptcha_token' => ['nullable', new RecaptchaRule()],
+            'recaptcha_token' => 'nullable|string', // checked by the spam checks (SpamGuard)
         ]);
 
         $profile = PortalUser::query()
             ->where('slug', $data['profile_slug'])
             ->where('type', $data['profile_type'] === 'agency' ? 'company' : 'agent')
             ->approved()->where('is_active', true)->firstOrFail();
+        $name = trim($data['first_name'] . ' ' . ($data['last_name'] ?? ''));
+        if ($this->spam->holds($request, 'profile-request', SpamGuard::contact($request, $name, self::REQUEST_TEXT_FIELDS))) {
+            return response()->json(['message' => 'Thanks — your request has been sent to ' . $profile->displayName() . '.']);
+        }
         $agencyOwner = $data['profile_type'] === 'agent' && $profile->company_id
             ? PortalUser::find($profile->company_id)
             : null;
@@ -126,7 +131,10 @@ class LeadCaptureController extends Controller
     {
         $property = $this->validatedDownloadProperty($request);
         abort_unless($property->brochure_path, 404);
-        $this->captureDownloadLead($request, $property, 'property brochure', 'brochure-download');
+        // Held as possible spam: still hands over the brochure — it's public listing material.
+        if (!$this->spam->holds($request, 'brochure', SpamGuard::contact($request, null, []))) {
+            $this->captureDownloadLead($request, $property, 'property brochure', 'brochure-download');
+        }
 
         return response()->json([
             'message' => 'Your brochure is ready to download.',
@@ -155,7 +163,9 @@ class LeadCaptureController extends Controller
         $property = $this->validatedDownloadProperty($request);
         $file = $property->details?->floor_plan_file;
         abort_unless($file, 404);
-        $this->captureDownloadLead($request, $property, 'floor plan', 'floor-plan-download');
+        if (!$this->spam->holds($request, 'floor-plan', SpamGuard::contact($request, null, []))) {
+            $this->captureDownloadLead($request, $property, 'floor plan', 'floor-plan-download');
+        }
 
         return response()->json([
             'message' => 'Your floor plan is ready to download.',
@@ -176,11 +186,11 @@ class LeadCaptureController extends Controller
     {
         $data = $request->validate([
             'property_id' => 'required|integer|exists:properties,id',
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', 'max:255', new \App\Rules\PlainText()],
             'email' => PhoneNumber::emailRules(),
             'phone' => PhoneNumber::rules(true),
             'phone_country_code' => PhoneNumber::countryCodeRules(),
-            'recaptcha_token' => ['nullable', new RecaptchaRule()],
+            'recaptcha_token' => 'nullable|string', // checked by the spam checks (SpamGuard)
         ]);
 
         return Property::where('status', true)->findOrFail($data['property_id']);
@@ -218,19 +228,21 @@ class LeadCaptureController extends Controller
     {
         $request->validate([
             'property_id' => 'required|integer|exists:properties,id',
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', 'max:255', new \App\Rules\PlainText()],
             'email' => PhoneNumber::emailRules(false),
             'phone' => PhoneNumber::rules(),
             'phone_country_code' => PhoneNumber::countryCodeRules(),
-            'company' => 'nullable|string|max:255',
+            'company' => ['nullable', 'string', 'max:255', new \App\Rules\PlainText()],
             'country' => 'nullable|string|max:100',
-            'message' => 'required|string|max:2000',
+            'message' => ['required', 'string', 'max:2000', new \App\Rules\PlainText()],
             'page_source' => 'nullable|string|max:100',
-            'recaptcha_token' => ['nullable', new RecaptchaRule()],
+            'recaptcha_token' => 'nullable|string', // checked by the spam checks (SpamGuard)
         ]);
 
         $property = Property::findOrFail($request->input('property_id'));
-        $this->capturePropertyLead($request, $property);
+        if (!$this->spam->holds($request, 'property-enquiry', SpamGuard::contact($request))) {
+            $this->capturePropertyLead($request, $property);
+        }
 
         $message = 'Thanks — your enquiry has been received and we\'ll be in touch soon.';
 
@@ -240,6 +252,9 @@ class LeadCaptureController extends Controller
 
         return back()->with('success', $message);
     }
+
+    /** Free-text fields of the property-search request forms, checked by the spam checks. */
+    private const REQUEST_TEXT_FIELDS = ['additional_details', 'specification', 'preferred_location', 'area', 'price_range'];
 
     /** Time slots a visitor can pick when booking a viewing (key => label). */
     public const VIEWING_SLOTS = [
@@ -272,14 +287,14 @@ class LeadCaptureController extends Controller
     {
         $data = $request->validate([
             'property_id' => 'required|integer|exists:properties,id',
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', 'max:255', new \App\Rules\PlainText()],
             'email' => PhoneNumber::emailRules(false),
             'phone' => PhoneNumber::rules(),
             'phone_country_code' => PhoneNumber::countryCodeRules(),
             'viewing_date' => 'required|date_format:Y-m-d|after_or_equal:today|before_or_equal:' . today()->addDays(60)->toDateString(),
             'viewing_time' => ['required', \Illuminate\Validation\Rule::in(array_keys(self::VIEWING_SLOTS))],
-            'note' => 'nullable|string|max:1000',
-            'recaptcha_token' => ['nullable', new RecaptchaRule()],
+            'note' => ['nullable', 'string', 'max:1000', new \App\Rules\PlainText()],
+            'recaptcha_token' => 'nullable|string', // checked by the spam checks (SpamGuard)
         ]);
 
         $property = Property::findOrFail($data['property_id']);
@@ -289,6 +304,11 @@ class LeadCaptureController extends Controller
         }
 
         $when = \Illuminate\Support\Carbon::parse($data['viewing_date'])->format('l, j M Y') . ', ' . self::VIEWING_SLOTS[$data['viewing_time']];
+        if ($this->spam->holds($request, 'viewing', SpamGuard::contact($request, null, ['note']))) {
+            $message = "Thanks — your viewing request for {$when} has been sent. The agent will confirm with you shortly.";
+
+            return response()->json(['message' => $message, 'when' => $when]);
+        }
         $title = $property->getTranslation('title') ?: $property->reference_no;
         $request->merge([
             'message' => "Viewing request for \"{$title}\" — {$when}." . (!empty($data['note']) ? "\n\n" . $data['note'] : ''),
@@ -375,21 +395,25 @@ class LeadCaptureController extends Controller
     public function storeCustomRequest(Request $request)
     {
         $data = $request->validate([
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'nullable|string|max:255',
+            'first_name' => ['required', 'string', 'max:255', new \App\Rules\PlainText()],
+            'last_name' => ['nullable', 'string', 'max:255', new \App\Rules\PlainText()],
             'email' => PhoneNumber::emailRules(),
             'phone' => PhoneNumber::rules(),
             'phone_country_code' => PhoneNumber::countryCodeRules(),
             'property_category' => 'nullable|string|max:100',
-            'specification' => 'nullable|string|max:255',
+            'specification' => ['nullable', 'string', 'max:255', new \App\Rules\PlainText()],
             'price_range' => 'nullable|string|max:255',
             'area' => 'nullable|string|max:100',
-            'preferred_location' => 'nullable|string|max:255',
-            'additional_details' => 'nullable|string|max:2000',
+            'preferred_location' => ['nullable', 'string', 'max:255', new \App\Rules\PlainText()],
+            'additional_details' => ['nullable', 'string', 'max:2000', new \App\Rules\PlainText()],
             'move_in_timeline' => 'nullable|string|max:100',
             'furnishing_status' => 'nullable|string|max:100',
-            'recaptcha_token' => ['nullable', new RecaptchaRule()],
+            'recaptcha_token' => 'nullable|string', // checked by the spam checks (SpamGuard)
         ]);
+
+        if ($this->spam->holds($request, 'custom-request', SpamGuard::contact($request, trim($data['first_name'] . ' ' . ($data['last_name'] ?? '')), self::REQUEST_TEXT_FIELDS))) {
+            return response()->json(['message' => "Thanks — your request has been received and our team will reach out soon."]);
+        }
 
         $lead = $this->leadCreation->create([
             'user_id' => $request->user('sanctum')?->id, // website session or app Bearer token

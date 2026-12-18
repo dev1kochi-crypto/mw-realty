@@ -224,6 +224,7 @@
                     <h3 :id="`${uid}-title`" class="mc-modal__title">{{ t('calculators.refinance.modal_title', 'Your custom refinance solutions are ready!') }}</h3>
                     <p class="mc-modal__text">{{ t('calculators.refinance.modal_text', 'Please verify your contact details to unlock them.') }}</p>
                     <form class="mw-page-contact__form mc-modal__form" novalidate @submit.prevent="unlock">
+                        <HoneyField />
                         <div class="mw-page-contact__field">
                             <label :for="`${uid}-name`">{{ t('contact_page.form.name_label', 'Name') }}</label>
                             <input :id="`${uid}-name`" ref="nameInput" v-model="form.name" type="text" :placeholder="t('contact_page.form.name_placeholder', 'Your name')" required>

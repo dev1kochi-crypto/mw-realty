@@ -6072,6 +6072,15 @@ input:focus-visible ~ .crm-modal__checkbox-box {
 .mw-realty__track::-webkit-scrollbar {
   display: none;
 }
+/* Once slick runs it does the sliding: the native scroll + snap above would
+   otherwise nudge the track sideways and cut off the first card's left edge. */
+.mw-realty__track.slick-initialized {
+  overflow: visible;
+  scroll-snap-type: none;
+}
+.mw-realty__track.slick-initialized .mw-realty__card {
+  scroll-snap-align: none;
+}
 .mw-realty__card {
   scroll-snap-align: start;
   background: #fff;

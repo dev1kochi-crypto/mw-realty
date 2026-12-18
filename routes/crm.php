@@ -198,6 +198,14 @@ Route::middleware('crm.auth')->group(function () {
 
         // Website Leads — AI chat / form / customer-account visitors and the pool not routed to an
         // agency / agent yet. Super Admin only (checked in the controller).
+        // Its "Spam" tab: website forms the spam checks held back (App\Services\Spam\SpamGuard).
+        Route::prefix('website-leads/spam')->name('website-leads.spam.')->controller(\App\Http\Controllers\Crm\WebsiteLeads\SpamEnquiryController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/bulk', 'bulk')->name('bulk');
+            Route::post('/{submission}/release', 'release')->name('release')->whereNumber('submission');
+            Route::post('/{submission}/block', 'block')->name('block')->whereNumber('submission');
+            Route::delete('/{submission}', 'destroy')->name('destroy')->whereNumber('submission');
+        });
         Route::prefix('website-leads')->name('website-leads.')->controller(WebsiteLeadController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/transfer-targets', 'targets')->name('targets')->middleware('throttle:120,1');

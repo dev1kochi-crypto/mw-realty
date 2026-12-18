@@ -11,6 +11,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <script>window.MW_RECAPTCHA_SITE_KEY = @json(config('services.recaptcha.site_key'));</script>
+        {{-- Spam checks: when this page opened (encrypted) — the forms send it back; see App\Services\Spam\SpamGuard. --}}
+        <script>window.MW_FORM_TS = @json(\App\Services\Spam\SpamGuard::formToken());</script>
         <script>window.MW_MAP_TILES = @json(config('services.map_tiles'));</script>
         <script>window.MW_CHATBOT_NAME = @json(config('chatbot.persona_name'));</script>
         {{-- The portal/customer login+signup forms are real <form> POSTs (session redirect flow,
