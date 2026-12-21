@@ -124,6 +124,11 @@
                             <label class="form-label" for="maxTopup">Maximum purchase</label>
                             <div class="input-group"><input id="maxTopup" type="number" min="1" name="max_topup" class="form-control" value="{{ old('max_topup', $settings->max_topup) }}" required><span class="input-group-text">credits</span></div>
                         </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="adAccountCredits">Extra ad account (Ads)</label>
+                            <div class="input-group"><input id="adAccountCredits" type="number" min="0" name="ad_account_credits" class="form-control" value="{{ old('ad_account_credits', $settings->ad_account_credits) }}" required><span class="input-group-text">credits</span></div>
+                            <small class="text-muted">One more Meta, Google Ads or Microsoft Advertising account once the plan's are used. Paid once; the slot is kept. 0 = can't buy more.</small>
+                        </div>
                     </div>
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
                         <small class="text-muted" id="pricePreview"></small>

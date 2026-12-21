@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 /** Super Admin's credit pricing (CMS › Credits) — a single row, see current(). */
 class CreditSetting extends Model
 {
-    protected $fillable = ['enabled', 'price_per_credit', 'vat_percent', 'validity_days', 'min_topup', 'max_topup'];
+    protected $fillable = ['enabled', 'price_per_credit', 'vat_percent', 'validity_days', 'min_topup', 'max_topup', 'ad_account_credits'];
 
     protected $casts = [
         'enabled' => 'boolean',
@@ -16,6 +16,7 @@ class CreditSetting extends Model
         'validity_days' => 'integer',
         'min_topup' => 'integer',
         'max_topup' => 'integer',
+        'ad_account_credits' => 'integer',
     ];
 
     public static function current(): self

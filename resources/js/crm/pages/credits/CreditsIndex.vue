@@ -174,7 +174,7 @@ const ICONS = { topup: 'fa-plus', grant: 'fa-gift', refund: 'fa-rotate-left', ex
 
 const num = (n) => Number(n || 0).toLocaleString('en-US');
 const money = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const KIND_ICONS = { listing: 'fa-building', walkthrough: 'fa-film', ad: 'fa-rectangle-ad' };
+const KIND_ICONS = { listing: 'fa-building', walkthrough: 'fa-film', ad: 'fa-rectangle-ad', ad_account: 'fa-arrow-trend-up' };
 const icon = (t) => ICONS[t.type] ?? KIND_ICONS[t.kind] ?? 'fa-star';
 const pad = (n) => String(n).padStart(2, '0');
 const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

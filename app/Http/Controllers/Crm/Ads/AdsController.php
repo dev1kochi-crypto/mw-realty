@@ -9,6 +9,7 @@ use App\Models\AdConnection;
 use App\Models\AdLead;
 use App\Models\PortalUser;
 use App\Services\Ads\AccountData;
+use App\Services\Ads\AccountLimits;
 use App\Services\Ads\AdsException;
 use App\Services\Ads\Catalog;
 use App\Services\Ads\GoogleAdsTargeting;
@@ -20,6 +21,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -82,6 +84,7 @@ class AdsController extends Controller
             'platforms' => collect(AdConnection::PROVIDERS)->map(fn ($x, $key) => [
                 'key' => $key, 'label' => $x[0], 'short' => AdConnection::SHORT[$key], 'configured' => $x[1]::configured(),
                 'accounts' => $all->where('provider', $key)->values()->map(fn ($c) => self::connectionJson($c)),
+                'limit' => AccountLimits::for($key),
             ])->values(),
             'failed_leads' => AdLead::whereNull('lead_id')->whereNull('duplicate_of')->where('is_test', false)->where('created_at', '>', now()->subDays(30))->count(),
         ]);
@@ -214,6 +217,7 @@ class AdsController extends Controller
                 + ['failed_leads' => AdLead::where('ad_connection_id', $c->id)->whereNull('lead_id')->whereNull('duplicate_of')->where('is_test', false)->count(),
                     'expires_at' => $c->expires_at?->toIso8601String()]),
             'has_agents' => $this->hasAgents(),   // any agent to send an account's leads to (none: an independent agent)
+            'limit' => AccountLimits::for($provider),   // accounts the plan includes on this platform, and extra ones bought with credits
         ]);
     }
 
@@ -246,7 +250,7 @@ class AdsController extends Controller
             }
         }
         $state = Str::random(40);
-        Cache::put(self::STATE_CACHE . $state, ['provider' => $provider, 'target' => $target, 'owner' => $this->effectiveOwnerId(), 'actor' => $this->actorName(), 'via' => $via],
+        Cache::put(self::STATE_CACHE . $state, ['provider' => $provider, 'target' => $target, 'owner' => $this->effectiveOwnerId(), 'user' => AccountLimits::user()?->id, 'actor' => $this->actorName(), 'via' => $via],
             now()->addMinutes(self::PENDING_MINUTES));
         // Microsoft: which login the sign-in uses (MicrosoftAds reads it from the session; the callback sets it again from the state).
         $provider === 'microsoft' && session(['ads_ms_idp' => $via]);
@@ -310,7 +314,9 @@ class AdsController extends Controller
             return $back(['ok' => $renewed->isNotEmpty() ? 'Every ad account of this sign-in was already connected; their sign-in is renewed.' : 'Every ad account of this sign-in is already connected.']);
         }
         $pending = ['provider' => $provider, 'into' => $target, 'from' => null, 'owner' => $owner, 'actor' => $start['actor'] ?? null] + $d;
-        if (count($reach) === 1) {   // nothing to choose: the sign-in reaches one ad account
+        // Nothing to choose: the sign-in reaches one ad account. Past the plan's limit the choose page asks to pay with credits instead.
+        $limit = !empty($start['user']) && ($u = PortalUser::find($start['user'])) ? AccountLimits::for($provider, $u, $owner) : null;
+        if (count($reach) === 1 && (!$limit || $limit['left'] > 0)) {
             $made = $this->connectAccounts($pending, $open);
 
             // Google: the account page then offers to connect the account's existing lead forms (asked, never done unasked)
@@ -416,6 +422,7 @@ class AdsController extends Controller
             'provider' => $provider, 'label' => AdConnection::PROVIDERS[$provider][0], 'short' => AdConnection::SHORT[$provider], 'from' => $d['from'],
             'accounts' => $d['meta']['accounts'] ?? [],
             'connected' => AdConnection::where('provider', $provider)->whereNotNull('external_account_id')->pluck('id', 'external_account_id'),
+            'limit' => AccountLimits::for($provider),
         ]);
     }
 
@@ -439,10 +446,15 @@ class AdsController extends Controller
         }
         $taken = AdConnection::where('provider', $provider)->whereNotNull('external_account_id')->pluck('external_account_id')->all();
         $offer = collect($d['meta']['accounts'] ?? [])->keyBy('id')->except($taken);
-        $v = $r->validate(['accounts' => 'required|array|min:1', 'accounts.*' => ['string', Rule::in($offer->keys()->all())]],
+        $v = $r->validate(['accounts' => 'required|array|min:1', 'accounts.*' => ['string', Rule::in($offer->keys()->all())], 'buy' => 'boolean'],
             ['accounts.required' => 'Tick at least one ad account.', 'accounts.*.in' => 'That ad account is already connected or this sign-in cannot reach it.']);
 
-        $made = $this->connectAccounts($d, $v['accounts']);
+        // Past the plan's accounts on this platform, the extra ones are paid with credits (asked first: buy = true)
+        $made = DB::transaction(function () use ($provider, $v, $d, $r) {
+            AccountLimits::reserve($provider, count(array_unique($v['accounts'])), $r->boolean('buy'));
+
+            return $this->connectAccounts($d, $v['accounts']);
+        });
         $d['from'] || Cache::forget(self::PENDING_CACHE . (string) $r->input('selection'));
         $label = AdConnection::SHORT[$provider];
 

@@ -25,6 +25,15 @@
                 </div>
             </header>
 
+            <div v-if="data?.limit" class="dl-panel am-x-note mt-3">
+                <span class="am-x-note-ic"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+                <p class="dl-sub mb-0">
+                    {{ limitLine(data.limit, data.short) }}.
+                    <template v-if="data.limit.can_spend && data.limit.left === 0"> When you connect one more, you're asked before any credits are used<template v-if="data.limit.balance !== null"> (you have {{ data.limit.balance.toLocaleString() }})</template>.</template>
+                    <template v-if="data.limit.extra"> {{ data.limit.extra }} bought with credits — they stay yours if you swap accounts.</template>
+                </p>
+            </div>
+
             <div v-if="connecting.error" class="am-x-alert mt-3" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{ connecting.error }}</div>
 
             <div v-if="!data" class="text-center py-5">
@@ -132,7 +141,7 @@ import PlanLockedCard from '../../components/PlanLockedCard.vue';
 import { planLocked } from '../../utils/planLocked';
 import { useToast } from '../../composables/useToast';
 import { useConfirm } from '../../composables/useConfirm';
-import { formatDate, provider, report } from './ads';
+import { formatDate, limitLine, provider, report } from './ads';
 import { useAdsConnect } from './useAdsConnect';
 import BrandMark from './components/BrandMark.vue';
 import RemoteSelect from '../../components/RemoteSelect.vue';

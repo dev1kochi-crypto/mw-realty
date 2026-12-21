@@ -217,6 +217,17 @@
         'facebook' => 'fab fa-facebook-f',
         'property_finder' => 'fas fa-house-chimney',
         'agent_insights' => 'fas fa-user-check',
+        'facebook_ads' => 'fas fa-bullhorn',
+        'market_demand' => 'fas fa-fire',
+        'walkthrough' => 'fas fa-film',
+        // the plan's limits (Plan::entitlementLines() keys)
+        'listings' => 'fas fa-building',
+        'premium' => 'fas fa-star',
+        'banner_ads' => 'fas fa-images',
+        'banner_duration' => 'fas fa-clock',
+        'banner_report' => 'fas fa-chart-simple',
+        'agents' => 'fas fa-users',
+        'reports' => 'fas fa-chart-line',
     ];
 @endphp
 <div id="plansGrid">
@@ -267,13 +278,9 @@
             </div>
 
             <div class="pc-stats">
-                @foreach([['fa-building', $lines[0]], ['fa-star', $lines[1]], ['fa-users', $lines[2]], ['fa-chart-line', $lines[3]]] as [$icon, [$text, $included]])
-                <div class="pc-stat {{ $included ? '' : 'is-off' }}" title="{{ $text }}"><i class="fas {{ $icon }}"></i><span>{{ $text }}</span></div>
-                @endforeach
-                {{-- Plan Features (Plan::GATED_FEATURES) — the lines after the four limits above. --}}
-                @foreach(array_keys(\App\Models\Plan::GATED_FEATURES) as $i => $featureKey)
-                @php [$text, $included] = $lines[4 + $i]; @endphp
-                <div class="pc-stat {{ $included ? '' : 'is-off' }}" title="{{ $text }}"><i class="{{ $featureIcons[$featureKey] ?? 'fas fa-check' }}"></i><span>{{ $text }}</span></div>
+                {{-- Every line of Plan::entitlementLines(), its icon picked by the line's key (the number of website banner ad lines varies). --}}
+                @foreach($lines as [$text, $included, $lineKey])
+                <div class="pc-stat {{ $included ? '' : 'is-off' }}" title="{{ $text }}"><i class="{{ $featureIcons[$lineKey] ?? 'fas fa-check' }}"></i><span>{{ $text }}</span></div>
                 @endforeach
             </div>
 

@@ -68,6 +68,7 @@
                 <option value="premium" @selected(request('kind') === 'premium')>Premium</option>
                 <option value="ad" @selected(request('kind') === 'ad')>Advertisement</option>
                 <option value="walkthrough" @selected(request('kind') === 'walkthrough')>Cinematic walkthrough</option>
+                <option value="ad_account" @selected(request('kind') === 'ad_account')>Extra ad account</option>
             </select>
         </div>
         <div class="col-6 col-md-1">

@@ -8,13 +8,14 @@
     $featureIcons = [
         'lead_insights' => 'fa-chart-line', 'property_insights' => 'fa-magnifying-glass-chart', 'listing_settings' => 'fa-stamp',
         'facebook' => 'fa-facebook-f', 'property_finder' => 'fa-building', 'agent_insights' => 'fa-user-check',
-        'market_demand' => 'fa-fire', 'walkthrough' => 'fa-film',
+        'market_demand' => 'fa-fire', 'walkthrough' => 'fa-film', 'facebook_ads' => 'fa-bullhorn',
     ];
     $featureHelp = [
         'lead_insights' => 'Charts of where leads come from and how they convert.',
         'property_insights' => 'Views, clicks and leads per listing.',
         'listing_settings' => 'Their own watermark on listing photos.',
         'facebook' => 'Leads from Facebook Lead Ads arrive in the CRM.',
+        'facebook_ads' => 'Their own Meta, Google Ads and Bing ad accounts in the CRM: dashboards, campaigns and leads. Not the website banner ads above.',
         'property_finder' => 'Import and sync listings from Property Finder.',
         'agent_insights' => 'Agencies see how each agent handles assigned leads and listings, with an agent score.',
         'walkthrough' => 'AI-made cinematic video tour from the listing photos. Set how many are included each month below.',
@@ -261,9 +262,9 @@
             <div class="pf-section">
                 <div class="pf-section__head">
                     <span class="pf-section__icon is-red"><i class="fas fa-rectangle-ad"></i></span>
-                    <div><div class="pf-section__title">Website advertising</div><div class="pf-section__hint">Banner ads they book from CRM › Advertisements, shown in the website's ad sliders after MW Realty approves them.</div></div>
+                    <div><div class="pf-section__title">Website banner ads</div><div class="pf-section__hint">Banner ads on the MW Realty website, booked from CRM › Advertisements and shown in the site's sliders after MW Realty approves them. Not the Ads Manager (their own Meta / Google / Bing accounts) — that is under CRM features.</div></div>
                 </div>
-                <label class="form-label">Longest ad they can book</label>
+                <label class="form-label">Longest one banner ad can run</label>
                 <div class="pf-durations mb-3">
                     <label class="pf-duration is-none"><input type="radio" name="ad_max_hours" value="0" class="pf-watch" @checked($adMax === 0)><span>Not included</span></label>
                     @foreach(\App\Services\AdBookingService::DURATIONS as $hours)
@@ -304,6 +305,16 @@
                             <span class="pf-tile__check"><i class="fas fa-check"></i></span>
                         </label>
                     @endforeach
+                </div>
+                <div class="row g-3 mt-1" id="adAccountsAllowance">
+                    <div class="col-md-5">
+                        <label class="form-label" for="adAccountsPerPlatform">Ads Manager: ad accounts included per platform</label>
+                        <input type="number" min="0" max="100" name="ad_accounts_per_platform" id="adAccountsPerPlatform" class="form-control pf-watch @error('ad_accounts_per_platform') is-invalid @enderror" value="{{ old('ad_accounts_per_platform', $plan->ad_accounts_per_platform ?? 0) }}">
+                        @error('ad_accounts_per_platform')<div class="text-danger small">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-7 d-flex align-items-end">
+                        <div class="pf-help">Only with "Ads Manager" ticked. How many Meta, Google Ads and Microsoft Advertising accounts they can connect — this many on <strong>each</strong> platform. More are bought with credits (price in CMS › Credits). 0 = every account is paid with credits.</div>
+                    </div>
                 </div>
                 <div class="row g-3 mt-1" id="walkthroughAllowance">
                     <div class="col-md-5">
@@ -387,18 +398,21 @@
         out.push([listings === null ? 'Unlimited listings' : `${plural(listings, 'listing')}${cycle !== 'free' ? ' / month' : ''}`, true]);
         out.push([premium > 0 ? `${plural(premium, 'premium listing')}${val('featured_period').value === 'month' ? ' / month' : ''}${days ? ` (max ${days} days)` : ''}` : 'Premium listings', premium > 0]);
         if (adMax > 0) {
-            out.push([adsMonth > 0 ? `${plural(adsMonth, 'website banner ad')} / month` : 'Website banner ads (paid with credits)', true]);
-            out.push([`Ads run up to ${adLabel(adMax)} each`, true]);
-            out.push(['Ad impressions & clicks report', true]);
+            out.push([adsMonth > 0 ? `Website banner ads on MW Realty: ${adsMonth} / month` : 'Website banner ads on MW Realty (paid with credits)', true]);
+            out.push([`Each website banner ad runs up to ${adLabel(adMax)}`, true]);
+            out.push(['Website banner ad report (views & clicks)', true]);
         } else {
-            out.push(['Website banner ads', false]);
+            out.push(['Website banner ads on MW Realty', false]);
         }
         out.push([agents === null ? 'Unlimited team agents' : (agents > 0 ? `Add up to ${plural(agents, 'team agent')}` : 'Team agent accounts'), agents === null || agents > 0]);
         const walkMonth = num(val('walkthroughs_per_month')) || 0;
+        const adAccounts = num(val('ad_accounts_per_platform')) || 0;
         form.querySelectorAll('.pf-tile input').forEach((el) => out.push([
             el.value === 'walkthrough' && el.checked
                 ? (walkMonth > 0 ? `${plural(walkMonth, 'cinematic walkthrough video')} / month` : 'Cinematic walkthrough videos (paid with credits)')
-                : el.dataset.feature,
+                : (el.value === 'facebook_ads' && el.checked
+                    ? (adAccounts > 0 ? `Ads Manager — run your own Meta, Google & Bing ads: ${plural(adAccounts, 'ad account')} each (more with credits)` : 'Ads Manager — run your own Meta, Google & Bing ads (accounts paid with credits)')
+                    : el.dataset.feature),
             el.checked,
         ]));
         return out;
@@ -438,6 +452,7 @@
             ? `≈ AED ${(yearly / 12).toFixed(0)}/month · customers save ${Math.round((1 - yearly / (price * 12)) * 100)}% vs monthly`
             : 'Tip: 10 × monthly = 2 months free.';
         $('walkthroughAllowance').style.opacity = form.querySelector('.pf-tile input[value="walkthrough"]')?.checked ? '' : '.45';
+        $('adAccountsAllowance').style.opacity = form.querySelector('.pf-tile input[value="facebook_ads"]')?.checked ? '' : '.45';
         $('adsAllowance').style.opacity = Number(checked('ad_max_hours') || 0) > 0 ? '' : '.45';
     }
 

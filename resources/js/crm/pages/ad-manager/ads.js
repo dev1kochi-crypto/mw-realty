@@ -76,6 +76,18 @@ export function periodQuery(query) {
     return out;
 }
 
+/**
+ * The plan's ad-account limit on one platform (API `limit`; null = no limit), as one plain line:
+ * "1 of 1 Google Ads account in use · more cost 100 credits each".
+ */
+export function limitLine(limit, short) {
+    if (!limit) return '';
+    const n = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
+    const base = limit.allowed > 0 ? `${limit.used} of ${n(limit.allowed, `${short} account`)} in use` : `Your plan includes no ${short} accounts`;
+    const more = !limit.can_spend ? (limit.agency ? 'ask your agency for more' : 'upgrade your plan for more') : `${limit.allowed > 0 ? 'more cost' : 'each costs'} ${limit.credits_per_account} credits${limit.allowed > 0 ? ' each' : ''}`;
+    return `${base} · ${more}`;
+}
+
 export const formatDate = (iso) => (iso ? new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 export const formatDateTime = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
 

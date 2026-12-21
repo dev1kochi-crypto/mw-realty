@@ -6,7 +6,7 @@
             <div class="am-x-head">
                 <div>
                     <div class="portal-section-title mb-0">Ad accounts</div>
-                    <p class="am-x-head-sub">Connect as many Google, Facebook and Microsoft ad accounts as you run. Each one gets its own dashboard; you keep paying each platform directly.</p>
+                    <p class="am-x-head-sub">Connect your Google, Facebook and Microsoft ad accounts — your plan includes a number on each platform, and more can be added with credits. Each one gets its own dashboard; you keep paying each platform directly.</p>
                 </div>
                 <div class="am-x-head-acts">
                     <RouterLink :to="{ name: 'ad-manager.dashboard' }" class="am-x-hbtn is-main"><i class="fas fa-chart-line" aria-hidden="true"></i>Ads dashboard</RouterLink>
@@ -50,6 +50,7 @@
                                     <div><span class="num"><CountUp :to="reconnect(p)" /></span><small>To reconnect</small></div>
                                 </div>
 
+                                <p v-if="p.limit" class="am-x-pcard-empty"><i class="fas fa-layer-group me-1" aria-hidden="true"></i>{{ limitLine(p.limit, provider(p.key).short) }}</p>
                                 <p v-if="!p.accounts.length" class="am-x-pcard-empty">
                                     <i class="far fa-circle-dot me-1" aria-hidden="true"></i>
                                     {{ p.configured ? 'No account connected yet. Sign in with ' + provider(p.key).short.replace(' Ads', '') + ' to add one.' : 'This platform is not set up on this server yet.' }}
@@ -96,7 +97,7 @@ import http, { errorMessage } from '../../api/http';
 import PlanLockedCard from '../../components/PlanLockedCard.vue';
 import CountUp from '../../components/CountUp.vue';
 import { planLocked } from '../../utils/planLocked';
-import { provider } from './ads';
+import { limitLine, provider } from './ads';
 import BrandMark from './components/BrandMark.vue';
 import { useAdsConnect } from './useAdsConnect';
 import MsSignInDialog from './components/MsSignInDialog.vue';

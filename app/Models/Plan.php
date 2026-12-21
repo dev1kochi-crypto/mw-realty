@@ -17,6 +17,7 @@ class Plan extends Model
         'ads_per_month',
         'ad_max_hours',
         'walkthroughs_per_month',
+        'ad_accounts_per_platform',
         'agent_limit',
         'reports_access',
         'plan_features',
@@ -42,6 +43,7 @@ class Plan extends Model
         'ads_per_month' => 'integer',
         'ad_max_hours' => 'integer',
         'walkthroughs_per_month' => 'integer',
+        'ad_accounts_per_platform' => 'integer',
         'agent_limit' => 'integer',
         'reports_access' => 'boolean',
         'plan_features' => 'array',
@@ -56,7 +58,7 @@ class Plan extends Model
         'property_insights' => 'Property insights',
         'listing_settings' => 'Listing settings (watermark)',
         'facebook' => 'Facebook Lead Ads integration',
-        'facebook_ads' => 'Ads — Meta, Google Ads and Microsoft Advertising accounts, campaigns and their leads',
+        'facebook_ads' => 'Ads Manager — run your own Meta, Google Ads and Microsoft (Bing) ad accounts',
         'property_finder' => 'Property Finder integration',
         'agent_insights' => 'Agent insights (team performance)',
         'market_demand' => 'Market demand insights',
@@ -176,7 +178,7 @@ class Plan extends Model
 
     /**
      * The plan's enforced entitlements as pricing-card lines, generated from the real limits so
-     * the card can never disagree with what's enforced: [text, included?].
+     * the card can never disagree with what's enforced: [text, included?, key] (key picks the icon).
      */
     public function entitlementLines(): array
     {
@@ -186,16 +188,18 @@ class Plan extends Model
                 . ($this->featured_max_days ? ' (max ' . $this->featured_max_days . ' days)' : '')
             : 'Premium listings';
 
-        // Website advertising: what's included, how long one ad can run, and its report — or one crossed-out line.
+        // Website banner ads (on the MW Realty site — not the Ads Manager): what's included, how long one
+        // banner can run, and its report — or one crossed-out line. Every line names "website banner" so
+        // clients can tell it apart from the Ads Manager line (their own Meta / Google / Bing accounts).
         $ads = $this->includesAds()
             ? [
                 [(int) $this->ads_per_month > 0
-                    ? $this->ads_per_month . ' website banner ad' . ($this->ads_per_month === 1 ? '' : 's') . ' / month'
-                    : 'Website banner ads (paid with credits)', true],
-                ['Ads run up to ' . self::adDurationLabel((int) $this->ad_max_hours) . ' each', true],
-                ['Ad impressions & clicks report', true],
+                    ? 'Website banner ads on MW Realty: ' . $this->ads_per_month . ' / month'
+                    : 'Website banner ads on MW Realty (paid with credits)', true, 'banner_ads'],
+                ['Each website banner ad runs up to ' . self::adDurationLabel((int) $this->ad_max_hours), true, 'banner_duration'],
+                ['Website banner ad report (views & clicks)', true, 'banner_report'],
             ]
-            : [['Website banner ads', false]];
+            : [['Website banner ads on MW Realty', false, 'banner_ads']];
 
         $agents = match (true) {
             $this->agentsUnlimited() => 'Unlimited team agents',
@@ -204,18 +208,33 @@ class Plan extends Model
         };
 
         $gated = collect(self::GATED_FEATURES)->map(fn ($label, $key) => [
-            $key === 'walkthrough' && $this->allows($key) ? $this->walkthroughLine() : $label,
+            match (true) {
+                $key === 'walkthrough' && $this->allows($key) => $this->walkthroughLine(),
+                $key === 'facebook_ads' && $this->allows($key) => $this->adAccountsLine(),
+                default => $label,
+            },
             $this->allows($key),
+            $key,
         ])->values()->all();
 
         return [
-            [$this->isUnlimited() ? 'Unlimited listings' : $this->property_limit . ' listings' . ($this->listingsPerMonth() ? ' / month' : ''), true],
-            [$featured, $this->includesFeatured()],
+            [$this->isUnlimited() ? 'Unlimited listings' : $this->property_limit . ' listings' . ($this->listingsPerMonth() ? ' / month' : ''), true, 'listings'],
+            [$featured, $this->includesFeatured(), 'premium'],
             ...$ads,
-            [$agents, $this->agentsUnlimited() || (int) $this->agent_limit > 0],
-            ['Leads reports & analytics', (bool) $this->reports_access],
+            [$agents, $this->agentsUnlimited() || (int) $this->agent_limit > 0, 'agents'],
+            ['Leads reports & analytics', (bool) $this->reports_access, 'reports'],
             ...$gated,
         ];
+    }
+
+    /** Pricing-card line for CRM › Ads: how many ad accounts are included on each platform. */
+    public function adAccountsLine(): string
+    {
+        $n = (int) $this->ad_accounts_per_platform;
+
+        return $n > 0
+            ? 'Ads Manager — run your own Meta, Google & Bing ads: ' . $n . ' ad account' . ($n === 1 ? '' : 's') . ' each (more with credits)'
+            : 'Ads Manager — run your own Meta, Google & Bing ads (accounts paid with credits)';
     }
 
     /** Pricing-card line for the cinematic walkthrough allowance. */

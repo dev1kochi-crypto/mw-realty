@@ -41,9 +41,24 @@
                         </span>
                     </label>
                 </fieldset>
+                <p v-if="data.limit" class="am-muted am-small"><i class="fas fa-layer-group me-1" aria-hidden="true"></i>{{ limitLine(data.limit, data.short) }}.</p>
+                <div v-if="extra > 0" class="am-x-alert mb-3" role="status">
+                    <span class="am-x-alert-ic"><i class="fas fa-coins" aria-hidden="true"></i></span>
+                    <div v-if="!data.limit.can_spend">
+                        <strong>Your plan's {{ data.short }} accounts are all in use.</strong>
+                        <div>{{ data.limit.agency ? 'Ask your agency to add more.' : 'Upgrade your plan, or untick ' + plural(extra, 'account') + '.' }}</div>
+                    </div>
+                    <div v-else>
+                        <strong>{{ plural(extra, 'account') }} more than your plan includes: {{ cost.toLocaleString() }} credits</strong>
+                        <div>
+                            {{ extra }} × {{ data.limit.credits_per_account }} credits, paid once — the {{ extra === 1 ? 'slot stays' : 'slots stay' }} yours if you swap accounts later. You have {{ (data.limit.balance ?? 0).toLocaleString() }} credits.
+                            <template v-if="short"> <RouterLink v-if="data.limit.can_buy" :to="{ name: 'credits.index' }">Top up</RouterLink><template v-else-if="data.limit.agency"> Ask your agency to top up.</template></template>
+                        </div>
+                    </div>
+                </div>
                 <p v-if="!open.length" class="am-muted mb-0">All of them are already connected.</p>
-                <button v-else type="submit" class="btn btn-primary" :disabled="saving || !picked.length">
-                    <span v-if="saving" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Connect selected
+                <button v-else type="submit" class="btn btn-primary" :disabled="saving || !picked.length || (extra > 0 && (!data.limit.can_spend || short))">
+                    <span v-if="saving" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{{ extra > 0 && data.limit.can_spend ? `Use ${cost.toLocaleString()} credits and connect` : 'Connect selected' }}
                 </button>
             </form>
             <MsSignInDialog />
@@ -64,7 +79,8 @@ import http, { errorMessage } from '../../api/http';
 import PlanLockedCard from '../../components/PlanLockedCard.vue';
 import { planLocked } from '../../utils/planLocked';
 import { useToast } from '../../composables/useToast';
-import { provider, report } from './ads';
+import { limitLine, provider, report } from './ads';
+import { useConfirm } from '../../composables/useConfirm';
 import { useAdsConnect } from './useAdsConnect';
 import ProviderLogo from './components/ProviderLogo.vue';
 import MsSignInDialog from './components/MsSignInDialog.vue';
@@ -73,6 +89,7 @@ import { plural } from './components/entry/entry';
 const route = useRoute();
 const router = useRouter();
 const toast = useToast();
+const { confirm } = useConfirm();
 const { connect, state: connecting } = useAdsConnect();
 
 const key = computed(() => String(route.params.provider));
@@ -88,6 +105,10 @@ const source = () => ({ selection: route.query.selection || undefined, from: rou
 
 const taken = (a) => Object.prototype.hasOwnProperty.call(data.value?.connected || {}, a.id);
 const open = computed(() => (data.value?.accounts || []).filter((a) => !taken(a)));
+/** Ticked accounts past the plan's (and already bought) ones on this platform: each is bought with credits. */
+const extra = computed(() => (data.value?.limit ? Math.max(0, picked.value.length - data.value.limit.left) : 0));
+const cost = computed(() => extra.value * (data.value?.limit?.credits_per_account || 0));
+const short = computed(() => extra.value > 0 && cost.value > (data.value?.limit?.balance ?? 0));   // not enough credits
 
 function load() {
     loadError.value = '';
@@ -105,13 +126,19 @@ function load() {
         });
 }
 
-function submit() {
+async function submit() {
     if (!picked.value.length) {
         toast.error('Tick at least one ad account.');
         return;
     }
+    const buy = extra.value > 0;
+    if (buy && !(await confirm({
+        title: `Use ${cost.value.toLocaleString()} credits?`,
+        message: `${plural(extra.value, `${data.value.short} account`)} more than your plan includes. ${cost.value.toLocaleString()} credits are taken from your balance now, once; the ${extra.value === 1 ? 'slot stays' : 'slots stay'} yours.`,
+        confirmText: 'Use credits and connect',
+    }))) return;
     saving.value = true;
-    const body = { accounts: picked.value, ...source() };
+    const body = { accounts: picked.value, buy, ...source() };
     if (data.value.from) body.from = data.value.from;
     report(http.post(`/ad-manager/platform/${key.value}/choose`, body), toast)
         .then((res) => {
