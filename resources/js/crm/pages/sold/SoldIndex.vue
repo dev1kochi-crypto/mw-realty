@@ -170,7 +170,7 @@ function openDocument(row, kind) {
 async function revert(row) {
     if (!(await confirm({
         title: 'Put back on the market?',
-        message: 'It will show on the website again (if it was active), and the sale is removed from Sold Listings. The lead keeps its history.',
+        message: 'It will show on the website again (if it was active), and the sale is removed from Sold Listings. The ownership and contract documents uploaded for this sale are deleted — you will need to upload them again if you mark it sold or rented later. The lead keeps its history.',
         confirmText: 'Revert',
         tone: 'warning',
     }))) return;

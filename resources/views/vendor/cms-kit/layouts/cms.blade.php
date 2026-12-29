@@ -754,6 +754,16 @@
     </div> <!-- end d-flex -->
 
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script>
+        // Some hosts refuse PUT / PATCH / DELETE before Laravel sees them: send those $.ajax calls as POST
+        // with Laravel's method override (same idea as resources/js/utils/methodOverride.js).
+        $.ajaxPrefilter(function (options) {
+            const method = String(options.type || 'GET').toUpperCase();
+            if (!['PUT', 'PATCH', 'DELETE'].includes(method)) return;
+            options.type = 'POST';
+            options.headers = Object.assign({}, options.headers, { 'X-HTTP-Method-Override': method });
+        });
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {

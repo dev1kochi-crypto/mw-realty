@@ -2,6 +2,7 @@
 
 namespace App\Services\MarketDemand;
 
+use App\Models\FilterValue;
 use App\Models\Property;
 use App\Models\Visitors\VisitorEvent;
 use App\Services\PropertiesPageService;
@@ -38,6 +39,8 @@ class DemandAggregator
     /** Lookups from a search's location text to an area: lower(name) → [city, community]. */
     private array $communities = [];
     private array $cities = [];
+    /** Property types that exist (Master data and listings) — a search's type comes from the visitor's URL. */
+    private array $types = [];
     /** property id → its segment (or false when it has none), cached for the run. */
     private array $properties = [];
 
@@ -46,6 +49,7 @@ class DemandAggregator
     {
         $this->loadAreas();
         $day = $date->copy()->startOfDay();
+        // key → its dimensions and counts
         $cells = [];
         $amenityCells = [];
         $events = 0;
@@ -77,39 +81,43 @@ class DemandAggregator
 
                     $events++;
                     foreach ($segments as $dims) {
-                        $cells[implode('|', $dims)][$metric][$who] = true;
+                        $key = json_encode($dims);
+                        $cells[$key]['dims'] = $dims;
+                        $cells[$key][$metric][$who] = true;
                     }
                     foreach ($amenities as $amenity) {
-                        $key = implode('|', [$area['city'], $area['community'], $area['purpose'], $amenity]);
+                        $dims = ['city' => $area['city'], 'community' => $area['community'], 'purpose' => $area['purpose'], 'amenity' => $amenity];
+                        $key = json_encode($dims);
+                        $amenityCells[$key]['dims'] = $dims;
                         $amenityCells[$key][$amenityMetric][$who] = true;
                     }
                 }
             });
 
         $date = $day->toDateString();
-        $rows = collect($cells)->map(function ($metrics, $key) use ($date) {
-            [$city, $community, $purpose, $type, $beds, $band] = explode('|', $key);
+        $rows = collect($cells)->map(function ($metrics) use ($date) {
+            $dims = $metrics['dims'];
 
             return [
                 'date' => $date,
-                'city' => $city ?: null,
-                'community' => $community ?: null,
-                'purpose' => $purpose ?: null,
-                'property_type' => $type ?: null,
-                'bedrooms' => $beds === '' ? null : (int) $beds,
-                'price_band' => $band === '' ? null : (int) $band,
+                'city' => $dims['city'] ?: null,
+                'community' => $dims['community'] ?: null,
+                'purpose' => $dims['purpose'] ?: null,
+                'property_type' => $dims['type'] ?: null,
+                'bedrooms' => $dims['beds'],
+                'price_band' => $dims['band'],
             ] + collect(self::METRICS)->mapWithKeys(fn ($m) => [$m => count($metrics[$m] ?? [])])->all();
         })->values();
 
-        $amenityRows = collect($amenityCells)->map(function ($metrics, $key) use ($date) {
-            [$city, $community, $purpose, $amenity] = explode('|', $key);
+        $amenityRows = collect($amenityCells)->map(function ($metrics) use ($date) {
+            $dims = $metrics['dims'];
 
             return [
                 'date' => $date,
-                'city' => $city ?: null,
-                'community' => $community ?: null,
-                'purpose' => $purpose ?: null,
-                'amenity' => $amenity,
+                'city' => $dims['city'] ?: null,
+                'community' => $dims['community'] ?: null,
+                'purpose' => $dims['purpose'] ?: null,
+                'amenity' => $dims['amenity'],
                 'searches' => count($metrics['searches'] ?? []),
                 'views' => count($metrics['views'] ?? []),
             ];
@@ -148,7 +156,7 @@ class DemandAggregator
         $point = $min !== null && $max !== null ? ($min + $max) / 2 : ($max ?? $min);
         $band = DemandSegments::priceBand($purpose, $point);
 
-        $types = array_map(fn ($t) => mb_substr($t, 0, 50), array_slice($list('property_type'), 0, 6)) ?: [null];
+        $types = array_slice(array_values(array_unique(array_filter(array_map(fn ($t) => $this->types[mb_strtolower($t)] ?? null, $list('property_type'))))), 0, 6) ?: [null];
         $beds = array_values(array_unique(array_filter(array_map([DemandSegments::class, 'bedrooms'], array_slice($list('bedrooms'), 0, 8)), fn ($b) => $b !== null))) ?: [null];
 
         $segments = [];
@@ -194,6 +202,9 @@ class DemandAggregator
     {
         $this->communities = [];
         $this->cities = [];
+        $this->types = FilterValue::whereHas('filter', fn ($q) => $q->where('key', 'property_type'))->pluck('value')
+            ->merge(Property::query()->whereNotNull('property_type')->distinct()->pluck('property_type'))
+            ->filter()->mapWithKeys(fn ($t) => [mb_strtolower($t) => mb_substr($t, 0, 50)])->all();
         Property::query()->select(['id', 'translations', 'location'])->chunkById(2000, function ($chunk) {
             foreach ($chunk as $p) {
                 $area = DemandSegments::area($p);

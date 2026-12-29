@@ -304,6 +304,23 @@ class PropertyMatcher
         return $best ? $rows->where('hits', $best)->pluck('name')->values()->all() : [];
     }
 
+    /** Do both texts mean the same place ("JVC" and "Jumeirah Village Circle", or its Arabic name)? */
+    public function sameLocation(string $a, string $b): bool
+    {
+        if (mb_strtolower(trim($a)) === mb_strtolower(trim($b))) {
+            return true;
+        }
+        $names = $this->resolveLocation($a);
+        if ($names && $names === $this->resolveLocation($b)) {
+            return true;
+        }
+
+        // One listing with both as its community (or both as its city): the same name in two languages.
+        return Property::where('status', true)->where(fn ($q) => $q
+            ->where(fn ($q) => LocationFilter::apply(LocationFilter::apply($q, null, $a), null, $b))
+            ->orWhere(fn ($q) => LocationFilter::apply(LocationFilter::apply($q, $a), $b)))->exists();
+    }
+
     /** Straight-line km between two points. */
     private function distanceKm(float $lat1, float $lng1, float $lat2, float $lng2): float
     {

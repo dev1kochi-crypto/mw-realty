@@ -135,6 +135,7 @@
                                     </div>
                                 </template>
                                 <div v-if="chats[conversation.id]?.loading" class="vi-feed-more"><i class="fas fa-spinner fa-spin"></i></div>
+                                <div v-else-if="chats[conversation.id]?.failed" class="vi-feed-more">Could not load. <button type="button" class="btn btn-link btn-sm p-0" @click="loadChat(conversation)">Try again</button></div>
                             </div>
                         </details>
                         <div v-if="lists.chats.loading" class="vi-feed-more"><i class="fas fa-spinner fa-spin"></i></div>
@@ -285,13 +286,19 @@ function setTimelineFilter(filter) {
 
 /** A conversation's messages load when it is opened, 20 at a time as it scrolls. */
 function loadChat(conversation) {
-    const chat = chats[conversation.id] ??= { items: [], next: 0, loading: false };
+    // Read back from `chats`: the object literal itself isn't reactive, so changes to it never reach the page.
+    chats[conversation.id] ??= { items: [], next: 0, loading: false, failed: false };
+    const chat = chats[conversation.id];
     if (chat.next === null || chat.loading) return;
     chat.loading = true;
+    chat.failed = false;
     http.get(props.baseUrl, { params: { section: 'messages', conversation: conversation.id, after: chat.next || undefined } })
         .then((res) => {
             chat.items.push(...res.data.items);
             chat.next = res.data.next;
+        })
+        .catch(() => {
+            chat.failed = true;
         })
         .finally(() => {
             chat.loading = false;

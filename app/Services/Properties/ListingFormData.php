@@ -151,9 +151,10 @@ class ListingFormData
             return [];
         }
         // The permit has to be replaced: taken down by Super Admin, expired, or about to expire
-        // (renewal) — everything is editable again until the new permit is validated.
+        // (renewal) — everything is editable again until the new permit is validated. An old expiry
+        // date on a listing that needs no permit means nothing: its details stay locked.
         if (in_array($property->compliance_status, [Property::COMPLIANCE_CHANGES_REQUESTED, Property::COMPLIANCE_EXPIRED], true)
-            || ($property->permit_expires_at && $property->permit_expires_at->lte(today()->addDays(30)))) {
+            || ($property->permit_expires_at && !in_array($property->permit_type, PermitRules::withoutPermit(), true) && $property->permit_expires_at->lte(today()->addDays(30)))) {
             return [];
         }
         $fields = [];

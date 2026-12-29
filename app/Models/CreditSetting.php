@@ -21,7 +21,7 @@ class CreditSetting extends Model
 
     public static function current(): self
     {
-        return static::query()->first() ?? static::create([]);
+        return static::query()->first() ?? static::create([])->refresh(); // refresh: the defaults come from the table
     }
 
     /** ['price_per_credit', 'subtotal', 'vat', 'total'] for buying $credits (AED, 2 decimals). */

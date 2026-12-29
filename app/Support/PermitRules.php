@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Console\Commands\RemindSubscriptionRenewals;
+use Illuminate\Support\Carbon;
+
 /**
  * Which advertising permit a listing needs, decided by its emirate (and permit type / city):
  *
@@ -49,6 +52,21 @@ class PermitRules
     public static function requiresPermit(?string $type): bool
     {
         return in_array($type, ['rera', 'dtcm', 'adrec'], true);
+    }
+
+    /** Permit types that need no permit, so an old expiry date left on the listing means nothing. */
+    public static function withoutPermit(): array
+    {
+        return array_values(array_filter(array_keys(self::TYPES), fn ($type) => !self::requiresPermit($type)));
+    }
+
+    /**
+     * Today's date in the UAE, to compare with a permit's expiry date: the app's clock is UTC, still
+     * on the day before when the nightly expiry job runs at 00:05 UAE time.
+     */
+    public static function today(): Carbon
+    {
+        return Carbon::parse(now(RemindSubscriptionRenewals::TIMEZONE)->toDateString());
     }
 
     /** Permits that come with a QR code and an expiry the buyer can check (Madmoun / ADREC). */

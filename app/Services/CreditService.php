@@ -160,14 +160,15 @@ class CreditService
             PortalUser::whereKey($account->id)->lockForUpdate()->first();
             $this->expireDue($account);
 
-            $balance = $this->balance($account);
+            // A locking read: the credits left now, even inside an outer transaction that read them earlier.
+            $lots = CreditTransaction::where('account_id', $account->id)->spendable()
+                ->orderByRaw('expires_at IS NULL')->orderBy('expires_at')->orderBy('id')->lockForUpdate()->get();
+            $balance = (int) $lots->sum('remaining');
             if ($credits > $balance) {
                 throw ValidationException::withMessages(['credits' => "This needs {$credits} credits but you have " . number_format($balance) . '.' . (static::enabled() ? ' Top up to continue.' : '')]);
             }
 
             $left = $credits;
-            $lots = CreditTransaction::where('account_id', $account->id)->spendable()
-                ->orderByRaw('expires_at IS NULL')->orderBy('expires_at')->orderBy('id')->lockForUpdate()->get();
             foreach ($lots as $lot) {
                 if ($left <= 0) {
                     break;

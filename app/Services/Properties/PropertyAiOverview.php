@@ -164,7 +164,8 @@ class PropertyAiOverview
         if (!$a) {
             return null;
         }
-        $costs = ($a['service_charge_psf'] ?? 0) * $sqft + $rent * (($a['maintenance_pct'] ?? 0) + ($a['vacancy_pct'] ?? 0)) / 100;
+        // Maintenance is a share of the price per year, vacancy a share of the rent (config/property_insights.php).
+        $costs = ($a['service_charge_psf'] ?? 0) * $sqft + $price * ($a['maintenance_pct'] ?? 0) / 100 + $rent * ($a['vacancy_pct'] ?? 0) / 100;
 
         return round(max(0, $rent - $costs) / $price * 100, 2);
     }

@@ -57,7 +57,9 @@
                         <div class="la-sub text-truncate">{{ p.agent ? `Agent: ${p.agent}` : 'No agent assigned' }}</div>
                     </div>
                     <div class="small">
-                        <template v-if="p.permit_number">
+                        <!-- First: such a listing may still carry an old permit number, which doesn't apply to it. -->
+                        <span v-if="p.no_permit_needed" class="la-chip"><i class="fas fa-circle-info"></i>No permit needed</span>
+                        <template v-else-if="p.permit_number">
                             <div class="la-permit">{{ p.permit_number }}</div>
                             <span v-if="p.days_left === null" class="la-chip">No expiry date</span>
                             <span v-else-if="p.days_left < 0" class="la-chip la-chip--bad"><i class="fas fa-ban"></i>Expired {{ formatDate(p.permit_expires_at) }}</span>
@@ -69,7 +71,6 @@
                                 <span v-else class="la-chip la-chip--warn mt-1" title="Waiting for the agency / agent to validate it"><i class="fas fa-shield-halved"></i>Not verified</span>
                             </template>
                         </template>
-                        <span v-else-if="p.no_permit_needed" class="la-chip"><i class="fas fa-circle-info"></i>No permit needed</span>
                         <span v-else class="la-chip la-chip--warn"><i class="fas fa-triangle-exclamation"></i>No permit</span>
                         <span v-if="p.awaiting_approval" class="la-chip la-chip--warn mt-1"><i class="fas fa-user-shield"></i>Awaiting approval</span>
                         <!-- Listing Review (its own section): same unit as another agency / risk / rejected. -->
@@ -112,7 +113,7 @@ import http, { errorMessage } from '../../api/http';
 import CrmPagination from '../../components/CrmPagination.vue';
 import { formatDate, number, timeAgo } from '../../utils/format';
 
-const DLD_URL = 'https://dubailand.gov.ae/en/eservices/validate-real-estate-licenses-and-permits/';
+const DLD_URL = 'https://dubailand.gov.ae/en/eservices/dld-certificate-verification/#licensePermitsVerification';
 
 const route = useRoute();
 const router = useRouter();

@@ -147,6 +147,8 @@ a.am-bars__label { color: var(--am-accent); }
 .am-ms-opts { display: grid; gap: 10px; }
 .am-ms-opt { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--am-line); border-radius: 12px; background: var(--am-card); text-align: left; color: var(--am-ink); }
 .am-ms-opt:hover { border-color: var(--am-accent); background: var(--am-accent-soft); }
+.am-ms-opt:disabled { opacity: 0.55; cursor: not-allowed; }
+.am-ms-opt:disabled:hover { border-color: var(--am-line); background: var(--am-card); }
 
 /* In-place loading (#ad-app.is-loading): the view stays, dimmed, with a bar on top */
 .am-busy { position: relative; opacity: 0.55; pointer-events: none; transition: opacity 0.15s; }

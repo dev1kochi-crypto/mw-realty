@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { unwrap } from '../../utils/apiEnvelope';
+import { installMethodOverride } from '../../utils/methodOverride';
 
 /**
  * The CRM web app's API client — /api/crm/* with this browser's session cookie (Sanctum's
@@ -15,6 +16,8 @@ const http = axios.create({
         Accept: 'application/json',
     },
 });
+
+installMethodOverride(http);
 
 http.interceptors.response.use(
     (response) => {

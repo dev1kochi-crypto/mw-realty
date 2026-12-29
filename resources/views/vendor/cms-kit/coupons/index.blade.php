@@ -152,7 +152,7 @@
         const btn = e.target.closest('.delete-coupon');
         if (!btn) return;
         if (!confirm('Delete coupon ' + btn.dataset.code + '? Accounts already using it stop getting the discount on future payments.')) return;
-        fetch(couponBase + '/' + btn.dataset.id, { method: 'DELETE', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' } })
+        fetch(couponBase + '/' + btn.dataset.id, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'X-HTTP-Method-Override': 'DELETE', 'Accept': 'application/json' } })
             .then(r => { if (!r.ok) throw new Error(); location.reload(); })
             .catch(() => alert('Could not delete the coupon.'));
     });

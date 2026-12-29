@@ -15,9 +15,10 @@
         (function () {
             var path = @json($path);
             var url = @json($url);
+            var signIn = @json($signIn);
             // The CRM tab that started the sign-in listens on this channel (works even when the platform cut window.opener).
             if ('BroadcastChannel' in window) {
-                new BroadcastChannel('crm-ads-connect').postMessage({ path: path });
+                new BroadcastChannel('crm-ads-connect').postMessage({ path: path, signIn: signIn });
             } else {
                 try { if (window.opener && !window.opener.closed) window.opener.location.href = url; } catch (e) {}
             }

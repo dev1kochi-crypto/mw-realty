@@ -371,7 +371,8 @@ async function captureSpeech({ onPreview = () => {}, onTranscribing = () => {} }
             continuous: true,
         });
     };
-    const { blob, quiet, error } = await recorder.record({ onStart: livePreview });
+    const { blob, quiet, error, cancelled } = await recorder.record({ onStart: livePreview });
+    if (cancelled) return { text: '', error: null, cancelled }; // the live words may already be the next turn's
     abortListening();
     if (error) return preview ? { text: preview, error: null } : { text: '', error };
     if (!blob) return { text: preview, error: null };
@@ -493,7 +494,7 @@ async function listenTurn() {
     const turn = ++voiceTurn;
     voiceState.value = 'listening';
     voiceTranscript.value = '';
-    const { text, error } = await captureSpeech({
+    const { text, error, cancelled } = await captureSpeech({
         onPreview: (words) => { if (turn === voiceTurn) voiceTranscript.value = words; },
         onTranscribing: () => { if (turn === voiceTurn) voiceState.value = 'transcribing'; },
     });
@@ -504,6 +505,8 @@ async function listenTurn() {
         sendTurn(text);
     } else if (error) {
         voiceError.value = speechErrorText(error);
+        voiceState.value = 'paused';
+    } else if (cancelled) {
         voiceState.value = 'paused';
     } else if (++silentTurns < 2) {
         listenTurn(); // a quiet moment — give them another go before pausing

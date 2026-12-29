@@ -130,8 +130,9 @@
                         <div v-for="s in r.signals" :key="s.code" class="small mb-1"><strong>{{ s.label }}:</strong> {{ s.detail }}</div>
                         <p class="small la-sub mt-2 mb-2">
                             <template v-if="r.held">This listing is off the website until it is approved here or on Listing Review.</template>
+                            <template v-else-if="r.waiting && !r.live">This listing is not on the website right now; Listing Review is checking what was flagged.</template>
                             <template v-else-if="r.waiting">This listing stays on the website while Listing Review checks it — Reject takes it down.</template>
-                            <template v-else>This listing was listed first and stays on the website; the other one waits on Listing Review.</template>
+                            <template v-else>This listing was listed first{{ r.live ? ' and stays on the website' : '' }}; the other one waits on Listing Review.</template>
                         </p>
                         <div class="d-grid gap-2">
                             <RouterLink :to="{ name: 'listing-review.show', params: { id: r.id } }" class="btn btn-sm portal-btn-ghost"><i class="fas fa-table-columns me-1"></i>Compare side by side</RouterLink>
@@ -223,7 +224,7 @@ import { useConfirm } from '../../composables/useConfirm';
 import { useToast } from '../../composables/useToast';
 import { formatDate, formatDateTime, timeAgo } from '../../utils/format';
 
-const DLD_URL = 'https://dubailand.gov.ae/en/eservices/validate-real-estate-licenses-and-permits/';
+const DLD_URL = 'https://dubailand.gov.ae/en/eservices/dld-certificate-verification/#licensePermitsVerification';
 
 const props = defineProps({
     id: { type: Number, required: true },

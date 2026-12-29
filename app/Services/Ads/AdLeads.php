@@ -58,12 +58,23 @@ class AdLeads
     {
         $al = AdLead::withoutGlobalScopes()->firstOrCreate(
             ['portal_user_id' => $c->portal_user_id, 'provider' => $c->provider, 'external_id' => $externalId],
-            ['ad_connection_id' => $c->id, 'answers' => $answers, 'info' => $info ?: null, 'is_test' => $test, 'submitted_at' => $at ? \Illuminate\Support\Carbon::parse($at) : now(),
+            ['ad_connection_id' => $c->id, 'answers' => $answers, 'info' => $info ?: null, 'is_test' => $test, 'submitted_at' => self::submittedAt($at),
                 'error' => $test ? 'Test lead: not added to Leads.' : null],
         );
         $al->wasRecentlyCreated && self::import($al);
 
         return $al;
+    }
+
+    /**
+     * When a lead was submitted, in the app's time zone (what the database keeps): "10:00+0400" is 06:00 UTC, a time without an offset is
+     * taken as it is. A date that cannot be read or cannot be true (all zeros, the future) counts as now, so the lead itself is never lost.
+     */
+    private static function submittedAt(?string $at): \Illuminate\Support\Carbon
+    {
+        $date = $at ? rescue(fn () => \Illuminate\Support\Carbon::parse($at)->setTimezone(config('app.timezone')), null, false) : null;
+
+        return $date && $date->year >= 1970 && $date->lt(now()->addDay()) ? $date : now();   // a day's grace: a local time without its offset
     }
 
     /**
@@ -128,8 +139,10 @@ class AdLeads
 
             return;
         }
-        // Meta: the same lead may already have come in through Integrations › Facebook (its Page is connected there).
-        if ($al->provider === 'meta' && ($known = FacebookLead::where('leadgen_id', $al->external_id)->whereNotNull('lead_id')->value('lead_id'))) {
+        // Meta: the same lead may already have come in through this account's Integrations › Facebook. Told by whose CRM lead it is
+        // (a deleted one too), as the Page may have been disconnected since.
+        if ($al->provider === 'meta' && ($known = FacebookLead::where('leadgen_id', $al->external_id)->whereNotNull('lead_id')
+                ->whereHas('lead', fn ($q) => $q->withTrashed()->where('portal_user_id', $c->portal_user_id))->value('lead_id'))) {
             $al->update(['lead_id' => $known, 'error' => null]);
 
             return;

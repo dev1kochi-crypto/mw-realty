@@ -13,6 +13,7 @@ use App\Models\Visitors\VisitorLead;
 use App\Services\Agency\AssignmentActor;
 use App\Services\Agency\LeadAssignmentService;
 use App\Services\Crm\LeadCreationService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +45,8 @@ class VisitorTracker
     public const COOKIE = 'mw_vid';
     /** The mobile app's stand-in for the cookie: a random id it generates once and stores on the device. */
     public const DEVICE_HEADER = 'X-Device-Id';
+    /** Ends the message of every CRM lead made from browsing activity — the person didn't send an enquiry. */
+    public const ACTIVITY_NOTE = 'Their chat history and browsing activity are on the Insights tab.';
     private const COOKIE_MINUTES = 60 * 24 * 365 * 2;
     /** Visits (same listing / agent / agency) before a pool lead is routed — see routeIfInterested(). */
     private const ROUTE_AFTER_VISITS = 2;
@@ -136,10 +139,11 @@ class VisitorTracker
             return null;
         }
 
-        $lead = DB::transaction(function () use ($request, $contact, $source, $user, $email, $phone, $phoneKey) {
-            $lead = ($user ? VisitorLead::where('user_id', $user->id)->lockForUpdate()->first() : null)
-                ?? ($email ? VisitorLead::where('email', $email)->orderBy('id')->lockForUpdate()->first() : null)
-                ?? ($phoneKey ? VisitorLead::where('phone_key', $phoneKey)->orderBy('id')->lockForUpdate()->first() : null);
+        $save = function (bool $lock) use ($request, $contact, $source, $user, $email, $phone, $phoneKey) {
+            $find = fn (string $column, $value) => VisitorLead::where($column, $value)->orderBy('id')->when($lock, fn ($q) => $q->lockForUpdate())->first();
+            $lead = ($user ? $find('user_id', $user->id) : null)
+                ?? ($email ? $find('email', $email) : null)
+                ?? ($phoneKey ? $find('phone_key', $phoneKey) : null);
 
             $details = array_filter([
                 'name' => trim((string) ($contact['name'] ?? '')) ?: null,
@@ -168,9 +172,20 @@ class VisitorTracker
             $lead->fill($blanks + $seen)->save();
 
             return $lead;
-        });
+        };
 
-        $this->switchBrowser($request, $lead, $source);
+        // The locks stop one person becoming two leads when two forms arrive together. New visitors
+        // arriving at the same moment can deadlock on them: the database stops one, which tries again after
+        // a short random wait — and if it keeps losing, is saved without locks (a double lead is better
+        // than a failed form).
+        try {
+            $lead = retry(LeadAssignmentService::TRANSACTION_ATTEMPTS, fn () => DB::transaction(fn () => $save(true)), fn () => random_int(10, 100), fn ($e) => $e instanceof \PDOException);
+        } catch (\PDOException $e) {
+            Log::warning('Visitor identify saved without locks: ' . $e->getMessage());
+            $lead = $save(false);
+        }
+
+        $this->safely(fn () => $this->switchBrowser($request, $lead, $source));
         $this->routeFromHistory($lead);
 
         return $lead;
@@ -393,7 +408,7 @@ class VisitorTracker
             'phone_country_code' => $lead->phone_country_code,
             'message' => "Interested in \"{$title}\" — {$reason} on the website"
                 . ($lead->source === VisitorLead::SOURCE_CHATBOT ? ' after chatting with the AI assistant' : '')
-                . '. Their chat history and browsing activity are on the Insights tab.',
+                . '. ' . self::ACTIVITY_NOTE,
             'page_url' => $url,
             'page_source' => $lead->crmPageSource(),
             'status' => 'active',
@@ -439,7 +454,7 @@ class VisitorTracker
                     'email' => $lead->email,
                     'phone' => $lead->phone,
                     'phone_country_code' => $lead->phone_country_code,
-                    'message' => $summary . "\n\nTheir chat history and browsing activity are on the Insights tab.",
+                    'message' => $summary . "\n\n" . self::ACTIVITY_NOTE,
                     'page_source' => $lead->crmPageSource(),
                     'status' => 'active',
                 ], ownerId: $ownerId, autoAssign: !$withinAgency);

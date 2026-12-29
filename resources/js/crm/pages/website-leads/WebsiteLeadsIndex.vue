@@ -19,7 +19,7 @@
         </div>
 
         <nav class="wl-tabs mb-3" aria-label="Website lead status">
-            <RouterLink v-for="(label, key) in page.statuses" :key="key" :to="{ query: { status: key } }" class="wl-tab" :class="{ 'is-active': filters.status === key }" :aria-current="filters.status === key ? 'page' : null">
+            <RouterLink v-for="(label, key) in page.statuses" :key="key" :to="{ query: { status: key, source: filters.source || undefined, q: filters.q || undefined } }" class="wl-tab" :class="{ 'is-active': filters.status === key }" :aria-current="filters.status === key ? 'page' : null">
                 <i class="fas" :class="tabIcons[key]"></i>{{ label }}<span class="wl-tab-count">{{ number(page.counts[key]) }}</span>
             </RouterLink>
             <!-- Website forms the spam checks held back (WebsiteLeadsSpam.vue). -->

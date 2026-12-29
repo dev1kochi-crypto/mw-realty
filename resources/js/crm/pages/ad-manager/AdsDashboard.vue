@@ -97,7 +97,8 @@
                                 <div v-if="SPARK.includes(k) && sparkReady" class="dl-stat-spark"><ChartCanvas :config="spark(k)" /></div>
                             </div>
                         </div>
-                        <p class="am-x-hint">Leads received: lead-form leads that reached the CRM from all accounts in this period. Platform leads: leads as Meta reports them.</p>
+                        <p class="am-x-hint">Leads received: lead-form leads that reached the CRM from all accounts in this period. Platform leads: leads as Meta reports them.
+                            Cost per lead: spend ÷ leads received. Won deals: those leads that are now in a won (closed, not lost) stage.</p>
 
                         <!-- ============ Combined chart ============ -->
                         <div class="dl-panel am-x-chart mt-3 dl-anim">
@@ -150,7 +151,7 @@
                                 <thead>
                                     <tr>
                                         <th>Account</th><th class="am-n">Spend</th><th class="am-n">Impressions</th><th class="am-n">Clicks</th><th class="am-n">CTR</th>
-                                        <th class="am-n">Avg. CPC</th><th class="am-n">Conversions</th><th class="am-n">Leads received</th><th class="am-n">Spend change</th>
+                                        <th class="am-n">Avg. CPC</th><th class="am-n">Conversions</th><th class="am-n">Leads received</th><th class="am-n" title="Spend ÷ leads received">CPL</th><th class="am-n">Won</th><th class="am-n">Spend change</th>
                                         <th><span class="visually-hidden">Actions</span></th>
                                     </tr>
                                 </thead>
@@ -174,12 +175,14 @@
                                             <td class="am-n">{{ a.totals.cpc !== undefined && a.totals.cpc !== null ? fmt(a.totals.cpc, 'money', a.cur) : '—' }}</td>
                                             <td class="am-n">{{ fmt(a.totals.conversions ?? 0, 'num') }}</td>
                                             <td class="am-n">{{ fmt(a.totals.ad_leads, 'int') }}</td>
+                                            <td class="am-n">{{ fmt(a.totals.cpl, 'money', a.cur) }}</td>
+                                            <td class="am-n">{{ fmt(a.totals.won ?? 0, 'int') }}</td>
                                             <td class="am-n">
                                                 <span v-if="costChange(a.totals, a.previous) !== null" class="dl-delta" :class="deltaDir(costChange(a.totals, a.previous))">{{ signed(costChange(a.totals, a.previous)) }}</span>
                                                 <template v-else>—</template>
                                             </td>
                                         </template>
-                                        <td v-else colspan="8" class="am-n text-muted">No figures for this period</td>
+                                        <td v-else colspan="10" class="am-n text-muted">No figures for this period</td>
                                         <td class="text-end"><RouterLink :to="accountTo(a.c)" class="dl-link">Open <i class="fas fa-arrow-right"></i></RouterLink></td>
                                     </tr>
                                 </tbody>
@@ -193,6 +196,8 @@
                                         <td class="am-n">{{ data.totals.cpc !== undefined && data.totals.cpc !== null ? fmt(data.totals.cpc, 'money', data.currency) : '—' }}</td>
                                         <td class="am-n">{{ fmt(data.totals.conversions, 'num') }}</td>
                                         <td class="am-n">{{ fmt(data.totals.ad_leads, 'int') }}</td>
+                                        <td class="am-n">{{ fmt(data.totals.cpl, 'money', data.currency) }}</td>
+                                        <td class="am-n">{{ fmt(data.totals.won ?? 0, 'int') }}</td>
                                         <td class="am-n">{{ costChange(data.totals, data.previous) !== null ? signed(costChange(data.totals, data.previous)) : '—' }}</td>
                                         <td></td>
                                     </tr>
@@ -282,15 +287,15 @@ const loading = ref(false);
 const chartKey = ref(0);
 
 /* Headline tiles: which totals, in this order; labels come from the catalog unless the dashboard names them. */
-const KPIS = ['cost', 'impressions', 'clicks', 'conversions', 'leads', 'ad_leads', 'ctr', 'cpc', 'cpm', 'cost_per_conv'];
-const NAMES = { cost: 'Total spend', impressions: 'Total impressions', clicks: 'Total clicks', leads: 'Platform leads', ad_leads: 'Leads received' };
-const LOWER_IS_BETTER = ['cpc', 'cpm', 'cost_per_conv'];
+const KPIS = ['cost', 'impressions', 'clicks', 'conversions', 'leads', 'ad_leads', 'cpl', 'won', 'ctr', 'cpc', 'cpm', 'cost_per_conv'];
+const NAMES = { cost: 'Total spend', impressions: 'Total impressions', clicks: 'Total clicks', leads: 'Platform leads', ad_leads: 'Leads received', cpl: 'Cost per lead', won: 'Won deals' };
+const LOWER_IS_BETTER = ['cpc', 'cpm', 'cost_per_conv', 'cpl'];
 
 /* Look of each headline card: [icon, colour] (the CRM Dashboard's g-* gradients), and which carry a sparkline. */
 const KPI_LOOK = {
     cost: ['fa-wallet', 'g-red'], impressions: ['fa-eye', 'g-navy'], clicks: ['fa-arrow-pointer', 'g-teal'], conversions: ['fa-bullseye', 'g-green'],
     leads: ['fa-id-card', 'g-violet'], ad_leads: ['fa-address-book', 'g-red'], ctr: ['fa-percent', 'g-amber'], cpc: ['fa-hand-pointer', 'g-navy'],
-    cpm: ['fa-chart-simple', 'g-teal'], cost_per_conv: ['fa-tags', 'g-violet'],
+    cpm: ['fa-chart-simple', 'g-teal'], cost_per_conv: ['fa-tags', 'g-violet'], cpl: ['fa-coins', 'g-amber'], won: ['fa-trophy', 'g-green'],
 };
 const SPARK = ['cost', 'impressions', 'clicks', 'conversions'];
 const SPARK_COLOR = { cost: '#ca2844', impressions: '#1b3358', clicks: '#16706b', conversions: '#22704a' };
@@ -303,7 +308,7 @@ const CONNECT_TEXT = {
 const days = computed(() => Number(data.value?.p?.days) || 30);
 const dayWord = computed(() => `${days.value} ${days.value === 1 ? 'day' : 'days'}`);
 const kpiLabel = (k) => NAMES[k] || catalog.data?.metrics?.[k]?.[0] || k;
-const kpiFormat = (k) => (k === 'ad_leads' ? 'int' : catalog.data?.metrics?.[k]?.[1] || 'num');
+const kpiFormat = (k) => ({ ad_leads: 'int', won: 'int', cpl: 'money' }[k] || catalog.data?.metrics?.[k]?.[1] || 'num');
 
 const kpiKeys = computed(() => {
     const t = data.value?.totals || {};

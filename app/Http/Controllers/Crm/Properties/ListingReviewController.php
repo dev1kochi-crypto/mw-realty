@@ -142,7 +142,7 @@ class ListingReviewController extends Controller
                     'verified_online' => $p->permit_verified_at && in_array($p->permit_verified_via, ['dld', 'adrec'], true),
                     'verified' => (bool) $p->permit_verified_at,
                     'expires_at' => $p->permit_expires_at?->toDateString(),
-                    'expired' => $p->permit_expires_at && $p->permit_expires_at->lt(today()),
+                    'expired' => $p->permitExpired(),
                 ],
                 'kyc_approved' => $p->owner ? $p->owner->isApproved() : true,
                 'price' => ($p->currency ?: 'AED') . ' ' . number_format((float) $p->price),
@@ -153,10 +153,12 @@ class ListingReviewController extends Controller
 
         $compared = $listings->where('outcome', '!=', 'rejected')->count() >= 2 ? $listings->where('outcome', '!=', 'rejected') : $listings;
         $labels = collect(array_keys($listings->first()['facts'] ?? []));
-        $differs = $labels->filter(fn ($label) => $compared->pluck("facts.{$label}")->unique()->count() > 1)->values();
+        // Read the fact by its exact key: a dotted path breaks on labels with a dot ("Permit no.").
+        $values = fn (string $label) => $compared->map(fn ($listing) => $listing['facts'][$label])->unique();
+        $differs = $labels->filter(fn ($label) => $values($label)->count() > 1)->values();
         // The same (and filled in) everywhere — only meaningful with two or more listings side by side.
         $same = $compared->count() >= 2
-            ? $labels->filter(fn ($label) => $compared->pluck("facts.{$label}")->unique()->count() === 1 && $compared->first()['facts'][$label] !== '—')->values()
+            ? $labels->filter(fn ($label) => $values($label)->count() === 1 && $compared->first()['facts'][$label] !== '—')->values()
             : collect();
 
         return response()->json([
@@ -226,8 +228,8 @@ class ListingReviewController extends Controller
             'signals' => array_column($case->signals ?? [], 'label'),
             'price' => $this->priceSpread($members->map(fn (Property $p) => ['price_value' => (float) $p->price, 'outcome' => $p->pivot->outcome])->where('outcome', '!=', 'rejected')),
             'held' => $members->filter(fn ($p) => $p->pivot->outcome === null && ($p->pivot->held || $case->type === ListingReview::RISK))->count(),
-            // Risk flags that don't hold: the listing stays on the website while it waits.
-            'live_flagged' => $case->type === ListingReview::RISK && $members->contains(fn ($p) => $p->pivot->outcome === null && !$p->pivot->held),
+            // Risk flags that don't hold: a listing that is on the website stays there while it waits.
+            'live_flagged' => $case->type === ListingReview::RISK && $members->contains(fn ($p) => $p->pivot->outcome === null && !$p->pivot->held && $p->status),
             // Also not approved on Listing Permits yet (permit not verified / waiting for approval …).
             'permit_waiting' => $members->filter(fn ($p) => $p->pivot->outcome !== 'rejected' && !$p->isSold() && $p->compliance_status !== Property::COMPLIANCE_APPROVED)->count(),
             'listings' => $members->map(fn (Property $p) => [

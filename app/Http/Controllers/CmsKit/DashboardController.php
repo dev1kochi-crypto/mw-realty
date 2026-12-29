@@ -138,12 +138,7 @@ class DashboardController extends Controller
         ];
 
         // Pipeline by stage. Stages are per-owner rows, so same-named stages are merged across owners.
-        $stagePipeline = Lead::query()
-            ->join('lead_stages', 'lead_stages.id', '=', 'leads.stage_id')
-            ->selectRaw('lead_stages.name, MIN(lead_stages.order_index) as sort, MAX(lead_stages.is_closed) as is_closed, COUNT(leads.id) as total')
-            ->groupBy('lead_stages.name')
-            ->orderBy('sort')
-            ->get();
+        $stagePipeline = $this->leadService->stagePipeline(Lead::query());
         $unstagedLeads = Lead::whereNull('stage_id')->count();
 
         $leadSources = Lead::query()

@@ -468,7 +468,7 @@ class GoogleAds
     /** Targets these countries (ISO codes) instead of the campaign's current locations; none = all countries. Exclusions stay. */
     public static function setLocations(AdConnection $c, string $campaignId, array $countries): void
     {
-        self::replaceCriteria($c, $campaignId, 'LOCATION', array_values(array_filter(array_map(fn ($iso) => ($geo = \App\Http\Controllers\AdCampaignController::COUNTRIES[$iso][1] ?? null)
+        self::replaceCriteria($c, $campaignId, 'LOCATION', array_values(array_filter(array_map(fn ($iso) => ($geo = \App\Http\Controllers\Crm\Ads\AdCampaignController::COUNTRIES[$iso][1] ?? null)
             ? ['location' => ['geoTargetConstant' => "geoTargetConstants/$geo"]] : null, $countries))));
     }
 
@@ -576,7 +576,7 @@ class GoogleAds
         ];
         $criterion = fn (array $what) => ['campaignCriterionOperation' => ['create' => ['campaign' => $campaign] + $what]];
         foreach ($d['countries'] ?? [] as $iso) {   // country criterion id = 2000 + ISO 3166 numeric code
-            ($geo = \App\Http\Controllers\AdCampaignController::COUNTRIES[$iso][1] ?? null) && $ops[] = $criterion(['location' => ['geoTargetConstant' => "geoTargetConstants/$geo"]]);
+            ($geo = \App\Http\Controllers\Crm\Ads\AdCampaignController::COUNTRIES[$iso][1] ?? null) && $ops[] = $criterion(['location' => ['geoTargetConstant' => "geoTargetConstants/$geo"]]);
         }
         foreach ($d['geo_ids'] ?? [] as $geo) {   // places found with the location search
             $ops[] = $criterion(['location' => ['geoTargetConstant' => 'geoTargetConstants/'.(int) $geo]]);
@@ -633,7 +633,9 @@ class GoogleAds
         foreach ($d['callouts'] ?? [] as $text) {
             $asset(['calloutAsset' => ['calloutText' => $text]], 'CALLOUT');
         }
-        $j = self::post($c, 'googleAds:mutate', ['mutateOperations' => $ops]);
+        $c->token();   // renewed first if needed, so only the create itself can leave it unclear whether a campaign exists
+        $j = AdsException::creating(fn () => self::post($c, 'googleAds:mutate', ['mutateOperations' => $ops]),
+            'Google did not answer, so the campaign may already have been created ('.(! empty($d['start_now']) ? 'and may be running' : 'paused').'). Check Google Ads before you publish it again.');
         $id = basename((string) data_get($j, 'mutateOperationResponses.1.campaignResult.resourceName'));
 
         self::$warnings = [];

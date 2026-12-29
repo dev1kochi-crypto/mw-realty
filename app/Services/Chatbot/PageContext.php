@@ -5,6 +5,7 @@ namespace App\Services\Chatbot;
 use App\Services\MarketDemand\MarketDemandService;
 use App\Services\PropertyInsightService;
 use App\Services\PropertyPageService;
+use App\Support\SearchFilterFields;
 use Illuminate\Support\Str;
 
 /**
@@ -25,6 +26,28 @@ class PageContext
     public const LISTING_KEYS = [
         'listing_type', 'location', 'city', 'community', 'property_type', 'bedrooms', 'bathrooms',
         'completion_status', 'furnishing', 'category', 'min_price', 'max_price', 'min_sqft', 'max_sqft',
+    ];
+
+    /** Of those, the ones that hold a number. */
+    private const NUMBER_KEYS = ['min_price', 'max_price', 'min_sqft', 'max_sqft'];
+
+    /** Each search_properties requirement the listing page can show, with the URL keys it is held in there. */
+    private const REQUIREMENT_KEYS = [
+        'category' => ['listing_type', 'completion_status'],
+        'location' => ['location', 'city', 'community'],
+        'property_type' => ['property_type'],
+        'bedrooms' => ['bedrooms'],
+        'bathrooms' => ['bathrooms'],
+        'min_price' => ['min_price'],
+        'max_price' => ['max_price'],
+        'min_area' => ['min_sqft'],
+        'furnished' => ['furnishing'],
+    ];
+
+    /** Listing pages that show only part of the listings (the router's meta), in words for the AI. */
+    public const SCOPES = [
+        'premium' => 'This page lists only premium listings.',
+        'marketing' => 'This page lists only a hand-picked selection of listings.',
     ];
 
     public function __construct(
@@ -53,13 +76,33 @@ class PageContext
             $filters = [];
             foreach (self::LISTING_KEYS as $key) {
                 $value = $page['filters'][$key] ?? null;
-                if (is_scalar($value) && trim((string) $value) !== '') {
-                    $filters[$key] = Str::limit(trim((string) $value), 80, '');
+                $value = is_scalar($value) ? trim((string) $value) : '';
+                if ($value === '' || (in_array($key, self::NUMBER_KEYS, true) && !is_numeric($value))) {
+                    continue;
                 }
+                // The text comes from the URL and is shown to the AI, so free text is kept short. A list of ticked
+                // values (option keys, no spaces) goes back into the page's URL as it is, so it isn't cut short.
+                $isList = !in_array($key, self::REQUIREMENT_KEYS['location'], true) && preg_match('/^[\w+,.-]+$/u', $value);
+                $filters[$key] = Str::limit($value, $isList ? 500 : 100, '');
             }
             if ($filters) {
                 $clean['filters'] = $filters;
             }
+        }
+        // Names of the page's other active filters (amenities, admin filters …): the chat can't set them, only say they stay.
+        if (is_array($page['other_filters'] ?? null)) {
+            $known = [...array_keys(SearchFilterFields::all()), 'floor_plans', 'open_house', 'agent', 'agency'];
+            $clean['other_filters'] = collect($page['other_filters'])->filter(fn ($k) => is_string($k))
+                ->map(fn ($k) => preg_replace('/^(min|max)_/', '', $k))
+                ->intersect($known)->unique()->values()->all();
+        }
+        if (is_string($page['scope'] ?? null) && isset(self::SCOPES[$page['scope']])) {
+            $clean['scope'] = $page['scope'];
+        }
+        // Filters they removed on the listing page by hand since their last message, as the requirements those held.
+        if (is_array($page['removed'] ?? null)) {
+            $gone = array_filter($page['removed'], 'is_string');
+            $clean['removed'] = array_keys(array_filter(self::REQUIREMENT_KEYS, fn ($keys) => (bool) array_intersect($keys, $gone)));
         }
         // The website's pages (from the site's own router) — where open_page may take them.
         if (is_array($page['site_pages'] ?? null)) {
@@ -379,7 +422,7 @@ class PageContext
     public static function briefFromListing(array $filters): array
     {
         $brief = [];
-        if (in_array($filters['listing_type'] ?? null, ['sale', 'rent'], true)) {
+        if (in_array($filters['listing_type'] ?? null, ['sale', 'rent', 'off_plan'], true)) {
             $brief['category'] = $filters['listing_type'];
         } elseif (($filters['completion_status'] ?? null) === 'off_plan') {
             $brief['category'] = 'off_plan';
@@ -426,5 +469,73 @@ class PageContext
         }
 
         return $query;
+    }
+
+    /** The page's own filters that hold one requirement. "Ready" is not one the chat can ask for, so it isn't the purpose's. */
+    private static function heldBy(string $requirement, array $filters): array
+    {
+        $held = array_intersect_key($filters, array_flip(self::REQUIREMENT_KEYS[$requirement]));
+        if (($held['completion_status'] ?? 'off_plan') !== 'off_plan') {
+            unset($held['completion_status']);
+        }
+
+        return $held;
+    }
+
+    /** The earlier brief without what the listing page now shows its own value for (also a value the brief can't hold, e.g. two bedroom counts). */
+    public static function withoutShown(array $brief, array $filters): array
+    {
+        $brief = array_filter($brief, fn ($key) => !isset(self::REQUIREMENT_KEYS[$key]) || !self::heldBy($key, $filters), ARRAY_FILTER_USE_KEY);
+        if (isset($filters['completion_status']) && $filters['completion_status'] !== 'off_plan' && ($brief['category'] ?? null) === 'off_plan') {
+            unset($brief['category']);
+        }
+
+        return $brief;
+    }
+
+    /**
+     * listingQuery() for a listing page that already has filters: only what this turn changed or dropped is
+     * rewritten, every other filter keeps the page's own key and value (?community=, two bedroom counts …).
+     *
+     * @param array $brief   the search after this turn
+     * @param array $shown   what the page showed, as (cleaned) requirements
+     * @param array $args    this turn's raw search_properties arguments
+     * @param array $dropped requirements they no longer have, as keys
+     */
+    public static function updatedQuery(array $brief, array $filters, array $shown, array $args, array $dropped): array
+    {
+        $query = [];
+        foreach (array_keys(self::REQUIREMENT_KEYS) as $key) {
+            $held = self::heldBy($key, $filters);
+            $same = is_string($brief[$key] ?? null) && is_string($shown[$key] ?? null)
+                ? mb_strtolower($brief[$key]) === mb_strtolower($shown[$key])
+                : ($brief[$key] ?? null) === ($shown[$key] ?? null);
+            // 6 on the page and "5 or more" asked for are the same requirement (5+) but not the same filter.
+            if (in_array($key, ['bedrooms', 'bathrooms'], true) && is_scalar($args[$key] ?? null) && isset($brief[$key])) {
+                $same = $same && (string) $args[$key] === ($held[$key] ?? null);
+            }
+            $query += $held && $same && !isset($dropped[$key]) ? $held : self::listingQuery(array_intersect_key($brief, [$key => true]));
+        }
+
+        return $query;
+    }
+
+    /** Filters the visitor set on the page that stay there but aren't part of the chat's search, for the AI to mention. */
+    public static function keptFilters(array $page, array $brief, array $query): array
+    {
+        $filters = $page['filters'] ?? [];
+        $kept = array_diff_assoc($query, self::listingQuery($brief));
+        if (isset($brief['location'])) {
+            $kept = array_diff_key($kept, array_flip(self::REQUIREMENT_KEYS['location']));
+        }
+        $kept += array_intersect_key($filters, ['category' => true]);
+        if (isset($filters['completion_status']) && $filters['completion_status'] !== 'off_plan' && !isset($query['completion_status'])) {
+            $kept['completion_status'] = $filters['completion_status'];
+        }
+        if (isset($filters['max_sqft']) && (float) $filters['max_sqft'] >= (float) ($query['min_sqft'] ?? 0)) {
+            $kept['max_sqft'] = $filters['max_sqft'];
+        }
+
+        return [...array_map(fn ($k) => "{$k}={$kept[$k]}", array_keys($kept)), ...($page['other_filters'] ?? [])];
     }
 }

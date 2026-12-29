@@ -64,7 +64,7 @@ class ListingReviewService
                 $this->screenDuplicates($property);
                 $this->screenRisks($property);
             });
-            $this->syncHold($property->refresh());
+            $this->syncHold($property->refreshLocked());
             if ($record) {
                 DB::table('listing_screenings')->insert(['property_id' => $property->id, 'flagged' => $this->awaitsDecision($property), 'created_at' => now()]);
             }
@@ -482,6 +482,7 @@ class ListingReviewService
         $property = $this->undecided($review, $propertyId);
 
         DB::transaction(function () use ($review, $property, $note) {
+            $property->refreshLocked();
             if ($review->type === ListingReview::DUPLICATE) {
                 foreach ($review->properties()->get()->where('pivot.outcome', '!=', 'rejected') as $other) {
                     $this->rememberApproved($property->id, $other->id);
@@ -497,7 +498,7 @@ class ListingReviewService
             $this->settle($review);
         });
 
-        $this->syncHold($property->refresh());
+        $this->syncHold($property->refreshLocked());
     }
 
     /** Reject one listing: off the website with the reason, until the agency fixes it and saves it again. */
@@ -506,6 +507,7 @@ class ListingReviewService
         $property = $this->undecided($review, $propertyId);
 
         DB::transaction(function () use ($review, $property, $reason) {
+            $property->refreshLocked();
             $metadata = (array) $property->metadata;
             unset($metadata['review_resubmitted']);
             $property->update(['metadata' => $metadata + ['review_rejection' => ['reason' => $reason, 'at' => now()->toIso8601String()]]]);
@@ -513,7 +515,7 @@ class ListingReviewService
             $this->settle($review);
         });
 
-        $this->syncHold($property->refresh(), quiet: true);
+        $this->syncHold($property->refreshLocked(), quiet: true);
         $this->notify($property, 'rejected', $reason);
     }
 
@@ -552,6 +554,7 @@ class ListingReviewService
                     'type' => $case->type,
                     'waiting' => $member->pivot->outcome === null && ($member->pivot->held || $case->type === ListingReview::RISK),
                     'held' => $member->pivot->outcome === null && (bool) $member->pivot->held,
+                    'live' => (bool) $member->status,
                     'label' => $case->type === ListingReview::DUPLICATE
                         ? 'Same unit as ' . $others->pluck('reference_no')->join(', ')
                         : collect($case->signals ?? [])->pluck('label')->join(' · '),

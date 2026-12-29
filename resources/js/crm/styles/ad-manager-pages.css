@@ -234,7 +234,7 @@
 
 /* Dashboard: tables */
 .am-x .dl-panel:has(.am-x-tbl) { height: auto; padding-bottom: 0.4rem; }
-.am-x .am-x-tbl { overflow-x: auto; margin: 0 -1rem; }
+.am-x .am-x-tbl { position: relative; overflow-x: auto; margin: 0 -1rem; } /* relative: its hidden labels scroll with the table, not the page */
 .am-x .am-x-tbl table { width: 100%; min-width: 820px; border-collapse: collapse; }
 .am-x .am-x-tbl th { padding: 0.55rem 1rem; font-size: 0.6rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; background: #f6f7fb; white-space: nowrap; }
 .am-x .am-x-tbl td { padding: 0.65rem 1rem; font-size: 0.8rem; color: var(--ink-2); border-top: 1px solid var(--line); vertical-align: middle; }

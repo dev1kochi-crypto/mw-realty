@@ -10,10 +10,14 @@ use App\Models\Property;
 use App\Models\PropertyWalkthrough;
 use App\Services\CloudinaryMedia;
 use App\Services\CreditService;
+use App\Services\ManagedFiles;
 use App\Services\PropertyGallery;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
@@ -53,8 +57,9 @@ class WalkthroughService
     /**
      * Plan-included runs this month and the plan's monthly allowance. `included` = the plan has the
      * walkthrough feature. Admin listings: everything null (no limit). Credit-paid runs don't count.
+     * `$lock`: create() counts with a locking read, so a run another request has just made is seen.
      */
-    public function usage(Property $property, bool $admin = false): array
+    public function usage(Property $property, bool $admin = false, bool $lock = false): array
     {
         $account = $this->account($property, $admin);
         if (!$account) {
@@ -66,6 +71,7 @@ class WalkthroughService
             ->whereNull('credit_transaction_id')
             ->where('created_at', '>=', now()->startOfMonth())
             ->where('status', '!=', PropertyWalkthrough::FAILED)
+            ->when($lock, fn ($q) => $q->lockForUpdate())
             ->count();
 
         return ['included' => $included, 'used' => $used, 'limit' => $included ? (int) $plan->walkthroughs_per_month : 0];
@@ -90,13 +96,13 @@ class WalkthroughService
      * `free` (admin listing); `credits` = its cost in credits; `balance` = the wallet; `usable` = this
      * account can spend credits; `can_buy` = it can top up.
      */
-    public function payment(Property $property, bool $admin = false): array
+    public function payment(Property $property, bool $admin = false, bool $lock = false): array
     {
         $account = $this->account($property, $admin);
         if (!$account) {
             return ['mode' => 'free', 'credits' => 0, 'balance' => null, 'usable' => false, 'can_buy' => false];
         }
-        $usage = $this->usage($property, $admin);
+        $usage = $this->usage($property, $admin, $lock);
         $usable = CreditService::usableBy($account);
 
         return [
@@ -119,12 +125,12 @@ class WalkthroughService
      * include walkthroughs; "credits" = the monthly allowance is used and the wallet can't pay.
      * "photos" clears once the form's new photos are saved.
      */
-    public function block(Property $property, bool $admin = false): ?array
+    public function block(Property $property, bool $admin = false, bool $lock = false): ?array
     {
         if (!$this->enabled()) {
             return ['code' => 'off', 'message' => 'Walkthroughs are switched off.'];
         }
-        $usage = $this->usage($property, $admin);
+        $usage = $this->usage($property, $admin, $lock);
         if (!$usage['included']) {
             return ['code' => 'plan', 'message' => 'Cinematic walkthroughs are not included in your plan. Upgrade your plan to use them.'];
         }
@@ -134,7 +140,7 @@ class WalkthroughService
         if (count($property->galleryNumbers()) < 2) {
             return ['code' => 'photos', 'message' => 'Add at least 2 photos to make a walkthrough.'];
         }
-        $pay = $this->payment($property, $admin);
+        $pay = $this->payment($property, $admin, $lock);
         if ($pay['mode'] === 'credits') {
             $used = $usage['limit'] > 0 ? "You've used all {$usage['limit']} walkthroughs included in your plan this month. " : '';
             if (!$pay['usable']) {
@@ -181,13 +187,20 @@ class WalkthroughService
         $photos = $this->photosFor($property);
         $account = $this->account($property, $admin);
 
-        $run = DB::transaction(function () use ($property, $photos, $account, $requestedBy) {
+        $run = DB::transaction(function () use ($property, $photos, $account, $requestedBy, $admin) {
+            // One start at a time per listing, checked again here: a double click must not make (and charge for) two films.
+            // And one decision at a time per account, so two requests can't both take the last included run.
+            $this->lockOwner($property->id, $account?->id);
             $spend = null;
             $credits = 0;
+            // A locking read sees a run another request has just committed, even inside an outer transaction.
+            $running = PropertyWalkthrough::where('property_id', $property->id)
+                ->whereIn('status', [PropertyWalkthrough::QUEUED, PropertyWalkthrough::GENERATING])->lockForUpdate()->exists();
+            if ($blocker = $running ? 'A walkthrough is already being made for this listing.' : ($this->block($property, $admin, lock: true)['message'] ?? null)) {
+                throw ValidationException::withMessages(['walkthrough' => $blocker]);
+            }
             if ($account) {
-                // One decision at a time per account, so two requests can't both take the last included run.
-                PortalUser::whereKey($account->id)->lockForUpdate()->first();
-                $pay = $this->payment($property);
+                $pay = $this->payment($property, lock: true);
                 if ($pay['mode'] === 'credits') {
                     $credits = $pay['credits'];
                     $estimate = $this->estimate($property);
@@ -206,14 +219,53 @@ class WalkthroughService
                 'photos' => $photos,
                 'segments' => [],
             ]);
-        });
+        }, 3); // A deadlock is tried again only when no transaction is open yet. A CRM request already has one
+        // (AtomicAdminChanges): there the whole request is rolled back, nothing is charged, and the user can start again.
         \App\Jobs\StartPropertyWalkthrough::dispatch($run->id);
 
         return $run;
     }
 
-    /** Gives a failed credit-paid run its credits back (once). */
-    public function refund(PropertyWalkthrough $run): void
+    /** Locks the listing, then the account: always in this order (and before the run), so a start and a refund can't block each other. */
+    private function lockOwner(?int $propertyId, ?int $accountId): void
+    {
+        Property::whereKey($propertyId)->lockForUpdate()->first();
+        if ($accountId) {
+            PortalUser::whereKey($accountId)->lockForUpdate()->first();
+        }
+    }
+
+    /** Saves the run's next step, unless another worker or "Remove" changed its status first: then false, and nothing is saved. */
+    private function advance(PropertyWalkthrough $run, string $from, array $changes): bool
+    {
+        return DB::transaction(function () use ($run, $from, $changes) {
+            $current = PropertyWalkthrough::whereKey($run->id)->lockForUpdate()->first();
+            if ($current?->status !== $from) {
+                return false;
+            }
+            $current->update($changes);
+            $run->setRawAttributes($current->getAttributes(), true);
+
+            return true;
+        });
+    }
+
+    /** Marks the run failed and gives its credits back, together. False when it was no longer in $from. */
+    private function fail(PropertyWalkthrough $run, string $from, array $changes): bool
+    {
+        return DB::transaction(function () use ($run, $from, $changes) {
+            $this->lockOwner($run->property_id, $run->portal_user_id);
+            if (!$this->advance($run, $from, ['status' => PropertyWalkthrough::FAILED] + $changes)) {
+                return false;
+            }
+            $this->refund($run);
+
+            return true;
+        }, 3);
+    }
+
+    /** Gives a failed credit-paid run its credits back (once). Runs inside fail(), which holds the run's lock. */
+    private function refund(PropertyWalkthrough $run): void
     {
         if (!$run->credit_transaction_id || $run->refunded_at) {
             return;
@@ -247,17 +299,34 @@ class WalkthroughService
             }
         } catch (Throwable $e) {
             Log::warning('Walkthrough start failed', ['run' => $run->id, 'error' => $e->getMessage()]);
-            $run->update(['status' => PropertyWalkthrough::FAILED, 'segments' => $segments, 'error' => mb_strimwidth($e->getMessage(), 0, 480, '…')]);
-            $this->refund($run);
+            $this->fail($run, PropertyWalkthrough::QUEUED, ['segments' => $segments, 'error' => mb_strimwidth($e->getMessage(), 0, 480, '…')]);
 
             return;
         }
-        $run->update(['status' => PropertyWalkthrough::GENERATING, 'segments' => $segments]);
-        PollPropertyWalkthrough::dispatch($run->id)->delay(now()->addSeconds(30));
+        if ($this->advance($run, PropertyWalkthrough::QUEUED, ['status' => PropertyWalkthrough::GENERATING, 'segments' => $segments])) {
+            PollPropertyWalkthrough::dispatch($run->id)->delay(now()->addSeconds(30));
+        }
     }
 
-    /** One poll round. Returns true while clips are still being made (the job re-queues itself). */
+    /**
+     * One poll round. Returns true while clips are still being made (the job re-queues itself).
+     * One round at a time per run: another poll job for it only looks again later, so no clip is
+     * downloaded or joined twice. The lock outlasts the job's timeout, as a killed worker can't release it.
+     */
     public function poll(PropertyWalkthrough $run): bool
+    {
+        $lock = Cache::lock("walkthrough-poll:{$run->id}", 660);
+        if (!$lock->get()) {
+            return true;
+        }
+        try {
+            return $this->pollClips($run->refresh());
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function pollClips(PropertyWalkthrough $run): bool
     {
         if ($run->status !== PropertyWalkthrough::GENERATING) {
             return false;
@@ -270,7 +339,13 @@ class WalkthroughService
             if ($segment['status'] !== 'pending') {
                 continue;
             }
-            $result = $this->video->check($segment['request_id']);
+            try {
+                $result = $this->video->check($segment['request_id']);
+            } catch (Throwable $e) {
+                // xAI didn't answer: stays pending for the next round (the timeout below still applies).
+                Log::warning('Walkthrough clip check failed', ['run' => $run->id, 'error' => $e->getMessage()]);
+                continue;
+            }
             if ($result['status'] === 'done' && $result['url']) {
                 try {
                     $segment['path'] = $this->storeClip($run, $segment['index'], $this->video->download($result['url']));
@@ -289,25 +364,65 @@ class WalkthroughService
         unset($segment);
 
         $allDone = collect($segments)->every(fn ($s) => $s['status'] === 'done');
-        $timedOut = $run->created_at->lt(now()->subMinutes((int) config('walkthrough.timeout_minutes')));
+        $timedOut = $this->timedOut($run);
 
         if ($allDone) {
-            $run->update(['segments' => $segments, 'cost_ticks' => $cost, 'status' => PropertyWalkthrough::READY, 'completed_at' => now(), 'error' => null]);
-            $this->joinClips($run);
-            $this->retireOlder($run);
+            if ($this->advance($run, PropertyWalkthrough::GENERATING, ['segments' => $segments, 'cost_ticks' => $cost, 'status' => PropertyWalkthrough::READY, 'completed_at' => now(), 'error' => null])) {
+                $this->joinClips($run);
+                $this->retireOlder($run);
+            } else {
+                $this->discardClips($run, $segments);
+            }
 
             return false;
         }
         if ($failed || $timedOut) {
-            $run->update(['segments' => $segments, 'cost_ticks' => $cost, 'status' => PropertyWalkthrough::FAILED, 'error' => $failed ?: 'Timed out waiting for the clips.']);
-            $this->deleteFiles($run);
-            $this->refund($run);
+            $this->fail($run, PropertyWalkthrough::GENERATING, ['segments' => $segments, 'cost_ticks' => $cost, 'error' => $failed ?: 'Timed out waiting for the clips.']);
+            $this->discardClips($run, $segments);
 
             return false;
         }
-        $run->update(['segments' => $segments, 'cost_ticks' => $cost]);
+        if (!$this->advance($run, PropertyWalkthrough::GENERATING, ['segments' => $segments, 'cost_ticks' => $cost])) {
+            $this->discardClips($run, $segments);
+
+            return false;
+        }
 
         return true;
+    }
+
+    /** Deletes a round's clips when the run has failed or was removed (kept when it is ready or still being made). */
+    private function discardClips(PropertyWalkthrough $run, array $segments): void
+    {
+        if (!in_array($run->fresh()?->status, [PropertyWalkthrough::READY, PropertyWalkthrough::GENERATING], true)) {
+            $run->segments = $segments;
+            $this->deleteFiles($run);
+        }
+    }
+
+    /**
+     * A start or poll job died (crash, worker timeout). While the clips can still finish, polling goes on;
+     * otherwise the run fails and its credits go back, so the listing isn't stuck on "being made".
+     */
+    public function jobFailed(int $runId): void
+    {
+        $run = PropertyWalkthrough::find($runId);
+        if (!$run || !$run->isRunning()) {
+            return;
+        }
+        if ($run->status === PropertyWalkthrough::GENERATING && !$this->timedOut($run)) {
+            PollPropertyWalkthrough::dispatch($run->id)->delay(now()->addMinute());
+
+            return;
+        }
+        if ($this->fail($run, $run->status, ['error' => 'The film could not be made. Please try again.'])) {
+            rescue(fn () => $this->deleteFiles($run));
+        }
+    }
+
+    private function timedOut(PropertyWalkthrough $run): bool
+    {
+        return $run->created_at->lt(now()->subMinutes((int) config('walkthrough.timeout_minutes')));
     }
 
     /** Removes a listing's walkthrough (all runs and clips). */
@@ -316,6 +431,19 @@ class WalkthroughService
         foreach ($property->walkthroughs()->get() as $run) {
             $this->deleteFiles($run);
             $run->update(['status' => PropertyWalkthrough::REPLACED, 'segments' => [], 'video_url' => null]);
+        }
+    }
+
+    /**
+     * For a listing that is being deleted: its films' files go too, once the delete is saved (ManagedFiles).
+     * The locks wait for a poll round that is saving clips; one that saves later finds no run and deletes its own.
+     */
+    public function deleteFilesWithListing(Property $property): void
+    {
+        $this->lockOwner($property->id, null);
+        $files = app(ManagedFiles::class);
+        foreach ($property->walkthroughs()->lockForUpdate()->get() as $run) {
+            $this->filesOf($run)->each(fn ($path) => $files->delete($path));
         }
     }
 
@@ -380,15 +508,15 @@ class WalkthroughService
             return false;
         }
 
-        $segments = collect($run->segments ?? [])->map(function ($segment) use ($cloudinary, $video) {
-            if (!empty($segment['path']) && $segment['path'] !== $video) {
-                $cloudinary->delete($segment['path']);
-                $segment['path'] = null;
-            }
+        $segments = collect($run->segments ?? [])
+            ->map(fn ($segment) => ($segment['path'] ?? null) === $video ? $segment : ['path' => null] + $segment)->all();
+        if (!$this->advance($run, PropertyWalkthrough::READY, ['video_url' => $video, 'segments' => $segments])) {
+            // The listing was deleted, or the film removed, while the clips were being joined.
+            $urls->push($video)->unique()->each(fn ($url) => $cloudinary->delete($url));
 
-            return $segment;
-        })->all();
-        $run->update(['video_url' => $video, 'segments' => $segments]);
+            return false;
+        }
+        $urls->reject(fn ($url) => $url === $video)->each(fn ($url) => $cloudinary->delete($url));
 
         return true;
     }
@@ -399,10 +527,15 @@ class WalkthroughService
         return 'walkthroughs/' . $run->property->reference_no . '/' . $run->id . ($number ? '-' . $number : '') . '.mp4';
     }
 
+    /** Every stored file of a run: its clips and the joined film. */
+    private function filesOf(PropertyWalkthrough $run): Collection
+    {
+        return collect($run->segments ?? [])->pluck('path')->push($run->video_url)->filter()->unique()->values();
+    }
+
     private function deleteFiles(PropertyWalkthrough $run): void
     {
-        $paths = collect($run->segments ?? [])->pluck('path')->push($run->video_url)->filter()->unique();
-        [$remote, $local] = $paths->partition(fn ($p) => CloudinaryMedia::isCloudinaryUrl($p));
+        [$remote, $local] = $this->filesOf($run)->partition(fn ($p) => CloudinaryMedia::isCloudinaryUrl($p));
         $remote->each(fn ($url) => app(CloudinaryMedia::class)->delete($url));
         if ($local->isNotEmpty()) {
             Storage::disk('public')->delete($local->values()->all());

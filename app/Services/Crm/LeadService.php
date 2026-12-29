@@ -306,6 +306,38 @@ class LeadService
             ->get();
     }
 
+    /**
+     * The dashboards' pipeline: $leads counted per stage, same-named stages of different accounts
+     * shown as one row (in stage order). Whether a lead is won, lost or still open comes from its own
+     * stage, as in Reports: one account's "Signing" can be a closed stage and another's an open one.
+     * Each row: {name, color, total, open, won, lost}.
+     */
+    public function stagePipeline(Builder $leads): Collection
+    {
+        return $leads
+            ->join('lead_stages', 'lead_stages.id', '=', 'leads.stage_id')
+            ->toBase()
+            ->selectRaw('lead_stages.id, lead_stages.name, lead_stages.color, lead_stages.order_index, lead_stages.is_closed, COUNT(leads.id) as total')
+            ->groupBy('lead_stages.id', 'lead_stages.name', 'lead_stages.color', 'lead_stages.order_index', 'lead_stages.is_closed')
+            ->orderBy('lead_stages.order_index')->orderBy('lead_stages.id')
+            ->get()
+            ->groupBy(fn ($stage) => mb_strtolower(trim($stage->name)))
+            ->map(function (Collection $same) {
+                [$closed, $open] = $same->partition(fn ($stage) => (bool) $stage->is_closed);
+                [$lost, $won] = $closed->partition(fn ($stage) => LeadStage::nameIsLost($stage->name));
+
+                return (object) [
+                    'name' => $same->first()->name,
+                    'color' => $same->max('color'),
+                    'total' => (int) $same->sum('total'),
+                    'open' => (int) $open->sum('total'),
+                    'won' => (int) $won->sum('total'),
+                    'lost' => (int) $lost->sum('total'),
+                ];
+            })
+            ->values();
+    }
+
     public function getLeadsBySource(?int $ownerId): Collection
     {
         return Lead::forOwner($ownerId)

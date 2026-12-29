@@ -486,6 +486,12 @@ class AdAccountController extends Controller
         ];
     }
 
+    /** Text a spreadsheet would run as a formula is quoted. Phone numbers (+971 50…) stay as they are. */
+    private static function csvCell(mixed $v): mixed
+    {
+        return is_string($v) && preg_match('/^\s*[=+\-@]/', $v) && ! preg_match('/^[+\-]?[\d\s().\-]+$/', $v) ? "'".$v : $v;
+    }
+
     private function leadsCsv(AdConnection $c, \Illuminate\Support\Collection $list, Period $p)
     {
         $tz = Period::TIMEZONE;
@@ -496,8 +502,8 @@ class AdAccountController extends Controller
             foreach ($list as $x) {
                 $l = $x['lead'];
                 $who = AdLeads::person($l);
-                fputcsv($out, [$l->submitted_at?->copy()->setTimezone($tz)->format('Y-m-d H:i'), $who['name'], $who['email'], $who['phone'], $x['campaign'], $x['adset'], $x['ad'],
-                    $l->info['form'] ?? '', $l->lead_id ? 'Yes' : 'No'.($l->error ? ' ('.$l->error.')' : ''), str_replace("\n", ' | ', $l->answerLines())]);
+                fputcsv($out, array_map(self::csvCell(...), [$l->submitted_at?->copy()->setTimezone($tz)->format('Y-m-d H:i'), $who['name'], $who['email'], $who['phone'], $x['campaign'], $x['adset'], $x['ad'],
+                    $l->info['form'] ?? '', $l->lead_id ? 'Yes' : 'No'.($l->error ? ' ('.$l->error.')' : ''), str_replace("\n", ' | ', $l->answerLines())]));
             }
             fclose($out);
         }, 'leads-'.\Illuminate\Support\Str::slug($c->name).'-'.$p->from->toDateString().'-'.$p->to->toDateString().'.csv', ['Content-Type' => 'text/csv']);
@@ -628,7 +634,7 @@ class AdAccountController extends Controller
                     $v = $row[$k] ?? '';
                     $v = is_float($v) ? round($v, 4) : $v;
 
-                    return is_string($v) && preg_match('/^[=+\-@]/', $v) ? "'".$v : $v;   // no spreadsheet formulas from platform text
+                    return self::csvCell($v);
                 }, $columns), ',', '"', '');
             }
             fclose($out);

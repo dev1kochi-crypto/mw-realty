@@ -41,19 +41,23 @@ trait ScopesListings
             ->orderByDesc('id');
     }
 
+    /** `$lock` (in both): one save at a time per listing, each deciding from the row as the last one left it. */
+
     /** Owner-only (delete, feature, reorder, status) — never an agency agent on the agency's listing. */
-    protected function findOwned($id): Property
+    protected function findOwned($id, bool $lock = false): Property
     {
         return Property::with(['details', 'images', 'floorPlans', 'nearbyPlaces', 'agent'])
             ->when($this->ownerId(), fn ($q, $ownerId) => $q->where('portal_user_id', $ownerId))
+            ->when($lock, fn ($q) => $q->lockForUpdate())
             ->findOrFail($id);
     }
 
     /** View / edit — the owner, or the agency agent the agency assigned this listing to. */
-    protected function findAccessible($id): Property
+    protected function findAccessible($id, bool $lock = false): Property
     {
         return Property::with(['details', 'images', 'floorPlans', 'nearbyPlaces', 'agent', 'owner'])
             ->when($this->ownerId(), fn ($q) => $q->accessibleBy($this->viewer()))
+            ->when($lock, fn ($q) => $q->lockForUpdate())
             ->findOrFail($id);
     }
 }

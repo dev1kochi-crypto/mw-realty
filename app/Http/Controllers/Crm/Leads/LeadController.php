@@ -723,7 +723,9 @@ class LeadController extends Controller
      */
     public function forceDestroy($id)
     {
-        $this->leadService->forceDeleteLead($this->findStrictlyOwned($id, withTrashed: true));
+        $lead = $this->findStrictlyOwned($id, withTrashed: true);
+        abort_unless($lead->trashed(), 422, 'Only leads in Deleted Leads can be deleted permanently.');
+        $this->leadService->forceDeleteLead($lead);
 
         return response()->json(['success' => true, 'message' => 'Lead permanently deleted.']);
     }

@@ -897,8 +897,8 @@
             const field = this.closest('.doc-card').dataset.field;
             if (!confirm('Remove this document?')) return;
             fetch(base + portalUserId + '/documents/' + field, {
-                method: 'DELETE',
-                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'X-HTTP-Method-Override': 'DELETE' },
             }).then(() => window.location.reload());
         }));
 

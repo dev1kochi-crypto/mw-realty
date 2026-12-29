@@ -24,13 +24,14 @@
             <i class="fas fa-circle-info"></i>
             <div>
                 <template v-if="isDuplicate && original">
-                    <strong>{{ original.reference_no }}</strong> ({{ original.facts.Advertiser }}) listed this unit first — it stays on the website.
+                    <strong>{{ original.reference_no }}</strong> ({{ original.facts.Advertiser }}) listed this unit first — {{ original.live ? 'it stays on the website' : `it isn't on the website right now (${original.website})` }}.
                     {{ waiting.map((l) => `${l.reference_no} (${l.facts.Advertiser})`).join(', ') }} listed the same unit later, so {{ waiting.length === 1 ? 'it is' : 'they are' }} off the website until you decide.
                 </template>
                 <template v-else-if="waiting[0]?.held">This listing is off the website until you decide. Check what was flagged below.</template>
+                <template v-else-if="waiting[0] && !waiting[0].live">This listing is <strong>not on the website</strong> right now ({{ waiting[0].website }}) — this flag isn't what keeps it off. Check what was flagged below.</template>
                 <template v-else>This listing <strong>stays on the website</strong> while you check what was flagged below — Reject takes it down.</template>
-                <div class="mt-1"><strong>Approve</strong> — it goes on the website{{ isDuplicate ? ' (both agencies can advertise the unit, each with its own permit)' : '' }}.
-                    <strong>Reject</strong> — it stays off the website; the agency sees your reason, and once they fix it and save, it comes back here.</div>
+                <div class="mt-1"><strong>Approve</strong> — {{ approveHint }}{{ isDuplicate ? ' (both agencies can advertise the unit, each with its own permit)' : '' }}.
+                    <strong>Reject</strong> — it {{ waiting[0]?.live ? 'goes' : 'stays' }} off the website; the agency sees your reason, and once they fix it and save, it comes back here.</div>
             </div>
         </div>
 
@@ -113,7 +114,7 @@
                                 <RouterLink :to="{ name: l.segment === 'commercial' ? 'commercial.show' : 'properties.show', params: { id: l.id } }" target="_blank" class="la-title" :title="l.title">{{ l.title }}</RouterLink>
                                 <div class="la-sub">{{ l.reference_no }} · {{ l.photo_count }} {{ plural('photo', l.photo_count) }}</div>
                                 <div class="d-flex flex-wrap gap-1 mt-2">
-                                    <span v-if="l.original && isOpen" class="la-chip la-chip--ok"><i class="fas fa-flag"></i>Listed first · stays live</span>
+                                    <span v-if="l.original && isOpen" class="la-chip la-chip--ok"><i class="fas fa-flag"></i>Listed first{{ l.live ? ' · stays live' : '' }}</span>
                                     <span v-if="l.waiting" class="la-chip la-chip--warn"><i class="fas fa-hourglass-half"></i>Waiting for your decision</span>
                                     <span v-if="l.outcome" class="la-chip" :class="l.outcome === 'approved' ? 'la-chip--ok' : 'la-chip--bad'">{{ l.outcome === 'approved' ? 'Approved' : 'Rejected' }}</span>
                                     <span class="la-chip" :class="l.live ? 'la-chip--ok' : ''">{{ l.website }}</span>
@@ -178,7 +179,7 @@
                                     <div v-if="l.note" class="small" style="white-space: pre-line;">{{ l.note }}</div>
                                 </template>
                                 <template v-else-if="l.original && isOpen">
-                                    <div class="la-sub mb-2">Already on the website — nothing to decide. Reject it only if this listing is the wrong one.</div>
+                                    <div class="la-sub mb-2">{{ l.live ? 'Already on the website' : 'Listed first' }} — nothing to decide. Reject it only if this listing is the wrong one.</div>
                                     <button type="button" class="btn btn-sm btn-outline-danger w-100" :disabled="busy" @click="openAction('reject', l)"><i class="fas fa-ban me-1"></i>Reject</button>
                                 </template>
                                 <span v-else class="la-sub">—</span>
@@ -192,12 +193,13 @@
         <CrmModal :open="action.open" :title="action.kind === 'approve' ? `Approve ${action.listing?.reference_no}` : `Reject ${action.listing?.reference_no}`" @close="action.open = false">
             <p class="small la-sub">
                 <template v-if="action.kind === 'approve'">
-                    It goes on the website{{ isDuplicate ? ', next to the other agency\'s listing of this unit' : '' }}. The agency gets a notification.
-                    <strong v-if="action.listing && !action.listing.permit.approved" class="d-block mt-2 text-warning-emphasis">
-                        Its permit isn't approved yet ({{ action.listing.permit.label }}) — it goes live only after it's approved on Listing Permits too.
+                    <template v-if="action.listing?.held">It can be on the website{{ isDuplicate ? ', next to the other agency\'s listing of this unit' : '' }}. The agency gets a notification.</template>
+                    <template v-else>{{ action.listing?.live ? 'It stays on the website' : `It stays off the website (${action.listing?.website}) — approving only clears this flag` }}.</template>
+                    <strong v-if="action.listing && !permitOk(action.listing)" class="d-block mt-2 text-warning-emphasis">
+                        {{ action.listing.permit.expired ? 'Its permit has expired' : `Its permit isn't approved yet (${action.listing.permit.label})` }} — it can be live only with a permit approved on Listing Permits.
                     </strong>
                 </template>
-                <template v-else>It {{ action.listing?.held ? 'stays' : 'goes' }} off the website. The agency sees this reason; once they fix the listing and click Update, it comes back here for another check.</template>
+                <template v-else>It {{ action.listing?.live ? 'goes' : 'stays' }} off the website. The agency sees this reason; once they fix the listing and click Update, it comes back here for another check.</template>
             </p>
             <label class="form-label small fw-semibold">{{ action.kind === 'reject' ? 'Reason (sent to the agency)' : 'Note (optional, for the record)' }}</label>
             <textarea v-model="action.note" class="form-control form-control-sm" rows="3" maxlength="1000" :placeholder="action.kind === 'reject' ? 'e.g. The price doesn\'t match the DLD permit, or you have no authority from the owner.' : ''"></textarea>
@@ -238,6 +240,16 @@ const isDuplicate = computed(() => c.value.type === 'duplicate');
 const waiting = computed(() => c.value.listings.filter((l) => l.waiting));
 const original = computed(() => c.value.listings.find((l) => l.original));
 const factLabels = computed(() => Object.keys(c.value.listings[0]?.facts ?? {}));
+const permitOk = (l) => l.permit.approved && !l.permit.expired;
+/** What Approve does to the listings waiting: it lifts a hold, but never puts a listing with no valid permit on the website. */
+const approveHint = computed(() => {
+    const effects = new Set(waiting.value.map((l) => {
+        if (l.live) return 'it stays on the website';
+        if (!permitOk(l)) return 'the flag is cleared, but it goes on the website only with a valid permit approved on Listing Permits';
+        return l.held ? 'it can be on the website' : 'the flag is cleared; it stays off the website';
+    }));
+    return effects.size > 1 ? 'it can be on the website once it has a valid permit approved on Listing Permits' : [...effects][0];
+});
 /** The compared listings by price / sq.ft with this listing slotted in and a median divider. */
 const comparableRows = computed(() => {
     const check = c.value.price_check;

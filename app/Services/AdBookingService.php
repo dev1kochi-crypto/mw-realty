@@ -384,12 +384,15 @@ class AdBookingService
             ->map(fn ($hour, $h) => ['hour' => (int) $h, 'impressions' => $hour->sum('impressions'), 'clicks' => $hour->sum('clicks')])
             ->sortByDesc('impressions')->take(5)->values()->all();
 
+        $updatedAt = AdStat::where('ad_id', $ad->id)->max('updated_at');
+
         return [
             'totals' => $this->kpis($rows->sum('impressions'), $rows->sum('clicks')),
             'hourly' => $hourly,
             'daily' => $daily,
             'top_hours' => $hoursOfDay,
-            'updated_at' => AdStat::where('ad_id', $ad->id)->max('updated_at'),
+            // Stored in UTC: send the offset too, or browsers read it as their own local time.
+            'updated_at' => $updatedAt ? Carbon::parse($updatedAt)->toIso8601String() : null,
         ];
     }
 

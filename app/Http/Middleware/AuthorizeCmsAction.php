@@ -21,6 +21,12 @@ class AuthorizeCmsAction
             // Assigning permissions is itself a privileged security operation.
             abort_unless($user->hasRole('superadmin'), 403);
         }
+        if ($module === 'spam-enquiries') {
+            // Spam settings: Super Admin only, to see and to save (there is no permission to give others).
+            abort_unless($user->hasRole('superadmin'), 403);
+
+            return $next($request);
+        }
         $module = [
             'admins' => 'users',
             'newsletter-signups' => 'newsletter',
@@ -35,6 +41,10 @@ class AuthorizeCmsAction
             'bulk-action' => $request->input('action') === 'delete' ? 'delete' : 'edit',
             default => null,
         };
+        // These two only have .view and .edit permissions: adding and deleting are part of .edit.
+        if ($ability && in_array($module, ['url-redirects', 'url-miss-logs'], true)) {
+            $ability = 'edit';
+        }
         if ($ability && $module !== 'portal-accounts') {
             abort_unless($user->can($module.'.'.$ability), 403);
         }

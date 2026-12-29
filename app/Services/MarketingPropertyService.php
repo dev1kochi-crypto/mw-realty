@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\MarketingProperty;
 use App\Models\PortalUser;
 use App\Models\Property;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -21,7 +22,10 @@ class MarketingPropertyService
     public const HOME_LIMIT = 12;
     private const PAGE_SIZE = 20;
 
-    /** Agencies + agents to pick from — searched and paged on the server. */
+    /**
+     * Agencies + agents to pick from — searched and paged on the server. `listings` = what
+     * propertiesOf() shows when only that account is chosen.
+     */
     public function accounts(string $search, int $page): array
     {
         $paginator = PortalUser::query()
@@ -30,10 +34,11 @@ class MarketingPropertyService
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('company_name', 'like', "%{$search}%")
                 ->orWhere('email', 'like', "%{$search}%")))
-            ->withCount(['properties as listings_count' => fn ($q) => $q->where('status', true)])
+            ->select(['id', 'name', 'company_name', 'type', 'company_id'])
+            ->addSelect(['listings_count' => $this->activeListingsOf([DB::raw('portal_users.id')])->selectRaw('count(*)')])
             ->orderByRaw("type = 'company' desc")
             ->orderBy('company_name')->orderBy('name')
-            ->paginate(self::PAGE_SIZE, ['id', 'name', 'company_name', 'type', 'company_id'], 'page', $page);
+            ->paginate(self::PAGE_SIZE, ['*'], 'page', $page);
 
         return [
             'data' => collect($paginator->items())->map(fn (PortalUser $u) => [
@@ -47,14 +52,20 @@ class MarketingPropertyService
     }
 
     /**
-     * Active listings of the chosen accounts — an agency's own listings, an agent's own listings
-     * and the ones they're the listing agent on — with whether each is already on the list.
+     * Active listings of these accounts: an agency's own listings, an agent's own listings and the
+     * ones they're the listing agent on (one that is both counts once).
      */
+    private function activeListingsOf(array $accountIds): Builder
+    {
+        return Property::query()
+            ->where('properties.status', true)
+            ->where(fn ($q) => $q->whereIn('properties.portal_user_id', $accountIds)->orWhereIn('properties.agent_id', $accountIds));
+    }
+
+    /** Active listings of the chosen accounts (activeListingsOf), with whether each is already on the list. */
     public function propertiesOf(array $accountIds, string $search, int $page, string $lang): array
     {
-        $paginator = Property::query()
-            ->where('status', true)
-            ->where(fn ($q) => $q->whereIn('portal_user_id', $accountIds)->orWhereIn('agent_id', $accountIds))
+        $paginator = $this->activeListingsOf($accountIds)
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
                 ->where('reference_no', 'like', "%{$search}%")
                 ->orWhere('translations', 'like', "%{$search}%")))

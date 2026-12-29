@@ -87,7 +87,8 @@ class FacebookController extends Controller
             'is_agency_agent' => (bool) $this->owner()?->isAgencyAgent(),
             'configured' => $this->facebook->configured(),
             'search' => $search,
-            'connected_count' => $isAdmin ? $connections->total() : $connections->count(),
+            // Every connected Page, whatever the search shows.
+            'connected_count' => $isAdmin ? FacebookPageConnection::count() : $connections->count(),
             'connections' => $rows->map(fn (FacebookPageConnection $c) => $this->connectionJson($c))->values(),
             'meta' => $isAdmin ? ['current_page' => $connections->currentPage(), 'last_page' => $connections->lastPage(), 'total' => $connections->total(), 'from' => $connections->firstItem(), 'to' => $connections->lastItem()] : null,
             'pending_pages' => collect($pending)->map(function (array $page) use ($existing, $isAdmin) {

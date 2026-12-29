@@ -108,8 +108,8 @@ class PropertyPageService
                     ? [...\App\Support\PaymentPlan::schedule($plan, (float) $property->price), 'handover' => $details?->handover_date]
                     : null,
                 'tours' => array_filter([
-                    'video' => $this->videoEmbed($details?->video_tour_url),
-                    'virtual_url' => $details?->virtual_tour_url,
+                    'video' => $this->videoEmbed($this->publicUrl($details?->video_tour_url)),
+                    'virtual_url' => $this->publicUrl($details?->virtual_tour_url),
                 ]) ?: null,
                 'floor_plans' => $property->floorPlans->map(fn ($plan) => [
                     'label' => $plan->label,
@@ -199,6 +199,37 @@ class PropertyPageService
             'immediate' => empty($property->available_dates),
             'dates' => $dates,
         ];
+    }
+
+    /**
+     * A tour link visitors can really open. One saved with a local address (http://localhost/…, a
+     * private IP) points at the visitor's own machine: when it names a file this site has, that file's
+     * path is used instead, otherwise the tour is left out.
+     */
+    private function publicUrl(?string $url): ?string
+    {
+        $host = strtolower(trim((string) parse_url((string) $url, PHP_URL_HOST), '[]'));
+        $local = $host === 'localhost' || str_ends_with($host, '.localhost')
+            || (filter_var($host, FILTER_VALIDATE_IP) && !filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE));
+        if (!$local) {
+            return $url ?: null;
+        }
+        $path = (string) parse_url($url, PHP_URL_PATH);
+
+        // One leading slash: "//storage/…" would be read as another website.
+        return self::isPublicFile(rawurldecode($path)) ? '/' . ltrim($path, '/') : null;
+    }
+
+    /** Whether the decoded path names a file really inside public/ (or the uploads folder linked there as public/storage). */
+    private static function isPublicFile(string $path): bool
+    {
+        if ($path === '' || preg_match('~\.\.|\\\\|\0~', $path)) {
+            return false;
+        }
+        $file = realpath(public_path($path));
+
+        return $file && is_file($file) && collect([public_path(), public_path('storage')])
+            ->contains(fn ($folder) => ($root = realpath($folder)) && str_starts_with($file, $root . DIRECTORY_SEPARATOR));
     }
 
     /**

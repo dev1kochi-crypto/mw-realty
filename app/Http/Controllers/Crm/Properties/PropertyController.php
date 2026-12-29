@@ -18,6 +18,7 @@ use App\Services\Properties\ListingFormData;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -37,6 +38,9 @@ class PropertyController extends Controller
 
     /** Listings per page on the card grid — a multiple of the 4-column row so pages end on a full row. */
     public const PER_PAGE = 16;
+
+    /** The form's part of the `metadata` column (PropertyRequest validates them). */
+    private const SEO_FIELDS = ['meta_title', 'meta_description', 'meta_keywords', 'canonical_url', 'og_title', 'og_description', 'other_meta_tags', 'og_image'];
 
     /** Permit text / date inputs (Core details; the QR file is saved by ListingComplianceService::storeUploads()). */
     private const COMPLIANCE_INPUTS = ['permit_number', 'permit_expires_at', 'permit_verification_url'];
@@ -98,7 +102,7 @@ class PropertyController extends Controller
     private function filteredListings(string $segment, string $search, array $filters)
     {
         return $this->orderedListings($segment)
-            ->when($search !== '', fn ($q) => $q->portalSearch($search, $this->isAdmin()))
+            ->when($search !== '', fn ($q) => $this->isAdmin() ? $q->portalSearchWithNames($search) : $q->portalSearch($search))
             ->when($filters['agent'] === 'none', fn ($q) => $q->whereNull('properties.agent_id'))
             ->when(is_int($filters['agent']), fn ($q) => $q->where('properties.agent_id', $filters['agent']))
             ->when($filters['listing'], fn ($q, $type) => $q->where('properties.listing_type', $type))
@@ -456,6 +460,8 @@ class PropertyController extends Controller
                 $property->review_hold => ['warning', 'fa-magnifying-glass', 'Not on the website yet: this unit is already listed by another agency, or a detail (price, permit) needs checking. MW Realty is reviewing it — you\'ll get a notification.'],
                 $property->awaitingImportReview() => ['info', 'fa-user-shield', 'Imported from Property Finder — MW Realty is reviewing it. After approval, validate the permit in Core details to put it on the website.'],
                 $property->awaitingApproval() => ['info', 'fa-user-shield', 'Not on the website yet: waiting for MW Realty to approve this listing. It goes live as soon as it is approved — you\'ll be told by email.'],
+                $property->compliance_status === Property::COMPLIANCE_EXPIRED && $property->needsOldPermitReview() && !\App\Support\PermitRules::requiresPermit($property->permit_type)
+                    => ['danger', 'fa-ban', 'An old permit date took this listing offline, though it needs no permit. Check its details and click Update. ' . $this->afterNoPermitUpdate($property)],
                 default => match ($property->compliance_status) {
                     Property::COMPLIANCE_CHANGES_REQUESTED => ['danger', 'fa-rotate-left', 'MW Realty took this listing down. Check the permit details, validate the permit again in Core details, then click Update.'],
                     Property::COMPLIANCE_EXPIRED => ['danger', 'fa-ban', 'The permit expired, so the listing is offline. Enter the renewed permit in Core details, validate it and click Update.'],
@@ -533,7 +539,7 @@ class PropertyController extends Controller
         // Title + reference no — the same title from two agencies never clashes.
         $data['slug'] = Property::makeSlug($request->input('slug') ?: $title, $data['reference_no']);
 
-        $metadata = $request->input('metadata', []);
+        $metadata = Arr::only((array) $request->input('metadata', []), self::SEO_FIELDS);
         if ($request->hasFile('metadata_og_image')) {
             $metadata['og_image'] = app(\App\Services\ManagedFiles::class)->store($request->file('metadata_og_image'), 'properties/metadata');
         }
@@ -599,7 +605,8 @@ class PropertyController extends Controller
      */
     public function update(PropertyRequest $request, $id)
     {
-        $property = $this->findAccessible($id);
+        // Locked first: a save that waited for another one must see its approval mark (metadata) and permit state.
+        $property = $this->findAccessible($id, lock: true);
         $previousAgentId = $property->agent_id;
         $compliance = app(ListingComplianceService::class);
         $complianceBefore = $compliance->snapshot($property);
@@ -633,7 +640,7 @@ class PropertyController extends Controller
             $data['slug'] = Property::makeSlug($request->input('slug'), $property->reference_no);
         }
 
-        $metadata = $request->input('metadata', []);
+        $metadata = Arr::only((array) $request->input('metadata', []), self::SEO_FIELDS);
         $existingMetadata = $property->metadata ?? [];
         if ($request->hasFile('metadata_og_image')) {
             if (!empty($existingMetadata['og_image'])) {
@@ -643,7 +650,8 @@ class PropertyController extends Controller
         } else {
             $metadata['og_image'] = $existingMetadata['og_image'] ?? null;
         }
-        $data['metadata'] = $metadata;
+        // Only the SEO fields are the form's. The column also keeps Listing Review and import notes, which a save must not erase.
+        $data['metadata'] = $metadata + Arr::except($existingMetadata, self::SEO_FIELDS);
         $data += $this->editorStamp();
 
         $property->update($data);
@@ -825,7 +833,7 @@ class PropertyController extends Controller
      */
     public function toggleStatus($id)
     {
-        $property = $this->findOwned($id);
+        $property = $this->findOwned($id, lock: true);
         abort_unless($this->isAdmin() || $this->viewer()->isApproved(), 403);
         if ($property->isSold()) {
             return response()->json(['message' => 'This listing is marked ' . $property->sold_type . '. Revert it to available first (Sold Listings).'], 422);
@@ -836,6 +844,10 @@ class PropertyController extends Controller
                 : 'This listing is being reviewed by MW Realty — it goes live once it is approved.'], 422);
         }
         if (!$property->status && !$property->canGoLive()) {
+            if ($next = $this->noPermitNextStep($property)) {
+                return response()->json(['message' => "This listing can't go live yet (" . strtolower($property->complianceLabel()) . "). {$next}"], 422);
+            }
+
             return response()->json(['message' => "This listing can't go live yet (" . strtolower($property->complianceLabel()) . ').' . ($property->awaitingApproval()
                 ? ' MW Realty has to approve it first.'
                 : ' Its advertising permit has to be verified first — open the listing and use Validate in Core details.')], 422);
@@ -844,6 +856,32 @@ class PropertyController extends Controller
         $property->save();
 
         return response()->json(['success' => true, 'status' => $property->status]);
+    }
+
+    /** What brings back a listing that needs no permit (there is nothing to Validate); null when it is only waiting for MW Realty. */
+    private function noPermitNextStep(Property $property): ?string
+    {
+        if (!in_array($property->permit_type, \App\Support\PermitRules::withoutPermit(), true) || $property->awaitingApproval() || $property->awaitingImportReview()) {
+            return null;
+        }
+        $then = $this->afterNoPermitUpdate($property);
+
+        return $property->compliance_status === Property::COMPLIANCE_CHANGES_REQUESTED
+            ? "MW Realty took it down — open the listing, correct its details and click Update. {$then}"
+            : "It needs no advertising permit — open the listing and click Update. {$then}";
+    }
+
+    /** What an Update does for a listing that needs no permit and is offline. */
+    private function afterNoPermitUpdate(Property $property): string
+    {
+        // Follows ListingComplianceService::afterSave — Super Admin's own save approves an MW Realty listing.
+        $needsApproval = \App\Support\PermitRules::needsApproval($property->permit_type);
+
+        return match (true) {
+            $this->isAdmin() => $needsApproval && $property->portal_user_id ? 'Then approve it on Listing Permits.' : 'Then switch it on.',
+            $needsApproval || $property->needsOldPermitReview() => 'It then goes to MW Realty for approval.',
+            default => 'Then switch it on.',
+        };
     }
 
     /* ----------------------------------------------------------------- saving helpers */
@@ -1156,6 +1194,8 @@ class PropertyController extends Controller
                 }
             }
         }
+
+        app(\App\Services\Walkthrough\WalkthroughService::class)->deleteFilesWithListing($property);
 
         // A paid plan's allowance is listings added this month — deleting doesn't give the slot back
         // (see PortalUser::usedPropertySlots). Credit-paid listings never used a plan slot.

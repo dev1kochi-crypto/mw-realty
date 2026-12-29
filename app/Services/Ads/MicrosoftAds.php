@@ -127,7 +127,7 @@ class MicrosoftAds
         }
         $res = AdConnection::http($c->token())->withHeaders($h)->send($method, $url, ['json' => $body]);
         $j = $res->json() ?? [];
-        $res->failed() && throw new AdsException(data_get($j, 'OperationErrors.0.Message') ?? data_get($j, 'BatchErrors.0.Message') ?? $j['Message'] ?? 'Microsoft Advertising answered HTTP '.$res->status().'.');
+        $res->failed() && throw new AdsException(data_get($j, 'OperationErrors.0.Message') ?? data_get($j, 'BatchErrors.0.Message') ?? $j['Message'] ?? 'Microsoft Advertising answered HTTP '.$res->status().'.', $res->status());
         if ($e = collect($j['PartialErrors'] ?? [])->filter()->first()) {
             throw new AdsException($e['Message'] ?? $e['ErrorCode'] ?? 'Microsoft Advertising refused the change.');
         }
@@ -765,11 +765,13 @@ class MicrosoftAds
     public static function createCampaign(AdConnection $c, array $d): string
     {
         $acc = (int) $c->external_account_id;
-        $j = self::call($c, 'POST', self::CAMPAIGN.'/Campaigns', ['AccountId' => $acc, 'Campaigns' => [array_filter([
+        $zone = self::account($c)['time_zone'];   // looked up first (with a fresh token), so only the create itself can leave it unclear whether a campaign exists
+        $c->token();
+        $j = AdsException::creating(fn () => self::call($c, 'POST', self::CAMPAIGN.'/Campaigns', ['AccountId' => $acc, 'Campaigns' => [array_filter([
             'Name' => $d['name'], 'CampaignType' => 'Search', 'Status' => 'Paused', 'BudgetType' => 'DailyBudgetStandard', 'DailyBudget' => round($d['budget'], 2),
-            'TimeZone' => self::account($c)['time_zone'], 'Languages' => ['All'],
+            'TimeZone' => $zone, 'Languages' => ['All'],
             'BiddingScheme' => ['Type' => $d['goal'] === 'leads' ? 'MaxConversions' : 'MaxClicks'],
-        ])]]);
+        ])]]), 'Microsoft did not answer, so the campaign may already have been created (paused). Check Microsoft Advertising before you publish it again.');
         $id = (string) ($j['CampaignIds'][0] ?? '');
         if ($id === '' || empty($d['headlines'])) {
             return $id;
@@ -784,8 +786,9 @@ class MicrosoftAds
             self::call($c, 'POST', self::CAMPAIGN.'/Ads', ['AdGroupId' => (int) $group, 'Ads' => [[
                 'Type' => 'ResponsiveSearch', 'FinalUrls' => [$d['website']], 'Headlines' => array_map($asset, $d['headlines']), 'Descriptions' => array_map($asset, $d['descriptions']), 'Status' => 'Active',
             ]]]);
-        } catch (AdsException $e) {
-            throw new AdsException('The campaign was created (paused), but its ad group, keywords or ad could not be added: '.$e->getMessage().' Finish it in Microsoft Advertising.');
+        } catch (AdsException|\Illuminate\Http\Client\ConnectionException $e) {
+            $why = AdsException::unanswered($e) ? 'Microsoft did not answer, so the last step may have gone through. Check it before you publish again.' : $e->getMessage();
+            throw new AdsException('The campaign was created (paused), but its ad group, keywords or ad could not be added: '.$why.' Finish it in Microsoft Advertising.');
         }
 
         return $id;

@@ -147,6 +147,7 @@ function toggle(state) {
     if (state) nextTick(() => { field.value?.focus(); scrollDown(); });
 }
 function reset() {
+    stopVoice();
     messages.value = [];
     draft.value = '';
 }
@@ -225,23 +226,34 @@ function format(text) {
 const recorder = useVoiceRecorder();
 const voiceSupported = recorder.supported;
 const listening = ref(false);
+let voiceTurn = 0; // goes up on every start and stopVoice(), so a question said before closing is never sent
 async function toggleVoice() {
     if (listening.value) { recorder.stop(); return; }
+    const mine = ++voiceTurn;
     listening.value = true;
     try {
         const { blob, error } = await recorder.record();
+        if (mine !== voiceTurn) return;
         if (error || !blob) {
             if (error === 'not-allowed') messages.value.push({ role: 'model', text: 'Please allow the microphone in your browser to talk to me.' });
             return;
         }
         const text = await recorder.transcribe(blob, 'en', (url, form) => http.post(window.location.origin + url, form));
-        if (text) send(text);
+        if (text && mine === voiceTurn) send(text);
     } catch {
-        messages.value.push({ role: 'model', text: "I couldn't hear that — please try again or type your question." });
+        if (mine === voiceTurn) messages.value.push({ role: 'model', text: "I couldn't hear that — please try again or type your question." });
     } finally {
-        listening.value = false;
+        if (mine === voiceTurn) listening.value = false;
     }
 }
+/** Closing the panel or starting a new chat: the mic goes off and what was said is dropped. */
+function stopVoice() {
+    voiceTurn++;
+    recorder.abort();
+    listening.value = false;
+}
+watch(open, (isOpen) => { if (!isOpen) stopVoice(); });
+onBeforeUnmount(stopVoice);
 </script>
 
 <style scoped>

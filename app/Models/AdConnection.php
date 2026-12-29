@@ -85,11 +85,25 @@ class AdConnection extends Model
         }
     }
 
-    /** An HTTP client for platform calls: retried twice with back-off when the platform is busy (429) or briefly down (5xx). Callers still ->throw(). */
+    /** POST calls that only read (searches and reports), so repeating them is harmless. */
+    private const READ_POSTS = '~(:search|:suggest|:generateKeywordIdeas|/Query\w*|/Retrieve|/GenerateReport/(Submit|Poll))$~';
+
+    /**
+     * An HTTP client for platform calls, retried twice with back-off: any call when the platform is busy (429, nothing was done), but only
+     * reads when it is briefly down (5xx). A create or copy may have gone through before the 5xx, and repeating it would make a second one.
+     * Callers still ->throw().
+     */
     public static function http(?string $token = null): \Illuminate\Http\Client\PendingRequest
     {
         $h = \Illuminate\Support\Facades\Http::acceptJson()->timeout(40)
-            ->retry(3, fn (int $attempt) => $attempt * 1000, fn ($e) => $e instanceof \Illuminate\Http\Client\RequestException && in_array($e->response->status(), [429, 500, 502, 503, 504], true), throw: false);
+            ->retry(3, fn (int $attempt) => $attempt * 1000, function ($e, $request, ?string $method = null) {
+                if (! $e instanceof \Illuminate\Http\Client\RequestException) {
+                    return false;
+                }
+                $read = strtoupper((string) $method) === 'GET' || preg_match(self::READ_POSTS, (string) $e->response->effectiveUri()?->getPath());
+
+                return $e->response->status() === 429 || ($read && in_array($e->response->status(), [500, 502, 503, 504], true));
+            }, throw: false);
 
         return $token ? $h->withToken($token) : $h;
     }

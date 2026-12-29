@@ -491,7 +491,9 @@ async function destroy(p) {
         tone: 'danger',
     });
     if (!ok) return;
-    http.delete(`/properties/${p.id}`).finally(() => load());
+    http.delete(`/properties/${p.id}`)
+        .catch((e) => toastError(errorMessage(e, 'Could not delete this listing. Please try again.')))
+        .finally(() => load());
 }
 
 function openFeature(p) {

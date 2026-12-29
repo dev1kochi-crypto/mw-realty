@@ -962,6 +962,7 @@ class PortalUserController extends Controller
             foreach ($property->images as $image) {
                 app(\App\Services\ManagedFiles::class)->delete($image->image);
             }
+            app(\App\Services\Walkthrough\WalkthroughService::class)->deleteFilesWithListing($property);
             $property->delete();
         }
 

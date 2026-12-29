@@ -196,6 +196,30 @@ watch([isOpen, embedded], syncPush);
 // --- Header tools: chat language, light / dark, delete the conversation.
 const langOpen = ref(false);
 const langEl = ref(null);
+const langMenuEl = ref(null);
+/** Keeps the language menu inside the visible panel (short or narrow screens): less height, and moved in where it would stick out. */
+function fitLangMenu() {
+    const menu = langMenuEl.value;
+    if (!menu) return;
+    menu.style.cssText = '';
+    const gap = 6;
+    const panel = menu.closest('.noor__surface').getBoundingClientRect();
+    const box = langEl.value.getBoundingClientRect();
+    const bottom = Math.min(panel.bottom, window.innerHeight) - gap;
+    let top = box.bottom + 8;
+    // Hardly any room under the button: it opens over the header instead, so a few languages always show.
+    if (bottom - top < 130) {
+        top = Math.max(panel.top + gap, bottom - 130);
+        menu.style.top = `${top - box.top}px`;
+    }
+    if (menu.offsetHeight > bottom - top) menu.style.maxHeight = `${bottom - top}px`;
+    const outside = panel.left - (box.right - menu.offsetWidth);
+    if (outside > 0) menu.style.right = `${-(outside + gap)}px`;
+}
+watch(langOpen, (open) => {
+    if (open) nextTick(fitLangMenu);
+    window[open ? 'addEventListener' : 'removeEventListener']('resize', fitLangMenu);
+});
 function pickLanguage(code) {
     chooseLanguage(code);
     langOpen.value = false;
@@ -373,6 +397,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
     walkerAlive = false;
     window.removeEventListener('resize', onWalkerResize);
+    window.removeEventListener('resize', fitLangMenu);
     window.clearInterval(typing);
     document.removeEventListener('keydown', onKey);
     document.removeEventListener('click', onDocClick);
@@ -448,7 +473,7 @@ onBeforeUnmount(() => {
                         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#fff" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z" /></svg>
                         <span class="noor__lang-code">{{ (currentLanguage?.code || 'en').toUpperCase() }}</span>
                     </button>
-                    <div v-if="langOpen" class="noor__lang-menu">
+                    <div v-if="langOpen" ref="langMenuEl" class="noor__lang-menu">
                         <p class="noor__lang-title">{{ t('chat_widget.language.title', 'Chat language') }}</p>
                         <ul role="listbox" :aria-label="t('chat_widget.language.title', 'Chat language')">
                             <li v-for="l in languages" :key="l.code" role="option" :aria-selected="l.code === currentLanguage?.code ? 'true' : 'false'">

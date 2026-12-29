@@ -42,6 +42,8 @@ class AdsController extends Controller
     private const STATE_CACHE = 'ad_manager.state.';
     private const PENDING_CACHE = 'ad_manager.pending.';
     private const PENDING_MINUTES = 30;
+    /** Held by the browser that started a sign-in (+ signInId), so only that browser can finish it. */
+    private const STATE_COOKIE = 'ads_sign_in_';
 
     /**
      * Catalog
@@ -111,6 +113,13 @@ class AdsController extends Controller
             ->selectRaw('ad_connection_id, count(*) as n')->groupBy('ad_connection_id')->pluck('n', 'ad_connection_id');
         $leadsNow = $leadCount($p);
         $leadsBefore = $leadCount($p->previous());
+        // What the period's ad leads turned into: leads now in a won stage (a closed stage that is not a lost one, LeadStage::isWon).
+        // Per account the CRM lead ids, because one person's enquiries from several ads are one lead (one deal).
+        $wonLeads = fn (Period $x) => AdLead::where('is_test', false)->whereBetween('submitted_at', $range($x))->whereNotNull('lead_id')
+            ->with('lead:id,stage_id', 'lead.stage:id,name,is_closed')->get(['id', 'ad_connection_id', 'lead_id'])->groupBy('ad_connection_id')
+            ->map(fn ($g) => $g->filter(fn ($al) => $al->lead?->stage?->isWon())->pluck('lead_id')->unique()->values()->all());
+        $wonNow = $wonLeads($p);
+        $wonBefore = $wonLeads($p->previous());
 
         // One display currency (default AED): every account's money figures are converted with the rates kept in
         // General Settings › Currencies (units per 1 AED). An account whose currency has no rate keeps its own.
@@ -128,7 +137,7 @@ class AdsController extends Controller
             return $row;
         };
 
-        $accounts = $ready->map(function (AdConnection $c) use ($p, $leadsNow, $leadsBefore, $rates, $show, $convert) {
+        $accounts = $ready->map(function (AdConnection $c) use ($p, $leadsNow, $leadsBefore, $wonNow, $wonBefore, $rates, $show, $convert) {
             $error = null;
             $o = self::attempt(fn () => AccountData::overview($c, $p), $error);
             $prev = $o ? self::attempt(fn () => AccountData::overview($c, $p->previous()), $e) : null;
@@ -142,8 +151,8 @@ class AdsController extends Controller
                 'c' => $c, 'cur' => $cur, 'error' => $error,
                 'series' => array_map(fn ($day) => $convert($day, $f), $o['series'] ?? []),
                 'campaigns' => array_map(fn ($x) => $convert($x, $f) + ['cur' => $cur], $campaigns),
-                'totals' => $o ? $convert($o['totals'], $f) + ['ad_leads' => (int) ($leadsNow[$c->id] ?? 0)] : null,
-                'previous' => $prev ? $convert($prev['totals'], $f) + ['ad_leads' => (int) ($leadsBefore[$c->id] ?? 0)] : null,
+                'totals' => $o ? self::leadRatios($convert($o['totals'], $f) + ['ad_leads' => (int) ($leadsNow[$c->id] ?? 0), 'won' => count($wonNow[$c->id] ?? [])]) : null,
+                'previous' => $prev ? self::leadRatios($convert($prev['totals'], $f) + ['ad_leads' => (int) ($leadsBefore[$c->id] ?? 0), 'won' => count($wonBefore[$c->id] ?? [])]) : null,
             ];
         })->values();
 
@@ -152,19 +161,21 @@ class AdsController extends Controller
         $currency = $currencies->count() === 1 ? ($currencies[0] ?: null) : null;
         $mixed = $currencies->count() > 1;
 
-        $sum = function ($list, string $key) {
+        $sum = function ($list, string $key) use ($wonNow, $wonBefore) {
             $rows = $list->pluck($key)->filter();
             if ($rows->isEmpty()) {
                 return null;
             }
             $t = Metrics::total($rows->all());
             $t['ad_leads'] = $rows->sum(fn ($x) => $x['ad_leads'] ?? 0);
+            $won = $key === 'previous' ? $wonBefore : $wonNow;
+            $t['won'] = $list->filter(fn ($a) => $a[$key])->flatMap(fn ($a) => $won[$a['c']->id] ?? [])->unique()->count();
             $t['spend'] = $list->filter(fn ($a) => $a[$key])->groupBy(fn ($a) => $a['cur'] ?: '')->map(fn ($g) => $g->sum(fn ($a) => (float) ($a[$key]['cost'] ?? 0)))->all();
-            if (count($t['spend']) > 1) {
+            if (count($t['spend']) > 1) {   // money in several currencies cannot be added up
                 unset($t['cost'], $t['cpc'], $t['cpm'], $t['cost_per_conv']);
             }
 
-            return $t;
+            return self::leadRatios($t);
         };
 
         $platforms = collect(AdConnection::SHORT)->map(fn ($label, $prov) => [
@@ -199,6 +210,21 @@ class AdsController extends Controller
             'currency' => $currency, 'mixed' => $mixed, 'series' => $series, 'chartMetrics' => $chart, 'topCampaigns' => $topCampaigns,
             'fetchedAt' => AccountData::$fetchedAt,
         ]));
+    }
+
+    /**
+     * Cost per lead on a row of totals: spend / leads received in the CRM. Left out when it cannot be worked out
+     * (no spend figure, no leads), so the page shows no tile for it.
+     */
+    private static function leadRatios(array $t): array
+    {
+        unset($t['cpl']);
+        $cost = isset($t['cost']) && is_numeric($t['cost']) ? (float) $t['cost'] : null;
+        if ($cost !== null && ($t['ad_leads'] ?? 0) > 0) {
+            $t['cpl'] = $cost / $t['ad_leads'];
+        }
+
+        return $t;
     }
 
     /**
@@ -241,25 +267,31 @@ class AdsController extends Controller
         if ($provider === 'microsoft') {   // Microsoft Advertising users log in with a Microsoft account or with Google
             $via = in_array($r->query('via'), ['google', 'microsoft'], true) ? $r->query('via')
                 : ($target ? (AdConnection::find($target)->meta['ms_idp'] ?? 'microsoft') : null);
-            $via ??= MicrosoftAds::googleSignIn() && !MicrosoftAds::microsoftSignIn() ? 'google' : (MicrosoftAds::microsoftSignIn() && !MicrosoftAds::googleSignIn() ? 'microsoft' : null);
-            if (!$via) {
-                return response()->json(['choose_via' => true]);
+            // Never go to Google on our own: Microsoft Advertising is a Microsoft sign-in unless the user picks "Sign in with Google".
+            // (Before, a server with only the Google client set skipped the choice and opened Google's login for Microsoft Ads.)
+            $via ??= MicrosoftAds::microsoftSignIn() && !MicrosoftAds::googleSignIn() ? 'microsoft' : null;
+            if (!$via) {   // MsSignInDialog asks; its Microsoft option is greyed out when that sign-in is not set up on the server
+                return response()->json(['choose_via' => true, 'ms_sign_in' => ['microsoft' => MicrosoftAds::microsoftSignIn(), 'google' => MicrosoftAds::googleSignIn()]]);
             }
             if (!($via === 'google' ? MicrosoftAds::googleSignIn() : MicrosoftAds::microsoftSignIn())) {
                 return $this->fail('Sign in with ' . ucfirst($via) . ' is not set up on the server yet.');
             }
         }
         $state = Str::random(40);
-        Cache::put(self::STATE_CACHE . $state, ['provider' => $provider, 'target' => $target, 'owner' => $this->effectiveOwnerId(), 'user' => AccountLimits::user()?->id, 'actor' => $this->actorName(), 'via' => $via],
+        $browser = Str::random(40);
+        Cache::put(self::STATE_CACHE . $state, ['browser' => hash('sha256', $browser), 'provider' => $provider, 'target' => $target, 'owner' => $this->effectiveOwnerId(), 'user' => AccountLimits::user()?->id, 'actor' => $this->actorName(), 'via' => $via],
             now()->addMinutes(self::PENDING_MINUTES));
         // Microsoft: which login the sign-in uses (MicrosoftAds reads it from the session; the callback sets it again from the state).
         $provider === 'microsoft' && session(['ads_ms_idp' => $via]);
 
-        return response()->json(['url' => $svc::authUrl(route('ad-manager.callback', $provider), $state)]);
+        // `sign_in`: the tab that started it takes the result of this sign-in only (useAdsConnect).
+        return response()->json(['url' => $svc::authUrl(route('ad-manager.callback', $provider), $state), 'sign_in' => self::signInId($state)])
+            ->cookie(self::STATE_COOKIE . self::signInId($state), $browser, self::PENDING_MINUTES, null, null, null, true, false, 'lax');
     }
 
     /**
-     * Sign-in callback (public; the one-time state identifies who started it)
+     * Sign-in callback (public; the one-time state identifies who started it, and it must end in the browser
+     * that started it — otherwise a link sent to someone else would connect their ad account to the sender)
      *
      * @unauthenticated
      */
@@ -271,6 +303,9 @@ class AdsController extends Controller
         $back = fn (array $q = []) => $this->signInDone("ad-manager/platform/$provider" . ($q ? '?' . http_build_query($q) : ''));
         if (!$start || ($start['provider'] ?? null) !== $provider || !$r->code) {
             return $back(['error' => $r->error ? "$label sign-in was cancelled." : "$label sign-in failed. Try again."]);
+        }
+        if (!hash_equals((string) ($start['browser'] ?? ''), hash('sha256', (string) $r->cookie(self::STATE_COOKIE . self::signInId((string) $r->query('state')))))) {
+            return $back(['error' => "This $label sign-in was not started in this browser. Click Connect and sign in again here."]);
         }
         $owner = (int) $start['owner'];
         $target = $start['target'] ?: null;
@@ -329,6 +364,12 @@ class AdsController extends Controller
         return $this->signInDone("ad-manager/platform/$provider/choose?selection=$selection");
     }
 
+    /** A public id for a sign-in, from its secret state. */
+    private static function signInId(string $state): string
+    {
+        return substr(hash('sha256', $state), 0, 20);
+    }
+
     /**
      * End of a sign-in, which runs in its own window (Connect opens the platform in a popup): the page
      * hands the CRM path of the result to the Ads screen that opened it and closes; without a popup
@@ -338,7 +379,7 @@ class AdsController extends Controller
     {
         [$route, $query] = array_pad(explode('?', $path, 2), 2, '');
 
-        return response()->view('crm.ad-manager.sign-in-done', ['path' => $path, 'url' => route('crm.app', $route) . ($query !== '' ? "?$query" : '')]);
+        return response()->view('crm.ad-manager.sign-in-done', ['path' => $path, 'signIn' => self::signInId((string) request()->query('state')), 'url' => route('crm.app', $route) . ($query !== '' ? "?$query" : '')]);
     }
 
     /**

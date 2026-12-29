@@ -9,6 +9,7 @@ use App\Models\PropertyFinderImport;
 use App\Notifications\PropertyFinderNotification;
 use App\Services\ListingComplianceService;
 use App\Services\PropertyGallery;
+use App\Services\Walkthrough\WalkthroughService;
 use App\Support\PermitRules;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -72,6 +73,7 @@ class PropertyFinderReview
             }
             if ($property = $import->property) {
                 $this->gallery->deleteAll($property->image_path);
+                app(WalkthroughService::class)->deleteFilesWithListing($property);
                 $property->details()->delete();
                 $property->delete();
             }

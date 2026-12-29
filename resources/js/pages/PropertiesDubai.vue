@@ -9,6 +9,7 @@ import { useLanguages } from '../composables/useLanguages';
 import { useWishlist } from '../composables/useWishlist';
 import { useStaticText } from '../composables/useStaticText';
 import { useCurrency } from '../composables/useCurrency';
+import { currentListingQuery } from '../composables/usePageContext';
 import { useSearchFilters, filterParams, quickSelect, PAGE_CONTROLS } from '../composables/useSearchFilters';
 import EmptyState from '../components/EmptyState.vue';
 import CompareToggle from '../components/compare/CompareToggle.vue';
@@ -192,13 +193,7 @@ function applyFilters() {
 
 /** Loads filter state from the URL (first visit, Home search/shortcuts, ticker links, saved searches, Back/Forward). */
 function readQuery(rawQuery) {
-    const query = { ...rawQuery };
-    // Older links: category=sale|rent|off_plan meant purpose, completion= and min_area/max_area= were renamed.
-    if (['sale', 'rent'].includes(query.category)) { query.listing_type ??= query.category; delete query.category; }
-    if (query.category === 'off_plan') { query.completion_status ??= 'off_plan'; delete query.category; }
-    if (query.completion) { query.completion_status ??= query.completion; delete query.completion; }
-    if (query.min_area) { query.min_sqft ??= query.min_area; delete query.min_area; }
-    if (query.max_area) { query.max_sqft ??= query.max_area; delete query.max_area; }
+    const query = currentListingQuery(rawQuery);
 
     Object.keys(extraSelect).forEach((k) => delete extraSelect[k]);
     fields().forEach(([key, r]) => { r.value = query[key] ? String(query[key]) : ''; });
@@ -504,9 +499,11 @@ onMounted(() => {
 });
 // Links that land on this same page with a new ?query (header Buy/Rent, ticker "N Bedroom",
 // Back/Forward) don't remount it — pick those filters up. Our own URL clearing is ignored.
+const ownRoute = route.name;
 watch(() => route.query, (query) => {
     if (clearingUrl) { clearingUrl = false; return; }
-    if (!Object.keys(query).length || JSON.stringify(query) === JSON.stringify(currentQuery())) return;
+    // The next page's query while leaving isn't ours; an empty one here means every filter was dropped.
+    if (route.name !== ownRoute || JSON.stringify(query) === JSON.stringify(currentQuery())) return;
     readQuery(query);
     currentPage.value = 1;
     load();
@@ -518,7 +515,13 @@ watch(propertiesListing, () => {
     nextTick(() => window.MWRealty && window.MWRealty.refresh());
 });
 
+// The moving line slides by half its width, then starts again: each half repeats the links so it stays
+// wider than a 4K screen. 32 s per copy keeps the speed. Only the first copy is for keyboard and screen readers.
+const TICKER_LOOP_COPIES = 2;
 const bedroomLinks = [1, 2, 3, 4, 5, 6];
+// The label says "for sale in Dubai", so the link filters by both.
+const bedroomLink = (n) => ({ path: '/properties', query: { listing_type: 'sale', location: 'Dubai', bedrooms: n } });
+const offPlanLink = { path: '/properties', query: { completion_status: 'off_plan', location: 'Abu Dhabi' } };
 </script>
 
 <template>
@@ -741,24 +744,12 @@ const bedroomLinks = [1, 2, 3, 4, 5, 6];
 
         <section v-if="!mapView" class="mw-dubai-ticker" :aria-label="t('properties_listing.ticker.aria_label')">
             <div class="mw-dubai-ticker__viewport">
-                <div class="mw-dubai-ticker__track" data-ticker-track>
-                    <div class="mw-dubai-ticker__group">
+                <div class="mw-dubai-ticker__track" data-ticker-track :style="{ animationDuration: `${TICKER_LOOP_COPIES * 32}s` }">
+                    <div v-for="copy in TICKER_LOOP_COPIES * 2" :key="copy" class="mw-dubai-ticker__group" :aria-hidden="copy > 1 ? 'true' : null">
                         <span class="mw-dubai-ticker__label">{{ t('properties_listing.ticker.recommended_searches') }}</span>
-                        <router-link v-for="n in bedroomLinks" :key="'a-' + n" :to="{ path: '/properties', query: { bedrooms: n } }">{{ n }} {{ t('properties_listing.ticker.bedroom_link_suffix') }}</router-link>
+                        <router-link v-for="n in bedroomLinks" :key="n" :to="bedroomLink(n)" :tabindex="copy > 1 ? -1 : null">{{ n }} {{ t('properties_listing.ticker.bedroom_link_suffix') }}</router-link>
                         <span class="mw-dubai-ticker__label">{{ t('properties_listing.ticker.invest_off_plan') }}</span>
-                        <a href="#">1 {{ t('properties_listing.ticker.off_plan_link_suffix') }}</a>
-                        <a href="#">2 {{ t('properties_listing.ticker.off_plan_link_suffix') }}</a>
-                        <a href="#">3 {{ t('properties_listing.ticker.off_plan_link_suffix') }}</a>
-                        <a href="#">4 {{ t('properties_listing.ticker.off_plan_link_suffix') }}</a>
-                    </div>
-                    <div class="mw-dubai-ticker__group" aria-hidden="true">
-                        <span class="mw-dubai-ticker__label">{{ t('properties_listing.ticker.recommended_searches') }}</span>
-                        <router-link v-for="n in bedroomLinks" :key="'b-' + n" :to="{ path: '/properties', query: { bedrooms: n } }" tabindex="-1">{{ n }} {{ t('properties_listing.ticker.bedroom_link_suffix') }}</router-link>
-                        <span class="mw-dubai-ticker__label">{{ t('properties_listing.ticker.invest_off_plan') }}</span>
-                        <a href="#" tabindex="-1">1 {{ t('properties_listing.ticker.off_plan_link_suffix') }}</a>
-                        <a href="#" tabindex="-1">2 {{ t('properties_listing.ticker.off_plan_link_suffix') }}</a>
-                        <a href="#" tabindex="-1">3 {{ t('properties_listing.ticker.off_plan_link_suffix') }}</a>
-                        <a href="#" tabindex="-1">4 {{ t('properties_listing.ticker.off_plan_link_suffix') }}</a>
+                        <router-link :to="offPlanLink" :tabindex="copy > 1 ? -1 : null">{{ t('properties_listing.ticker.off_plan_link_suffix') }}</router-link>
                     </div>
                 </div>
             </div>

@@ -133,18 +133,23 @@ class AgentInsightsService
     public function totals(?PortalUser $agency, int $days): array
     {
         $agentIds = $this->agentsQuery($agency)->select('portal_users.id');
+        // Only what the agent's own agency gave them, as in the rows (agencyLeads / agencyListings) — never their
+        // personal leads / listings or ones left from another agency.
+        $ofOwnAgency = fn (string $table) => fn ($q) => $q->selectRaw('1')->from('portal_users as agent')
+            ->whereColumn('agent.id', "{$table}.agent_id")
+            ->whereColumn('agent.company_id', "{$table}.portal_user_id");
         $leads = fn () => Lead::query()
             ->whereIn('leads.agent_id', $agentIds)
-            ->when($agency, fn ($q) => $q->where('leads.portal_user_id', $agency->id));
+            ->whereExists($ofOwnAgency('leads'));
 
         return [
             'agents' => $this->agentsQuery($agency)->count(),
             'received' => $leads()->whereRaw(self::RECEIVED_AT . ' >= ?', [now()->subDays($days)])->count(),
             'untouched' => $this->untouchedLeads($leads())->count(),
             'overdue_follow_ups' => $this->overdueFollowUps()->whereIn('leads.agent_id', $agentIds)
-                ->when($agency, fn ($q) => $q->where('leads.portal_user_id', $agency->id))->count(),
+                ->whereExists($ofOwnAgency('leads'))->count(),
             'live_listings' => Property::query()->whereIn('properties.agent_id', $agentIds)
-                ->when($agency, fn ($q) => $q->where('properties.portal_user_id', $agency->id))
+                ->whereExists($ofOwnAgency('properties'))
                 ->available()->active()->compliant()->count(),
         ];
     }
@@ -180,7 +185,7 @@ class AgentInsightsService
                 $quality = $this->quality->score($p);
                 $issues = array_values(array_filter([
                     $p->compliance_status === Property::COMPLIANCE_CHANGES_REQUESTED ? 'Changes requested' : null,
-                    $p->compliance_status === Property::COMPLIANCE_EXPIRED || ($p->permit_expires_at && $p->permit_expires_at->lt(today())) ? 'Permit expired' : null,
+                    $p->compliance_status === Property::COMPLIANCE_EXPIRED || $p->permitExpired() ? 'Permit expired' : null,
                     in_array($p->compliance_status, [Property::COMPLIANCE_DRAFT, Property::COMPLIANCE_PENDING], true) ? 'Permit not approved yet' : null,
                     $p->review_hold ? 'On hold for review' : null,
                     !$p->status ? 'Inactive' : null,

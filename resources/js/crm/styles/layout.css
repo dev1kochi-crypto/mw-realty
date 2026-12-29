@@ -78,6 +78,22 @@
     .pl-panel__row--filters .pf-bar { flex: 1 1 100%; min-width: 0; }
 }
 
+/* Phones: the top bar's buttons take the whole first row, the name and account type sit under them. */
+@media (max-width: 575.98px) {
+    .portal-topbar { flex-wrap: wrap; row-gap: 0.5rem; }
+    .portal-topbar-actions { flex: 1 1 0; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .portal-topbar-user { order: 1; flex: 0 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .portal-topbar-user > .fw-bold { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Stat cards: an amount too long to stand beside the icon goes under it, and wraps there if it must. */
+    .portal-stat-card { flex-wrap: wrap; }
+    .portal-stat-value { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (max-width: 359.98px) {
+    .portal-topbar { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .portal-nav-toggle { margin-right: 0.25rem; }
+    .portal-topbar-actions { gap: 0.25rem !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .portal-sidebar { transition: none; }
 }

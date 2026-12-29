@@ -32,6 +32,10 @@ class ChatbotService
 
     private const FINANCING_VALUES = ['cash', 'mortgage'];
 
+    /** Captured requirements the buyer can take back (search_properties `clear`). */
+    private const CLEARABLE = ['location', 'property_type', 'category', 'bedrooms', 'bathrooms', 'min_price', 'max_price', 'min_area', 'max_area', 'nearby',
+        'places', 'keywords', 'furnished', 'purpose', 'financing', 'max_service_charge', 'commute', 'notes'];
+
     public function __construct(
         private readonly PropertyMatcher $matcher,
         private readonly ChatbotProvider $provider,
@@ -46,15 +50,24 @@ class ChatbotService
      * @param  string  $lang  language of the listing content on the result cards (a site language)
      * @param  string|null  $language  the chat language the visitor picked — see self::language()
      * @param  array  $page  where the visitor is on the site (PageContext::sanitize())
-     * @return array{reply: string, properties: array, pagination: ?array, requirements: array, error: bool, listing_query: ?array, open_listing: bool}
+     * @return array{reply: string, properties: array, pagination: ?array, requirements: array, error: bool, listing_query: ?array, clear_listing?: bool, remove_filters?: array, open_listing: bool}
      */
     public function reply(string $message, array $history, string $lang, array $brief = [], ?string $language = null, array $page = []): array
     {
         $language = self::language($language);
+        // Filters they removed on the listing page by hand don't come back with the next search.
+        $earlier = $brief;
+        $brief = array_diff_key($brief, array_flip($page['removed'] ?? []));
 
         if (!$this->provider->isConfigured()) {
             return $this->fallback(self::text($language, 'unavailable'), $brief, $language);
         }
+
+        // On the listing page its current filters are the latest state (they may have changed them by
+        // hand since), so they go over the earlier brief.
+        $filters = $page['filters'] ?? [];
+        $shown = $this->sanitizeArgs(PageContext::briefFromListing($filters));
+        $before = self::mergeBrief(PageContext::withoutShown($brief, $filters), $shown);
 
         $tools = array_values(array_filter([$this->searchPropertiesDeclaration(), PageContext::openPageDeclaration($page)]));
         // The model tends to answer in the language the visitor typed in (often half-mixed with English),
@@ -62,7 +75,7 @@ class ChatbotService
         // message. Only the model sees this note; the saved transcript keeps the visitor's own words.
         $languageName = config("chatbot.languages.{$language}.name");
         $forModel = $message . "\n\n[Reply only in {$languageName}, whatever language this message is in. Do not mix in other languages.]";
-        $first = $this->provider->firstTurn($this->systemInstruction($brief, $language, $page, $lang), $history, $forModel, $tools);
+        $first = $this->provider->firstTurn($this->systemInstruction($before, $language, $page, $lang, (bool) $history), $history, $forModel, $tools);
         if ($first === null) {
             return $this->fallback(null, $brief, $language);
         }
@@ -92,14 +105,28 @@ class ChatbotService
             || (!empty($page['focus']) && $page['focus']['key'] !== 'property-worth');
 
         // New details add to / replace what was captured earlier; anything not mentioned again is kept.
-        // On the listing page its current filters are the latest state (they may have changed them by
-        // hand since), so they sit between the earlier brief and this turn's request.
-        $brief = array_merge($brief, $this->sanitizeArgs(PageContext::briefFromListing($page['filters'] ?? [])), $this->sanitizeArgs($args));
+        $asked = $this->sanitizeArgs($args);
+        // Requirements they no longer have ("any budget", "location doesn't matter"). The AI often sends the
+        // old value along with the clear: that is still a removal, only a different value is a change.
+        $dropped = array_flip(array_filter(is_array($args['clear'] ?? null) ? $args['clear'] : [], 'is_string'));
+        $old = $before + $earlier;
+        $asked = array_filter($asked, fn ($value, $key) => !isset($dropped[$key], $old[$key])
+            || !$this->sameRequirement($key, $value, $old[$key]), ARRAY_FILTER_USE_BOTH);
+        $dropped = array_diff_key($dropped, $asked);
+        $clearedHere = array_diff_key($dropped, PageContext::withoutShown($dropped, $filters)); // the ones the listing page shows
+        $brief = array_diff_key(self::mergeBrief($before, $asked), $dropped);
+        $onListing = in_array($page['type'] ?? null, ['listing', 'map'], true);
+        $listingQuery = PageContext::updatedQuery($brief, $filters, $shown, $args, $dropped);
+        // The page's maximum size isn't part of the chat's search, but it can be taken off the page.
+        $removeFilters = $onListing && isset($dropped['max_area'], $filters['max_sqft']) ? ['max_sqft'] : [];
+        $kept = PageContext::keptFilters(['filters' => array_diff_key($filters, array_flip($removeFilters))] + $page, $brief, $listingQuery);
         $result = $this->matcher->match($brief, $lang, PropertyMatcher::nearbyLabels($lang));
         $properties = $result['properties'];
 
         $replyText = $this->provider->secondTurn($first['state'], [
             'buyer_brief' => $brief,
+            // Really taken out of the search by this turn's `clear` (a value sent next to it wasn't used).
+            'removed_requirements' => [...array_keys(array_intersect_key($dropped, $before + $clearedHere)), ...($removeFilters ? ['max_area'] : [])],
             // Ranked best match first; `match.score` is 0-100 (null when the brief has nothing to score).
             'properties' => array_map(fn ($card) => array_intersect_key($card, array_flip(['name', 'location', 'price', 'beds', 'baths', 'area', 'type', 'purpose_badge', 'match'])), $properties),
             'listings_considered' => $result['total'],
@@ -109,8 +136,13 @@ class ChatbotService
             'places_matched' => $result['places_found'],
             'not_in_listing_data' => array_values(array_intersect(['max_service_charge', 'commute'], array_keys($brief))),
             // The widget filters the listing page to this search — the reply can say so in a few words.
-            'listing_page' => $openListing || in_array($page['type'] ?? null, ['listing', 'map'], true)
-                ? 'The website listing page is now filtered to this search.' : null,
+            'listing_page' => $openListing || $onListing
+                ? 'The website listing page is now filtered to this search.' . ($kept
+                    ? ' It also keeps other filters the visitor set there: ' . implode(', ', $kept) . '. This search did not use those, so the page '
+                        . 'can show fewer homes than listings_considered — say so in a few words. Do not say they were removed; to drop one, the visitor clears it on the page.'
+                    : '')
+                    . ($onListing && isset($page['scope']) ? ' ' . PageContext::SCOPES[$page['scope']] . ' listings_considered counts the '
+                        . 'homes on the whole website, so this page can show fewer — always say so in a few words when you give a number.' : '') : null,
         ]);
 
         return [
@@ -121,7 +153,10 @@ class ChatbotService
             'error' => false,
             // The same search as listing-page filters: the widget applies them there (always when the
             // visitor is on that page; elsewhere when they asked, or from the "See all" button).
-            'listing_query' => PageContext::listingQuery($brief) ?: null,
+            'listing_query' => $listingQuery ?: null,
+            // They dropped the last filter the listing page shows: its URL is cleared too, or the filter comes back with the next message.
+            'clear_listing' => !$listingQuery && $onListing && $clearedHere,
+            'remove_filters' => $removeFilters,
             'open_listing' => $openListing,
             'total' => $result['total'],
         ];
@@ -147,6 +182,28 @@ class ChatbotService
             'open_listing' => false,
             'navigate' => $path || $section ? array_filter(['path' => $path, 'section' => $section, 'query' => $query ?: null]) : null,
         ];
+    }
+
+    /** Newer details over older ones; an older price limit that contradicts a newer one ("2-3M", then "under 1.5M") goes. */
+    private static function mergeBrief(array $older, array $newer): array
+    {
+        $brief = array_merge($older, $newer);
+        if (!empty($brief['min_price']) && !empty($brief['max_price']) && $brief['min_price'] > $brief['max_price']) {
+            unset($brief[isset($newer['min_price']) && !isset($newer['max_price']) ? 'max_price' : 'min_price']);
+        }
+
+        return $brief;
+    }
+
+    /** The same wish, maybe in other words ("Marina" for "Dubai Marina")? Both values are sanitizeArgs() ones. */
+    private function sameRequirement(string $key, mixed $a, mixed $b): bool
+    {
+        return match (true) {
+            $key === 'location' => $this->matcher->sameLocation($a, $b),
+            is_array($a) => !array_diff($a, $b) && !array_diff($b, $a),
+            is_string($a) => mb_strtolower($a) === mb_strtolower($b),
+            default => $a === $b,
+        };
     }
 
     /** Unknown keys dropped, out-of-enum / non-positive values treated as "not given" — degrades
@@ -229,6 +286,15 @@ class ChatbotService
         $names = PropertyMatcher::knownLocations('en');
 
         return count($names) <= 400 ? implode(', ', $names) : "e.g. 'Dubai Marina', 'Jumeirah Village Circle', 'Abu Dhabi'";
+    }
+
+    /** The site's own name for off-plan in the chat language (Master data › Completion Status). */
+    private function offPlanLabel(string $language): string
+    {
+        return Cache::remember("chatbot:off-plan-label:{$language}", 3600, fn () => FilterValue::query()
+            ->whereHas('filter', fn ($q) => $q->where('key', 'completion_status'))
+            ->where('value', 'off_plan')
+            ->first()?->getTranslation('label', $language) ?: 'Off-Plan');
     }
 
     private function searchPropertiesDeclaration(): array
@@ -326,6 +392,13 @@ class ChatbotService
                         'type' => 'STRING',
                         'description' => 'Any other wish not covered above (lifestyle, view, pets, quiet area, …), short.',
                     ],
+                    'clear' => [
+                        'type' => 'ARRAY',
+                        'items' => ['type' => 'STRING', 'enum' => self::CLEARABLE],
+                        'description' => 'Earlier requirements the buyer has now dropped, e.g. "any budget is fine" => [\'min_price\', \'max_price\'], '
+                            . '"location doesn\'t matter" => [\'location\']. Leave the old value out of the other fields. '
+                            . 'Not for ones they only changed. \'max_area\' takes the maximum size (max_sqft) off the listing page.',
+                    ],
                     'show_on_listing_page' => [
                         'type' => 'BOOLEAN',
                         'description' => 'true when the visitor asks to see the results on the website search / listing page — '
@@ -374,7 +447,7 @@ class ChatbotService
         ])->values()->all();
     }
 
-    private function systemInstruction(array $brief, string $language, array $page = [], string $lang = 'en'): string
+    private function systemInstruction(array $brief, string $language, array $page = [], string $lang = 'en', bool $searchedBefore = false): string
     {
         $name = config('chatbot.persona_name');
         $languageName = config("chatbot.languages.{$language}.name");
@@ -401,6 +474,11 @@ class ChatbotService
             . 'not in the data. You are not a lawyer, financial adviser or licensed real-estate broker: for legal, tax, '
             . 'visa or financing decisions, give general information only and suggest the buyer confirm with a '
             . 'qualified professional or the listing\'s licensed agency.'
+            . ' TERMS: read property words in their UAE real-estate sense, in any language or spelling, not word by word. '
+            . "Off-plan (on this website: \"{$this->offPlanLabel($language)}\") means buying a property from the developer before "
+            . 'its construction is complete. Its Arabic name literally says "on the map", but buying "on the map" is off-plan '
+            . 'buying, never choosing a unit by its position on a map — only talk about the website map when they clearly ask to '
+            . 'view or browse a map. When they ask what a term means, explain it directly; no search is needed for that.'
             . " LANGUAGE: the visitor chose {$languageName}. Write every reply entirely in {$languageName}, in a warm, "
             . "natural tone that suits {$languageName} speakers — even when they write in another language, when earlier "
             . 'messages in this conversation are in another language, or when listing data is in English. Understand '
@@ -410,7 +488,9 @@ class ChatbotService
             . '. Keep only property names, community names and amounts as they are. Always call '
             . 'search_properties with English values (locations as written in the listings, e.g. "Dubai Marina").'
             . ($brief ? ' The buyer\'s requirements captured so far in this conversation: ' . json_encode($brief)
-                . '. When they refine or add something, search again — earlier requirements are kept automatically.' : '')
+                . '. When they refine or add something, search again — earlier requirements are kept automatically; list the ones they dropped in `clear`.' : '')
+            . ($searchedBefore ? ' A requirement of an earlier search that is no longer captured'
+                . ($brief ? '' : ' (now none are)') . ' was removed by the buyer: do not send it again unless they ask for it again.' : '')
             . $this->pageContext->describe($page, $lang);
     }
 

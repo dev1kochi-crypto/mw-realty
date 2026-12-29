@@ -104,6 +104,7 @@ const calculator = ref(null);
 .mw-calc-page { padding: clamp(28px, 3vw, 56px) 0 clamp(56px, 6vw, 110px); font-family: "Plus Jakarta Sans", sans-serif; }
 .mw-calc-page__tabs { display: flex; gap: 8px; margin-bottom: clamp(24px, 2.4vw, 44px); padding-bottom: 4px; overflow-x: auto; scrollbar-width: none; }
 .mw-calc-page__tabs::-webkit-scrollbar { display: none; }
+:global(.is-rtl .mw-calc-page__tabs) { direction: rtl; }
 .mw-calc-page__tab { flex-shrink: 0; padding: 10px 18px; border: 1px solid #d6dce8; border-radius: 50px; background: #fff; color: #244373; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
 .mw-calc-page__tab:hover { border-color: #244373; color: #244373; }
 .mw-calc-page__tab.is-active { border-color: transparent; background: linear-gradient(90deg, #c92844 0%, #244373 100%); color: #fff; }

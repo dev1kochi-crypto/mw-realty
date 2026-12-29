@@ -15,7 +15,24 @@ import router from '../../router';
  *   connect('meta', { account: 12 });  // reconnect that account
  */
 const WINDOW = 'crm-ads-connect';
-const state = reactive({ busy: false, error: '', askVia: null }); // askVia: { account } while the Microsoft choice is open
+const state = reactive({ busy: false, error: '', askVia: null }); // askVia: { account, microsoft } while the Microsoft choice is open
+
+// The sign-ins this tab started. Other CRM tabs hear the same message and must stay where they are.
+// Kept in sessionStorage for a reload of this tab only: a duplicated tab and the sign-in popup get a copy
+// of it, but they don't load as a reload, so there it is dropped.
+const STORE = 'crm-ads-sign-ins';
+const started = new Set(restore());
+
+function restore() {
+    try {
+        if (performance.getEntriesByType('navigation')[0]?.type === 'reload') return JSON.parse(sessionStorage.getItem(STORE)) || [];
+        sessionStorage.removeItem(STORE);
+    } catch { /* storage blocked */ }
+    return [];
+}
+function remember() {
+    try { sessionStorage.setItem(STORE, JSON.stringify([...started])); } catch { /* storage blocked: kept until a reload */ }
+}
 
 let listening = false;
 function listen() {
@@ -23,11 +40,13 @@ function listen() {
     listening = true;
     new BroadcastChannel(WINDOW).onmessage = (e) => {
         const path = String(e.data?.path || '');
-        if (!path.startsWith('ad-manager/')) return; // only Ads results
+        if (!path.startsWith('ad-manager/') || !started.delete(e.data.signIn)) return; // only results of this tab's own sign-ins
+        remember();
         state.busy = false;
         router.push(`/${path}`);
     };
 }
+if (started.size) listen();
 
 /**
  * Opens the sign-in in a centred popup window now (inside the click, so the browser doesn't block it),
@@ -59,11 +78,13 @@ export function useAdsConnect() {
             .then((res) => {
                 if (res.data.choose_via) {
                     win?.close();
-                    state.askVia = { account };
+                    state.askVia = { account, microsoft: res.data.ms_sign_in?.microsoft !== false }; // false: Microsoft sign-in not set up on the server
                     state.busy = false;
                     return;
                 }
                 if (win && !win.closed) {
+                    started.add(res.data.sign_in);
+                    remember();
                     win.location.href = res.data.url;
                     win.focus();
                     state.busy = false;

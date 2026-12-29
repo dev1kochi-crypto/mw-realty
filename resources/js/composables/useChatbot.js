@@ -44,7 +44,7 @@ const currentLanguage = computed(() => languages.value.find((l) => l.code === la
 // avoids re-registering a language-change watcher every time welcomeText()/sendMessage() runs.
 const { t } = useStaticText();
 const { selectedLanguage } = useLanguages();
-const { isListing, pageContext, applyListingQuery, spotlight } = usePageContext();
+const { isListing, pageContext, applyListingQuery, keepHandChanges, removedFilters, forgetRemoved, spotlight } = usePageContext();
 const guide = useGuide();
 
 // Bumped by clearMessages() so a reply still in flight when the visitor resets
@@ -162,6 +162,7 @@ function clearMessages() {
     pendingMessage = null;
     freshConversation();
     conversationId.value = null;
+    forgetRemoved(removedFilters());
     // Guests included — otherwise the server still hands the old anonymous chat back on reload.
     window.axios.post('/chatbot/reset')
         .then(({ data }) => { conversationId.value = data.conversation_id; })
@@ -189,6 +190,8 @@ function sendMessage(text, { focus = null } = {}) {
 function post(trimmed, focus = null) {
     const requestGeneration = generation;
     loading.value = true;
+    const page = pageContext();
+    const removed = removedFilters();
 
     return window.axios.post('/chatbot/message', {
         message: trimmed,
@@ -196,14 +199,23 @@ function post(trimmed, focus = null) {
         language: currentLanguage.value?.code,
         lang: selectedLanguage.value?.code,
         // Where they are — "this property" questions, and the listing page's filters to refine.
-        page: focus ? { ...pageContext(), focus } : pageContext(),
+        page: focus ? { ...page, focus } : page,
     })
         .then(({ data }) => {
             if (requestGeneration !== generation) return;
             conversationId.value = data.conversation_id || conversationId.value;
+            forgetRemoved(removed);
+            const sent = page.filters || {};
+            const found = data.listing_query && Object.keys(data.listing_query).length ? data.listing_query : null;
+            // They asked to take off a filter the search can't hold (the maximum size), unless they changed it since.
+            const now = pageContext().filters || {};
+            const remove = (data.remove_filters || []).filter((key) => now[key] && now[key] === sent[key]);
+            // They dropped the page's last filter: it goes from the page too.
+            const cleared = isListing.value && (!!data.clear_listing || remove.length > 0);
             // The search goes onto the listing page: in place when they're on it, else when they asked.
-            const listingQuery = data.listing_query && Object.keys(data.listing_query).length ? data.listing_query : null;
-            const applied = !!listingQuery && (isListing.value || !!data.open_listing);
+            const applied = cleared || (!!found && (isListing.value || !!data.open_listing));
+            const query = applied && isListing.value ? keepHandChanges(found || {}, sent) : found;
+            const listingQuery = query && Object.keys(query).length ? query : null;
             messages.value.push({
                 role: 'model',
                 text: data.reply,
@@ -214,7 +226,7 @@ function post(trimmed, focus = null) {
                 applied,
             });
             detailsRequired.value = !!data.details_required;
-            if (applied) showOnListing(listingQuery, { reveal: !!focus });
+            if (applied) showOnListing(listingQuery || {}, { reveal: !!focus, remove });
             // A search from the spot helper already took them to the results — no extra pointing on top.
             // From the spot helper the answer is shown right there: a search already opened the results, and
             // no guide pointer goes on top of it (only a move to another page is followed).
@@ -258,9 +270,9 @@ function querySummary(query) {
  * close the chat and scroll to the results, glowing for a moment — even when those filters are
  * already applied (then only the scrolling happens).
  */
-function showOnListing(listingQuery, { reveal = false } = {}) {
+function showOnListing(listingQuery, { reveal = false, remove = [] } = {}) {
     trackAssist('filters_applied', { title: querySummary(listingQuery) });
-    Promise.resolve(applyListingQuery(listingQuery)).then(() => {
+    Promise.resolve(applyListingQuery(listingQuery, remove)).then(() => {
         if (!reveal) return;
         guide.afterPageSettles(() => spotlight('[data-properties-grid]'));
     });

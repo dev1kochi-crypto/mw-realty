@@ -157,8 +157,10 @@ class LeadCreationService
     {
         $lead->recordContacts($attributes['email'] ?? null, $attributes['phone'] ?? null, $attributes['phone_country_code'] ?? null);
 
+        // user_id is never filled in: it says who sent the lead's first enquiry (My Enquiries). Who sent
+        // this one goes in its history entry below.
         $fill = [];
-        foreach (['name', 'email', 'phone', 'phone_country_code', 'company', 'country', 'property_id', 'user_id', 'message', 'stage_id', 'source_id', 'notes'] as $field) {
+        foreach (['name', 'email', 'phone', 'phone_country_code', 'company', 'country', 'property_id', 'message', 'stage_id', 'source_id', 'notes'] as $field) {
             if (blank($lead->{$field}) && filled($attributes[$field] ?? null)) {
                 $fill[$field] = $attributes[$field];
             }
@@ -186,7 +188,9 @@ class LeadCreationService
                 'email' => $attributes['email'] ?? null,
                 'phone' => $attributes['phone'] ?? null,
                 'message' => $attributes['message'] ?? null,
-            ], fn ($v) => $v !== null && $v !== ''),
+            // The signed-in customer who sent it, null for a guest (My Enquiries) — always stored, so
+            // entries from before it was recorded can be told apart.
+            ], fn ($v) => $v !== null && $v !== '') + ['user_id' => $attributes['user_id'] ?? null],
             'author_name' => $noteAuthor,
         ]);
 
@@ -210,8 +214,9 @@ class LeadCreationService
                 );
             }
 
+            // Not user_id: $keep's first enquiry stays with whoever sent it (see mergeInto).
             $fill = [];
-            foreach (['name', 'email', 'phone', 'phone_country_code', 'company', 'country', 'property_id', 'user_id', 'message', 'stage_id', 'source_id', 'notes'] as $field) {
+            foreach (['name', 'email', 'phone', 'phone_country_code', 'company', 'country', 'property_id', 'message', 'stage_id', 'source_id', 'notes'] as $field) {
                 if (blank($keep->{$field}) && filled($duplicate->{$field})) {
                     $fill[$field] = $duplicate->{$field};
                 }

@@ -28,4 +28,9 @@ class PollPropertyWalkthrough implements ShouldQueue
             self::dispatch($this->runId)->delay(now()->addSeconds(20));
         }
     }
+
+    public function failed(?\Throwable $e): void
+    {
+        app(WalkthroughService::class)->jobFailed($this->runId);
+    }
 }

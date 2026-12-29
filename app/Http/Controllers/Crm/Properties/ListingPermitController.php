@@ -66,7 +66,8 @@ class ListingPermitController extends Controller
             ->with(['owner', 'agent'])
             ->available()
             ->where('compliance_status', $tab)
-            ->when($search !== '', fn ($q) => $q->where(fn ($s) => $s->portalSearch($search, true)->orWhere('permit_number', 'like', '%' . $search . '%')))
+            ->when($search !== '', fn ($q) => $q->where(fn ($s) => $s->portalSearchWithNames($search)
+                ->orWhere('permit_number', 'like', '%' . $search . '%')))
             // Latest first: the most recently submitted / saved listing at the top.
             ->orderByRaw('COALESCE(compliance_submitted_at, updated_at) DESC')
             ->orderByDesc('id')
@@ -92,7 +93,7 @@ class ListingPermitController extends Controller
                     'agent' => $p->agent && $p->agent_id !== $p->portal_user_id ? $p->agent->name : null,
                     'permit_number' => $p->permit_number,
                     'permit_expires_at' => $p->permit_expires_at?->toDateString(),
-                    'days_left' => $p->permit_expires_at ? (int) today()->diffInDays($p->permit_expires_at, false) : null,
+                    'days_left' => $p->permit_expires_at ? (int) PermitRules::today()->diffInDays($p->permit_expires_at, false) : null,
                     'validates' => PermitRules::validates($p->permit_type),
                     'verified' => match (true) {
                         $p->permit_verified_at && in_array($p->permit_verified_via, ['dld', 'adrec'], true) => 'online',
@@ -130,7 +131,7 @@ class ListingPermitController extends Controller
         $type = $property->permit_type;
         $needsPermit = PermitRules::requiresPermit($type);
         $issuer = PermitRules::issuer($type) ?? 'Permit';
-        $expired = $property->permit_expires_at && $property->permit_expires_at->lt(today());
+        $expired = $property->permitExpired();
         $verifiedOnline = $property->permit_verified_at && in_array($property->permit_verified_via, ['dld', 'adrec'], true);
         $optionLabel = fn (string $key, $value) => $value === null ? null
             : (FilterValue::whereHas('filter', fn ($q) => $q->where('key', $key))->where('value', $value)->first()?->getTranslation('label') ?? $value);
@@ -219,7 +220,7 @@ class ListingPermitController extends Controller
     public function approve($id)
     {
         $this->authorizeAdmin();
-        $property = Property::findOrFail($id);
+        $property = Property::lockForUpdate()->findOrFail($id);
 
         if ($property->isSold()) {
             return $this->failed('This listing is marked ' . $property->sold_type . ' — nothing to approve.');
@@ -236,7 +237,7 @@ class ListingPermitController extends Controller
         }
         // One approval: it also clears the listing's waiting Listing Review cases (or it would stay off the site).
         $reviewed = $this->reviews->approveEverywhere($property, 'Approved on Listing Permits.');
-        $this->compliance->approve($property->refresh());
+        $this->compliance->approve($property->refreshLocked());
 
         return response()->json(['success' => true, 'message' => 'Listing approved — it is live on the website.' . ($reviewed ? ' Its Listing Review check was approved too.' : '')]);
     }
@@ -249,7 +250,7 @@ class ListingPermitController extends Controller
     public function takeDown($id)
     {
         $this->authorizeAdmin();
-        $this->compliance->takeDown(Property::findOrFail($id));
+        $this->compliance->takeDown(Property::lockForUpdate()->findOrFail($id));
 
         return response()->json(['success' => true, 'message' => 'Listing taken down — it stays off the website until its permit details are changed.']);
     }

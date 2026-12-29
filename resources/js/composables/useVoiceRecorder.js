@@ -23,7 +23,9 @@ export function useVoiceRecorder() {
     const recording = ref(false);
     const level = ref(0);
 
-    let active = null; // { recorder, stream, context, frame, timers, discard }
+    let turn = 0; // goes up on every record() and abort(): a mic that opens for an older turn is closed again
+    let cancelOpening = null; // set while the mic is opening: ends that turn at once
+    let active = null; // { recorder, stream, context, frame, heard }
 
     function mimeType() {
         const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
@@ -36,12 +38,21 @@ export function useVoiceRecorder() {
      * `quiet`: the volume check never picked up talking — the recording is still returned (a quiet
      * mic can sit below any threshold) so the server decides; '' back from it means silence.
      * 'no-signal': the mic delivered pure digital silence (muted / wrong Windows input device).
+     * `{ blob: null, cancelled: true }`: aborted, restarted, or stopped before the mic was open.
      */
     async function record({ onStart } = {}) {
         if (!supported) return { blob: null, error: 'unsupported' };
         if (active) cleanup(true);
+        cancelOpening?.();
 
-        const opened = await openMic();
+        const mine = ++turn;
+        const opening = openMic(() => mine !== turn);
+        const opened = await Promise.race([opening, new Promise((resolve) => { cancelOpening = () => resolve(null); })]);
+        if (mine !== turn) { // closed, stopped or restarted while the mic was opening: it is closed again once it opens
+            opening.then(({ stream }) => stream?.getTracks().forEach((track) => track.stop())).catch(() => {});
+            return { blob: null, cancelled: true };
+        }
+        cancelOpening = null;
         if (opened.error) return { blob: null, error: opened.error };
         const { stream } = opened;
 
@@ -63,7 +74,7 @@ export function useVoiceRecorder() {
             if (context) context.createMediaStreamSource(stream).connect(analyser);
 
             active = {
-                recorder, stream, context, frame: null, discard: false,
+                recorder, stream, context, frame: null,
                 // The browser's own recognition hearing words also counts as talking (see heard()).
                 heard: () => { spoke = true; lastLoud = performance.now(); },
             };
@@ -102,9 +113,9 @@ export function useVoiceRecorder() {
 
             recorder.ondataavailable = (e) => { if (e.data?.size) parts.push(e.data); };
             recorder.onstop = () => {
-                const discard = active?.discard;
-                cleanup(false);
-                if (discard || !parts.length) return resolve({ blob: null });
+                if (active?.recorder === recorder) cleanup(false);
+                if (mine !== turn) return resolve({ blob: null, cancelled: true });
+                if (!parts.length) return resolve({ blob: null });
                 if (!spoke && measured && peak === 0) return resolve({ blob: null, error: 'no-signal' });
                 resolve({ blob: new Blob(parts, { type: recorder.mimeType || type || 'audio/webm' }), quiet: !spoke });
             };
@@ -129,9 +140,10 @@ export function useVoiceRecorder() {
      * pure digital silence — every recording then reaches the server empty. So the default (or the
      * device that worked last time) is checked for any signal at all, and if it's dead the other
      * inputs are tried in turn; the one that works is remembered for next time.
+     * `cancelled()`: true once the turn was aborted, so no further input is tried.
      * → `{ stream }` or `{ error }`.
      */
-    async function openMic() {
+    async function openMic(cancelled = () => false) {
         const base = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
         const open = (deviceId) => navigator.mediaDevices.getUserMedia({ audio: deviceId ? { ...base, deviceId: { exact: deviceId } } : base });
         const failure = (e) => {
@@ -165,7 +177,7 @@ export function useVoiceRecorder() {
         }
         // A real mic picks up room noise (peak ≳ 0.001); an empty jack only ~1 bit of hiss (≈0.00003).
         const first = await peakLevel(stream);
-        if (first >= LIVE_INPUT_PEAK) return { stream };
+        if (first >= LIVE_INPUT_PEAK || cancelled()) return { stream };
 
         // Looks dead — measure the other inputs (labels are available now that permission is granted)
         // and take the liveliest, as long as it's clearly livelier than this one.
@@ -178,6 +190,7 @@ export function useVoiceRecorder() {
 
         let best = { stream, peak: first, deviceId: null };
         for (const device of others) {
+            if (cancelled()) break;
             let candidate;
             try { candidate = await open(device.deviceId); } catch { continue; }
             const peak = await peakLevel(candidate);
@@ -233,15 +246,18 @@ export function useVoiceRecorder() {
         active?.heard?.();
     }
 
-    /** Ends the turn now and keeps what was said (it's still transcribed). */
+    /** Ends the turn now and keeps what was said (it's still transcribed). Mic not open yet: nothing was said, the turn is cancelled. */
     function stop() {
+        if (cancelOpening) return abort();
         if (active?.recorder.state === 'recording') active.recorder.stop();
     }
 
     /** Ends the turn now and throws the recording away. */
     function abort() {
+        turn++;
+        cancelOpening?.();
+        cancelOpening = null;
         if (!active) return;
-        active.discard = true;
         if (active.recorder.state === 'recording') active.recorder.stop();
         else cleanup(false);
     }
@@ -250,7 +266,6 @@ export function useVoiceRecorder() {
         if (!active) return;
         const { recorder, stream, context, frame } = active;
         if (stopRecorder && recorder.state === 'recording') {
-            active.discard = true;
             recorder.stop();
             return;
         }

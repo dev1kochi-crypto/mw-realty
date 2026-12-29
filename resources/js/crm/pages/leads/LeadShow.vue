@@ -174,7 +174,7 @@
 
             <div class="col-lg-5">
                 <!-- Follow-ups — scheduled Call / WhatsApp / Email with reminders, and the logged ones -->
-                <LeadFollowUpsCard ref="followUpsCard" :lead-id="lead.id" @changed="reload" />
+                <LeadFollowUpsCard ref="followUpsCard" :lead-id="lead.id" :assignee="`${lead.owner?.id}-${lead.agent?.id}`" @changed="reload" />
 
                 <!-- Purchases — listings marked sold / rented to this lead -->
                 <section v-if="page.purchases.length" class="portal-lp-card">

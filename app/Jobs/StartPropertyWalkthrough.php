@@ -28,4 +28,9 @@ class StartPropertyWalkthrough implements ShouldQueue
             $service->start($run);
         }
     }
+
+    public function failed(?\Throwable $e): void
+    {
+        app(WalkthroughService::class)->jobFailed($this->runId);
+    }
 }

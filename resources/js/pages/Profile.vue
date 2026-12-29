@@ -304,7 +304,7 @@ watch(dashboard, () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="enquiry in dashboard.enquiries" :key="enquiry.id">
+                                        <tr v-for="enquiry in dashboard.enquiries" :key="enquiry.id + '-' + enquiry.property_id">
                                             <td>{{ enquiry.property }}</td>
                                             <td>{{ enquiry.sent_to }}</td>
                                             <td>{{ enquiry.date }}</td>

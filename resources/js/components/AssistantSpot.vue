@@ -232,6 +232,7 @@ const listening = ref(false);
 const transcribing = ref(false);
 const voiceError = ref('');
 let spoken = false;
+let voiceTurn = 0; // goes up on every start and stopVoice(), so a question said before closing is never sent
 
 async function hear() {
     const locale = currentLanguage.value?.speech;
@@ -252,7 +253,8 @@ async function hear() {
             continuous: true,
         });
     };
-    const { blob, error } = await recorder.record({ onStart: live });
+    const { blob, error, cancelled } = await recorder.record({ onStart: live });
+    if (cancelled) return { text: '', error: null, cancelled }; // the live words may already be the next turn's
     abortListening();
     if (error) return { text: preview, error: preview ? null : error };
     if (!blob) return { text: preview, error: null };
@@ -269,9 +271,11 @@ async function toggleMic() {
     voiceError.value = '';
     listening.value = true;
     question.value = '';
-    const { text, error } = await hear();
+    const mine = ++voiceTurn;
+    const { text, error, cancelled } = await hear();
+    if (mine !== voiceTurn) return;
     listening.value = false;
-    if (!panel.value) return;
+    if (cancelled || !panel.value) return;
     if (text) {
         question.value = text;
         spoken = true;
@@ -284,6 +288,7 @@ async function toggleMic() {
 }
 
 function stopVoice() {
+    voiceTurn++;
     if (listening.value) { recorder.abort(); abortListening(); listening.value = false; }
     cancelSpeech();
 }

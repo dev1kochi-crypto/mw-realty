@@ -65,7 +65,10 @@ import { useToast } from '../../../composables/useToast';
 import FollowUpModal from './FollowUpModal.vue';
 import { TYPE_ICONS } from './followUps';
 
-const props = defineProps({ leadId: { type: Number, required: true } });
+const props = defineProps({
+    leadId: { type: Number, required: true },
+    assignee: { type: String, default: '' }, // owner + agent: whoever gets the reminders follows them
+});
 const emit = defineEmits(['changed']);
 
 const { error: toastError } = useToast();
@@ -75,16 +78,22 @@ const loaded = ref(false);
 const modal = ref(null);
 const selected = ref(null);
 
+let request = 0;
+
 function load() {
     loading.value = true;
+    const mine = ++request; // a slow reply that a newer one has overtaken is ignored
     return http.get(`/leads/${props.leadId}/follow-ups`)
         .then((res) => {
+            if (mine !== request) return;
             data.value = res.data;
             loaded.value = true;
         })
-        .catch((e) => toastError(errorMessage(e)))
+        .catch((e) => {
+            if (mine === request) toastError(errorMessage(e));
+        })
         .finally(() => {
-            loading.value = false;
+            if (mine === request) loading.value = false;
         });
 }
 
@@ -100,8 +109,8 @@ function changed() {
 }
 
 onMounted(load);
-watch(() => props.leadId, () => {
-    loaded.value = false;
+watch(() => [props.leadId, props.assignee], ([leadId], [previousLeadId]) => {
+    if (leadId !== previousLeadId) loaded.value = false;
     load();
 });
 

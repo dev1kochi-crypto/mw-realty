@@ -340,16 +340,9 @@
 
   // Newsletter / contact / search forms — static build, just acknowledge submission
   function initForms() {
-    document.querySelectorAll('.mw-footer__newsletter-form, .mw-property-enquiry__form').forEach(function (form) {
-      if (form.dataset.mwFormBound) return;
-      form.dataset.mwFormBound = '1';
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        form.reset();
-      });
-    });
-
-    document.querySelectorAll('.mw-hero__search, .mw-contact__form, .mw-page-contact__form').forEach(function (form) {
+    // Never form.reset() here: the Vue pages send these forms after this runs and clear them once sent.
+    // A reset empties the hidden spam field (HoneyField.vue) before it is read.
+    document.querySelectorAll('.mw-footer__newsletter-form, .mw-property-enquiry__form, .mw-hero__search, .mw-contact__form, .mw-page-contact__form').forEach(function (form) {
       if (form.dataset.mwFormBound) return;
       form.dataset.mwFormBound = '1';
       form.addEventListener('submit', function (e) {

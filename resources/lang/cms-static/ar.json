@@ -2297,5 +2297,12 @@
             "example": "غرفتان في دبي مارينا",
             "example_ask": "شقة بغرفتي نوم في دبي مارينا"
         }
+    },
+    "compare": {
+        "summary": {
+            "overview": "مقارنة العقارات ({count}): {names}.",
+            "best_value": "أفضل قيمة مقابل المساحة: {best} بسعر {best_rate} للقدم المربعة، مقابل {worst_rate} للقدم المربعة في {worst}.",
+            "same_value": "السعر نفسه للقدم المربعة ({rate}): {names}."
+        }
     }
 }

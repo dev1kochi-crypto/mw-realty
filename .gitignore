@@ -25,3 +25,5 @@ Thumbs.db
 /public/sitemap.xml
 /public/llms.txt
 /public/robots.txt
+/test-reports
+/output/bug-sheets

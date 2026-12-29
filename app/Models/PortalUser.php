@@ -601,6 +601,15 @@ class PortalUser extends Authenticatable
         return $query->where('status', 'pending');
     }
 
+    /** Accounts whose displayName() contains the text (an agency's login name isn't shown, so it doesn't match). */
+    public function scopeDisplayNameLike($query, string $search)
+    {
+        return $query->whereRaw(
+            "LOWER(CASE WHEN type = 'company' THEN COALESCE(NULLIF(company_name, ''), name) ELSE name END) LIKE ?",
+            ['%' . mb_strtolower($search) . '%'],
+        );
+    }
+
     /** The name shown wherever this portal user is displayed as an "Owner". */
     public function displayName(): string
     {

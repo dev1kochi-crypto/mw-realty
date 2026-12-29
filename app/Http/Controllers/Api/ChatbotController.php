@@ -150,6 +150,9 @@ class ChatbotController extends Controller
      * @bodyParam page.type string One of: home, listing, map, property, commercial, agents, agent, agencies, agency, calculator, market_insights, compare, blog, contact, other. Example: property
      * @bodyParam page.slug string On a property page: the listing slug. Example: virella-2
      * @bodyParam page.filters object On the listing page: the filters it shows (its URL query keys). No-example
+     * @bodyParam page.other_filters string[] On the listing page: keys of its other active filters (amenities, floor_plans, …). No-example
+     * @bodyParam page.removed string[] Keys of listing filters the user removed by hand since their last message: those requirements are dropped too. No-example
+     * @bodyParam page.scope string On a listing page that shows only part of the listings: premium or marketing. No-example
      *
      * `page.site_pages` ([{path, title}], the website's pages) and `page.sections` ([{key, label}], parts of the
      * current screen) make the assistant a guide: then a reply may carry `navigate` ({path} to open a page,
@@ -157,7 +160,11 @@ class ChatbotController extends Controller
      *
      * When a search runs, `listing_query` is that search as listing-page filters (the same query keys as
      * the /properties page: listing_type, location, property_type, bedrooms, min_price, …) — apply them to
-     * the listing screen. `open_listing: true` means the user asked to see the results there.
+     * the listing screen. The chat never sets `max_sqft`, `category`, `completion_status=ready` or any other filter:
+     * keep those as they are on the screen. `open_listing: true` means the user asked to see the results there.
+     * `clear_listing: true` (only on the listing page, with `listing_query` null) means they dropped the
+     * last filter: remove these filters from the listing screen. `remove_filters` (e.g. ["max_sqft"]) are
+     * other filters they asked to remove: take those off the listing screen too, also when `listing_query` is null.
      *
      * The buyer can describe what they want in their own words (budget, area, near schools,
      * rental income, commute, …): `requirements` is everything captured so far in this

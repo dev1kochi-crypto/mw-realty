@@ -2386,5 +2386,12 @@
             "example": "2-bed in Dubai Marina",
             "example_ask": "2 bed apartment in Dubai Marina"
         }
+    },
+    "compare": {
+        "summary": {
+            "overview": "Comparing {count} listings: {names}.",
+            "best_value": "Best value for space: {best} at {best_rate}/sq.ft, against {worst_rate}/sq.ft for {worst}.",
+            "same_value": "Same price per sq.ft ({rate}): {names}."
+        }
     }
 }

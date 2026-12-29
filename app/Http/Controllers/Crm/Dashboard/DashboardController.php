@@ -76,18 +76,14 @@ class DashboardController extends Controller
         ];
 
         // Pipeline by stage — stages are per-owner rows, so same-named stages merge in the global view.
-        $stagePipeline = $leadQuery()
-            ->join('lead_stages', 'lead_stages.id', '=', 'leads.stage_id')
-            ->selectRaw('lead_stages.name, MIN(lead_stages.order_index) as sort, MAX(lead_stages.is_closed) as is_closed, MAX(lead_stages.color) as color, COUNT(leads.id) as total')
-            ->groupBy('lead_stages.name')
-            ->orderBy('sort')
-            ->get();
+        $stagePipeline = $this->leadService->stagePipeline($leadQuery());
         $unstagedLeads = $leadQuery()->whereNull('stage_id')->count();
 
-        $wonLeads = $stagePipeline->filter(fn ($s) => $s->is_closed && !str_contains(strtolower($s->name), 'lost'))->sum('total');
-        $lostLeads = $stagePipeline->filter(fn ($s) => $s->is_closed && str_contains(strtolower($s->name), 'lost'))->sum('total');
+        // Won / lost by the same rule as Reports (LeadStage::LOST_PATTERN): Dropped, Cancelled… count as lost.
+        $wonLeads = $stagePipeline->sum('won');
+        $lostLeads = $stagePipeline->sum('lost');
         $pipeline = [
-            'open' => $stagePipeline->where('is_closed', 0)->sum('total') + $unstagedLeads,
+            'open' => $stagePipeline->sum('open') + $unstagedLeads,
             'won' => $wonLeads,
             'lost' => $lostLeads,
             'win_rate' => ($wonLeads + $lostLeads) > 0 ? round($wonLeads / ($wonLeads + $lostLeads) * 100) : null,
@@ -159,7 +155,7 @@ class DashboardController extends Controller
             'deltas' => ['leads' => $this->delta($trends['leads']), 'properties' => $this->delta($trends['properties'])],
             'activity' => $activity,
             'pipeline' => $pipeline,
-            'stage_flow' => $stagePipeline->where('is_closed', 0)->values()->map(fn ($s) => ['name' => $s->name, 'color' => $s->color, 'total' => (int) $s->total]),
+            'stage_flow' => $stagePipeline->where('open', '>', 0)->values()->map(fn ($s) => ['name' => $s->name, 'color' => $s->color, 'total' => $s->open]),
             'unstaged_leads' => $unstagedLeads,
             'stale_leads' => $staleLeads,
             'featured_expiring' => $featuredExpiring,

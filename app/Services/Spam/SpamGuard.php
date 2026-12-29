@@ -30,10 +30,13 @@ class SpamGuard
 {
     /** Set on a replayed ("Not spam") request so it isn't checked again. */
     public const RELEASED = 'spam_guard.released';
-    /** Encrypted page-load time the website sends with every form (window.MW_FORM_TS). */
+    /** Encrypted page-load time (window.MW_FORM_TS), as a form field — landing pages. */
     public const TOKEN_FIELD = '_ts';
-    /** Set to 1 by the website when a hidden trap field on the page was filled in. */
+    /** The same token as a header: the website adds it to every post (resources/js/bootstrap.js). */
+    public const TOKEN_HEADER = 'X-Form-Token';
+    /** Set to 1 by the website when a hidden trap field on the page was filled in (field or header). */
     public const HONEYPOT_FIELD = '_hp';
+    public const HONEYPOT_HEADER = 'X-Form-Trap';
     /** The trap field itself on landing pages (plain HTML forms post it directly). */
     public const LANDING_HONEYPOT = 'mw_website';
 
@@ -123,11 +126,12 @@ class SpamGuard
         $senders = array_values(array_filter([SpamRule::senderKey($contact['email'] ?? null), SpamRule::senderKey($contact['phone'] ?? null)]));
 
         // --- Bot signs
-        if ($request->filled(self::HONEYPOT_FIELD) || $request->filled(self::LANDING_HONEYPOT)) {
+        if ($request->filled(self::HONEYPOT_FIELD) || $request->filled(self::LANDING_HONEYPOT) || $request->header(self::HONEYPOT_HEADER)) {
             $add(10, 'Filled in the hidden trap field — only bots can see it');
         }
 
-        $token = (string) $request->input(self::TOKEN_FIELD, '');
+        $token = $request->input(self::TOKEN_FIELD) ?: $request->header(self::TOKEN_HEADER);
+        $token = is_string($token) ? $token : '';
         if ($token === '') {
             // The app (signed in with a token) doesn't load the website page, so it has no form token.
             if (!$request->bearerToken()) {
@@ -301,10 +305,11 @@ class SpamGuard
         if (!empty($meta['user']['type']) && class_exists($meta['user']['type'])) {
             $user = $meta['user']['type']::find($meta['user']['id'] ?? null);
         }
-        $replay->setUserResolver(fn () => $user);
 
         $previous = app('request');
         app()->instance('request', $replay);
+        // After the swap: binding a request makes Laravel point it at whoever is signed in now (the admin).
+        $replay->setUserResolver(fn () => $user);
         Facade::clearResolvedInstance('request');
         try {
             $controller = app($config['action'][0]);

@@ -716,14 +716,16 @@ class Meta
 
     /**
      * Ads Manager's create flow: a new campaign with its ad set and ad, or a new ad set (and ad) in an existing campaign, or a new ad in an
-     * existing ad set. Everything is created paused unless $d['start_now']. If a later step fails, what was made stays (paused) and the message
-     * says what is missing. Returns the campaign id.
+     * existing ad set. Everything is created paused; with $d['start_now'] it is switched on once the ad is in place. If a later step fails, what
+     * was made stays (paused) and the message says what is missing. If only switching it on fails, the publish still counts as done and
+     * $warnings says so. Returns the campaign id.
      */
     public static function build(AdConnection $c, array $d): string
     {
+        self::$warnings = [];
         $act = $c->external_account_id;
         $unit = self::unit($c);
-        $status = ! empty($d['start_now']) ? 'ACTIVE' : 'PAUSED';
+        $new = [];   // what this call made, switched on at the end
         $post = fn (string $path, array $body, ?string $token = null) => AdConnection::http($token ?? $c->token())->asForm()->post(self::graph($path),
             array_map(fn ($v) => is_array($v) ? json_encode($v) : $v, array_filter($body, fn ($v) => $v !== null && $v !== '')))->throw()->json();
         $time = fn (?string $v) => $v ? \Illuminate\Support\Carbon::parse($v, $d['tz'] ?? null)->toIso8601String() : null;
@@ -735,11 +737,12 @@ class Meta
 
         // 1. campaign
         if ($d['mode'] === 'new') {
-            $campaignId = (string) $post("/$act/campaigns", [
-                'name' => $d['campaign_name'], 'objective' => $objective, 'status' => $status, 'buying_type' => 'AUCTION',
+            $campaignId = (string) self::firstStep(fn () => $post("/$act/campaigns", [
+                'name' => $d['campaign_name'], 'objective' => $objective, 'status' => 'PAUSED', 'buying_type' => 'AUCTION',
                 'special_ad_categories' => $d['special_categories'] ?: [], 'special_ad_category_country' => $d['special_categories'] ? ($d['countries'] ?: ['US']) : null,
                 ...($cbo ? $budget($d['budget_type'], $d['budget']) + ['bid_strategy' => $d['bid_strategy']] : []),
-            ])['id'];
+            ]))['id'];
+            $new[] = $campaignId;
         } else {
             $campaignId = (string) $d['target_campaign'];
             self::own($c, $campaignId);
@@ -772,11 +775,12 @@ class Meta
                     default => null,
                 };
                 $adsetId = (string) $post("/$act/adsets", [
-                    'name' => $d['adset_name'], 'campaign_id' => $campaignId, 'status' => $status, 'billing_event' => 'IMPRESSIONS',
+                    'name' => $d['adset_name'], 'campaign_id' => $campaignId, 'status' => 'PAUSED', 'billing_event' => 'IMPRESSIONS',
                     'optimization_goal' => $d['performance_goal'], 'destination_type' => ['instant_forms' => 'ON_AD', 'website' => 'WEBSITE'][$location] ?? null,
                     'promoted_object' => $promoted, 'targeting' => $targeting, 'start_time' => $time($d['start_time'] ?? null), 'end_time' => $time($d['end_time'] ?? null),
                     ...($budgetOnCampaign ? [] : $budget($d['adset_budget_type'], $d['adset_budget']) + ['bid_strategy' => $d['bid_strategy']]), ...$bid(),
                 ])['id'];
+                $new[] = $adsetId;
                 $made = $d['mode'] === 'new' ? 'The campaign and ad set were created (paused)' : 'The ad set was created (paused)';
             }
 
@@ -806,13 +810,40 @@ class Meta
                     'call_to_action' => ['type' => $d['cta'], 'value' => $form ? ['lead_gen_form_id' => $form] : ['link' => $site]],
                 ]),
             ])])['id'];
-            $post("/$act/ads", ['name' => $d['ad_name'], 'adset_id' => $adsetId, 'creative' => ['creative_id' => $creative], 'status' => $status,
-                'tracking_specs' => ! empty($d['track_website']) && ! empty($d['track_pixel']) ? [['action.type' => ['offsite_conversion'], 'fb_pixel' => [$d['track_pixel']]]] : null]);
-        } catch (AdsException|\Illuminate\Http\Client\RequestException $e) {
-            throw new AdsException("$made, but the rest could not be added: ".AdsException::reason($e).' Finish it in Ads Manager.');
+            $new[] = (string) $post("/$act/ads", ['name' => $d['ad_name'], 'adset_id' => $adsetId, 'creative' => ['creative_id' => $creative], 'status' => 'PAUSED',
+                'tracking_specs' => ! empty($d['track_website']) && ! empty($d['track_pixel']) ? [['action.type' => ['offsite_conversion'], 'fb_pixel' => [$d['track_pixel']]]] : null])['id'];
+        } catch (AdsException|\Illuminate\Http\Client\RequestException|\Illuminate\Http\Client\ConnectionException $e) {
+            throw new AdsException("$made, but the rest could not be added: ".self::why($e).' Finish it in Ads Manager.');
+        }
+        if (! empty($d['start_now'])) {   // everything exists by now: a failure here is a warning, or publishing again would make a second campaign
+            try {
+                foreach (array_reverse($new) as $id) {   // the ad first and the campaign last, so nothing runs until all of it is on
+                    $post("/$id", ['status' => 'ACTIVE']);
+                }
+            } catch (AdsException|\Illuminate\Http\Client\RequestException|\Illuminate\Http\Client\ConnectionException $e) {
+                report($e);
+                self::$warnings[] = AdsException::unanswered($e)
+                    ? 'Meta did not confirm that it is switched on, so it may be paused or already running. Check it in Ads Manager before you publish it again.'
+                    : 'It could not be switched on ('.rtrim(AdsException::reason($e), '. ').'). Switch it on in Ads Manager; publishing it again would make a second campaign.';
+            }
         }
 
         return $campaignId;
+    }
+
+    /** What the last build() could not finish after everything was created, for the success message. @var string[] */
+    public static array $warnings = [];
+
+    /** Why a step of a new campaign failed, for the message. */
+    private static function why(\Throwable $e): string
+    {
+        return AdsException::unanswered($e) ? 'Meta did not answer, so the last step may have gone through. Check it before you publish again.' : AdsException::reason($e);
+    }
+
+    /** Creates the campaign itself; without a clear answer the message says to look for it first. */
+    private static function firstStep(\Closure $create): mixed
+    {
+        return AdsException::creating($create, 'Meta did not answer, so the campaign may already have been created (paused). Check Ads Manager before you publish it again.');
     }
 
     /** Deletes a campaign, ad set or ad of this account (with everything under it). */
@@ -840,15 +871,16 @@ class Meta
      */
     public static function createCampaign(AdConnection $c, array $d): string
     {
+        self::$warnings = [];
         $act = $c->external_account_id;
         $leads = $d['goal'] === 'leads';
         $post = fn (string $path, array $body, ?string $token = null) => AdConnection::http($token ?? $c->token())->asForm()->post(self::graph($path),
             array_map(fn ($v) => is_array($v) ? json_encode($v) : $v, $body))->throw()->json();
 
-        $id = (string) $post("/$act/campaigns", [
+        $id = (string) self::firstStep(fn () => $post("/$act/campaigns", [
             'name' => $d['name'], 'objective' => $leads ? 'OUTCOME_LEADS' : 'OUTCOME_TRAFFIC', 'status' => 'PAUSED',
             'special_ad_categories' => [], 'daily_budget' => (int) round($d['budget'] * self::unit($c)), 'bid_strategy' => 'LOWEST_COST_WITHOUT_CAP',
-        ])['id'];
+        ]))['id'];
         if (empty($d['image'])) {
             return $id;
         }
@@ -873,8 +905,8 @@ class Meta
                 'call_to_action' => $leads ? ['type' => 'SIGN_UP', 'value' => ['lead_gen_form_id' => $form]] : ['type' => 'LEARN_MORE', 'value' => ['link' => $d['website']]],
             ]]])['id'];
             $post("/$act/ads", ['name' => $d['name'].' ad', 'adset_id' => $adset, 'creative' => ['creative_id' => $creative], 'status' => 'PAUSED']);
-        } catch (AdsException|\Illuminate\Http\Client\RequestException $e) {
-            throw new AdsException('The campaign was created (paused), but its '.($leads ? 'lead form, ' : '').'ad set or ad could not be added: '.AdsException::reason($e).' Finish it in Ads Manager.');
+        } catch (AdsException|\Illuminate\Http\Client\RequestException|\Illuminate\Http\Client\ConnectionException $e) {
+            throw new AdsException('The campaign was created (paused), but its '.($leads ? 'lead form, ' : '').'ad set or ad could not be added: '.self::why($e).' Finish it in Ads Manager.');
         }
 
         return $id;

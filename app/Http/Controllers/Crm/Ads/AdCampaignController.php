@@ -44,12 +44,16 @@ class AdCampaignController extends Controller
     public function create(Request $r)
     {
         $ready = $this->ready();
+        $draft = $r->query('draft') ? \App\Models\AdCampaignDraft::find((int) $r->query('draft')) : null;   // only this owner's drafts
+        if ($draft && ! $ready->has($draft->ad_connection_id)) {
+            return $this->fail('The ad account of this draft needs to be connected again: open Ads › Ad accounts and click Reconnect, then open the draft.');
+        }
         if ($ready->isEmpty()) {
             return $this->fail('Connect an ad account first.', 404);
         }
+        abort_if($r->query('draft') && ! $draft, 404);
 
         $account = $ready->has((int) $r->query('account')) ? (int) $r->query('account') : $ready->keys()->first();
-        $draft = $r->query('draft') ? \App\Models\AdCampaignDraft::findOrFail((int) $r->query('draft')) : null;
         if ($draft) {   // continue a draft: its fields fill the form
             $account = $draft->ad_connection_id;
         }
@@ -333,16 +337,25 @@ class AdCampaignController extends Controller
     {
         $id = AdAccountController::attempt(fn () => ($d['builder'] ?? null) === 'meta' ? \App\Services\Ads\Meta::build($c, $d) : $c->svc()::createCampaign($c, $d), $error);
         if ($error) {
-            return $this->fail($c->label()." refused the campaign: $error");
+            report(new \RuntimeException("Ad campaign publish did not finish ({$c->provider}, connection {$c->id}): $error"));   // in the log too, so a failed publish can be looked into
+            return $this->fail("Publishing to {$c->label()} did not finish: $error");   // a refusal, a timeout or a campaign that was only partly made: the reason says which
         }
         $c->flush();
         $r->input('draft_id') && \App\Models\AdCampaignDraft::whereKey((int) $r->input('draft_id'))->delete();   // published: the draft is done
         $this->audit($c, 'campaign_created', ['campaign_id' => $id, 'campaign' => $d['name'], 'goal' => $d['goal'], 'daily_budget' => $d['budget']]);
 
-        $live = ! empty($d['start_now']);
-        $warn = $c->provider === 'google' ? \App\Services\Ads\GoogleAds::$warnings : [];
+        $warn = match ($c->provider) {
+            'google' => \App\Services\Ads\GoogleAds::$warnings,
+            'meta' => \App\Services\Ads\Meta::$warnings,   // created, but not (surely) switched on
+            default => [],
+        };
+        $state = match (true) {
+            $c->provider === 'meta' && $warn => 'was created with its ad.',
+            ! empty($d['start_now']) => 'is published and running.',
+            default => "created with its ad, paused. Check it in {$c->label()} if you like, then click Enable here to start it.",
+        };
 
-        return $this->ok("Campaign \"{$d['name']}\" ".($live ? 'is published and running.' : "created with its ad, paused. Check it in {$c->label()} if you like, then click Enable here to start it.").($warn ? ' '.implode(' ', $warn) : ''), ['account' => $c->id, 'campaign_id' => $id]);
+        return $this->ok("Campaign \"{$d['name']}\" ".$state.($warn ? ' '.implode(' ', $warn) : ''), ['account' => $c->id, 'campaign_id' => $id]);
     }
 
     /**

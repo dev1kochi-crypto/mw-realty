@@ -14,6 +14,7 @@ export function useVoiceInput(language) {
     const supported = recorder.supported || recognitionSupported;
     const listening = ref(false);
     const transcribing = ref(false);
+    let turn = 0; // goes up on every listen() and abort(), so an aborted turn never returns its words
 
     async function hear(onPreview) {
         const locale = language()?.speech;
@@ -34,7 +35,8 @@ export function useVoiceInput(language) {
                 continuous: true,
             });
         };
-        const { blob, error } = await recorder.record({ onStart: live });
+        const { blob, error, cancelled } = await recorder.record({ onStart: live });
+        if (cancelled) return { text: '', error: null }; // the live words may already be the next turn's
         abortListening();
         if (error) return { text: preview, error: preview ? null : error };
         if (!blob) return { text: preview, error: null };
@@ -47,11 +49,13 @@ export function useVoiceInput(language) {
 
     async function listen({ onPreview = () => {} } = {}) {
         cancelSpeech();
+        const mine = ++turn;
         listening.value = true;
         try {
-            return await hear(onPreview);
+            const result = await hear((words) => { if (mine === turn) onPreview(words); });
+            return mine === turn ? result : { text: '', error: null };
         } finally {
-            listening.value = false;
+            if (mine === turn) listening.value = false;
         }
     }
 
@@ -61,6 +65,7 @@ export function useVoiceInput(language) {
     }
 
     function abort() {
+        turn++;
         if (listening.value) { recorder.abort(); abortListening(); listening.value = false; }
         cancelSpeech();
     }

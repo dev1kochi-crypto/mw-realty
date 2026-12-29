@@ -189,6 +189,17 @@ class Property extends Model
     }
 
     /**
+     * Reloads the listing and locks its row until the transaction ends. A plain refresh() inside a
+     * transaction can still show the row as it was before another request's save.
+     */
+    public function refreshLocked(): static
+    {
+        $current = static::whereKey($this->getKey())->lockForUpdate()->firstOrFail();
+
+        return $this->refresh()->setRawAttributes($current->getAttributes(), true);
+    }
+
+    /**
      * May this listing be switched on for the website? Approved by Super Admin, not sold, and the
      * DLD permit (when a date is recorded) hasn't expired. Every write of `status` = true checks this.
      */
@@ -196,9 +207,17 @@ class Property extends Model
     {
         return $this->compliance_status === self::COMPLIANCE_APPROVED
             && !$this->isSold()
-            && (!$this->permit_expires_at || $this->permit_expires_at->gte(today()))
+            && !$this->permitExpired()
             // Listing Review: waiting for Super Admin, or rejected until the agency resubmits it.
             && !$this->review_hold;
+    }
+
+    /** The permit's expiry date has passed (UAE date). Never for a listing that needs no permit; an unknown permit type counts. */
+    public function permitExpired(): bool
+    {
+        return $this->permit_expires_at !== null
+            && !in_array($this->permit_type, \App\Support\PermitRules::withoutPermit(), true)
+            && $this->permit_expires_at->lt(\App\Support\PermitRules::today());
     }
 
     public function complianceLabel(): string
@@ -222,8 +241,24 @@ class Property extends Model
 
     public function awaitingApproval(): bool
     {
+        // One that needs no permit has nothing to validate, so it can only be waiting for approval (see needsOldPermitReview()).
         return $this->compliance_status === self::COMPLIANCE_PENDING
-            && \App\Support\PermitRules::needsApproval($this->permit_type);
+            && (\App\Support\PermitRules::needsApproval($this->permit_type)
+                || in_array($this->permit_type, \App\Support\PermitRules::withoutPermit(), true));
+    }
+
+    /** `metadata` key: the account saved a listing that is in needsOldPermitReview()'s state; kept until Super Admin approves it. */
+    public const OLD_PERMIT_REVIEW = 'old_permit_review';
+
+    /**
+     * Needs no permit, but was taken off the website by an old permit date: only Super Admin can put it
+     * back (ListingComplianceService::afterSave), whatever the account changes meanwhile.
+     */
+    public function needsOldPermitReview(): bool
+    {
+        return !empty($this->metadata[self::OLD_PERMIT_REVIEW])
+            || ($this->compliance_status === self::COMPLIANCE_EXPIRED
+                && in_array($this->permit_type, \App\Support\PermitRules::withoutPermit(), true));
     }
 
     /** Bootstrap badge classes for the compliance state (listing cards, approvals table). */
@@ -241,8 +276,17 @@ class Property extends Model
     public function scopeCompliant($query)
     {
         return $query->where('properties.compliance_status', self::COMPLIANCE_APPROVED)
-            ->where(fn ($q) => $q->whereNull('properties.permit_expires_at')->orWhereDate('properties.permit_expires_at', '>=', today()))
+            ->where(fn ($q) => $q->whereNull('properties.permit_expires_at')
+                ->orWhereDate('properties.permit_expires_at', '>=', \App\Support\PermitRules::today())
+                ->orWhereIn('properties.permit_type', \App\Support\PermitRules::withoutPermit()))
             ->where('properties.review_hold', false);
+    }
+
+    /** Listings whose permit expiry date matters: all but those that need no permit (an unknown permit type counts). */
+    public function scopeWithPermitExpiry($query)
+    {
+        return $query->whereNotNull('properties.permit_expires_at')
+            ->where(fn ($q) => $q->whereNull('properties.permit_type')->orWhereNotIn('properties.permit_type', \App\Support\PermitRules::withoutPermit()));
     }
 
     /** Listing Review cases this listing is part of (App\Services\ListingReview\ListingReviewService). */
@@ -531,6 +575,17 @@ class Property extends Model
                 $q->orWhereHas('owner', fn ($o) => $o->whereRaw('LOWER(name) LIKE ?', [$like])->orWhereRaw('LOWER(company_name) LIKE ?', [$like]));
             }
         });
+    }
+
+    /**
+     * Super Admin's search on Properties, Commercial and Listing Permits: portalSearch() plus the names
+     * the rows show — the owner, and the agent the listing is assigned to.
+     */
+    public function scopePortalSearchWithNames($query, string $search)
+    {
+        return $query->where(fn ($q) => $q->portalSearch($search)
+            ->orWhereHas('owner', fn ($o) => $o->displayNameLike($search))
+            ->orWhereHas('agent', fn ($a) => $a->displayNameLike($search)));
     }
 
     /**

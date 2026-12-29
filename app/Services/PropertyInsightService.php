@@ -28,7 +28,7 @@ class PropertyInsightService
     /**
      * Up to $limit listings a buyer would compare this one with: same purpose and type, price within the
      * band, bedrooms within ±1 — ranked by same community, bedrooms, price and distance. Topped up with
-     * looser matches (same type or same community) so the slider is never short when the area is thin.
+     * looser matches (same purpose, and same type or same community) when the area is thin.
      */
     public function comparables(Property $property, int $limit = 6): Collection
     {
@@ -54,7 +54,10 @@ class PropertyInsightService
                 Property::where('status', true)->available()
                     ->where('id', '!=', $property->id)
                     ->whereNotIn('id', $ranked->pluck('id'))
-                    ->where(fn ($q) => $q->where('property_type', $property->property_type)->orWhere('location', $property->location))
+                    ->where('listing_type', $property->listing_type)
+                    // Without a location, "same community" can't be told: orWhere('location', null) would match every listing that has none.
+                    ->where(fn ($q) => $q->where('property_type', $property->property_type)
+                        ->when($property->location, fn ($q) => $q->orWhere('location', $property->location)))
                     ->with('details')->displayOrder()->take($limit - $ranked->count())->get()
             );
         }

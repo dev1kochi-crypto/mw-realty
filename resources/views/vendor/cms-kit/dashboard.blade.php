@@ -19,9 +19,10 @@
     $partners = $accountStatus['approved'];
     $leadsTotal = $stats['crm_leads'];
 
-    $wonLeads = $stagePipeline->filter(fn ($s) => $s->is_closed && !str_contains(strtolower($s->name), 'lost'))->sum('total');
-    $lostLeads = $stagePipeline->filter(fn ($s) => $s->is_closed && str_contains(strtolower($s->name), 'lost'))->sum('total');
-    $openLeads = $stagePipeline->where('is_closed', 0)->sum('total') + $unstagedLeads;
+    // Won / lost by the same rule as Reports (LeadStage::LOST_PATTERN): Dropped, Cancelled… count as lost.
+    $wonLeads = $stagePipeline->sum('won');
+    $lostLeads = $stagePipeline->sum('lost');
+    $openLeads = $stagePipeline->sum('open') + $unstagedLeads;
     $winRate = ($wonLeads + $lostLeads) > 0 ? round($wonLeads / ($wonLeads + $lostLeads) * 100) : null;
     $stageMax = max($stagePipeline->max('total') ?? 0, $unstagedLeads, 1);
 
@@ -515,14 +516,17 @@
             @else
                 @foreach($stagePipeline as $stage)
                     @php
-                        $isLost = $stage->is_closed && str_contains(strtolower($stage->name), 'lost');
-                        $isWon = $stage->is_closed && !$isLost;
+                        $isLost = $stage->lost === $stage->total;
+                        $isWon = $stage->won === $stage->total;
+                        // Accounts can use one stage name for an open and a closed stage: then the tag says how many of the row are closed.
+                        $closedPart = $isWon || $isLost ? null : ($stage->won ? $stage->won . ' won' : ($stage->lost ? $stage->lost . ' lost' : null));
                     @endphp
-                    <div class="hbar {{ $isWon ? 'is-won' : ($isLost ? 'is-lost' : '') }}" title="{{ $stage->name }}: {{ $stage->total }} {{ \Illuminate\Support\Str::plural('lead', $stage->total) }}">
+                    <div class="hbar {{ $isWon ? 'is-won' : ($isLost ? 'is-lost' : '') }}" title="{{ $stage->name }}: {{ $stage->total }} {{ \Illuminate\Support\Str::plural('lead', $stage->total) }}{{ $closedPart ? " ({$stage->open} open, {$closedPart})" : '' }}">
                         <div class="hbar-label">
                             {{ $stage->name }}
                             @if($isWon)<span class="stage-tag won"><i class="fas fa-check"></i> Won</span>@endif
                             @if($isLost)<span class="stage-tag lost">Lost</span>@endif
+                            @if($closedPart)<span class="stage-tag {{ $stage->won ? 'won' : 'lost' }}">{{ $closedPart }}</span>@endif
                         </div>
                         <div class="hbar-track"><div class="hbar-fill" style="width: {{ round($stage->total / $stageMax * 100) }}%;"></div></div>
                         <div class="hbar-value">{{ $stage->total }}<small>{{ $leadsTotal ? round($stage->total / $leadsTotal * 100) : 0 }}%</small></div>

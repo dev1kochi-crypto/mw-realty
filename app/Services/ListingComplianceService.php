@@ -11,6 +11,7 @@ use App\Notifications\ListingComplianceNotification;
 use App\Notifications\ListingReviewRequestedNotification;
 use App\Mail\ListingComplianceMail;
 use App\Mail\ListingReviewRequestedMail;
+use App\Support\PermitRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -82,7 +83,7 @@ class ListingComplianceService
             }
             if (!$property->permit_expires_at) {
                 $missing[] = 'Permit expiry date';
-            } elseif ($property->permit_expires_at->lt(today())) {
+            } elseif ($property->permitExpired()) {
                 $missing[] = 'A valid permit — the recorded one has expired';
             }
             if (\App\Support\PermitRules::requiresQr($type) && !$property->permit_qr) {
@@ -104,7 +105,7 @@ class ListingComplianceService
         $needsPermit = \App\Support\PermitRules::requiresPermit($property->permit_type);
 
         return match (true) {
-            $needsPermit && $property->permit_expires_at && $property->permit_expires_at->lt(today()) => Property::COMPLIANCE_EXPIRED,
+            $needsPermit && $property->permitExpired() => Property::COMPLIANCE_EXPIRED,
             $this->missingItems($property) !== [] => Property::COMPLIANCE_DRAFT,
             \App\Support\PermitRules::needsApproval($property->permit_type) => Property::COMPLIANCE_PENDING,
             !$needsPermit, (bool) $property->permit_verified_at => Property::COMPLIANCE_APPROVED,
@@ -118,11 +119,16 @@ class ListingComplianceService
      */
     public function afterSave(Property $property, ?array $before): void
     {
-        $property->refresh();
+        $property->refreshLocked();
         $changed = $before === null || $before !== $this->snapshot($property);
         $current = $property->compliance_status;
         $state = $this->stateFor($property);
-        $awaitsApproval = $state === Property::COMPLIANCE_PENDING && \App\Support\PermitRules::needsApproval($property->permit_type);
+        // Taken offline by an old permit date though it needs no permit: the account's save sends it to Super Admin.
+        $oldPermitReview = $this->holdForOldPermitReview($property, $before) && !\App\Support\PermitRules::requiresPermit($property->permit_type);
+        if ($oldPermitReview && $state === Property::COMPLIANCE_APPROVED) {
+            $state = Property::COMPLIANCE_PENDING;
+        }
+        $awaitsApproval = $state === Property::COMPLIANCE_PENDING && ($oldPermitReview || \App\Support\PermitRules::needsApproval($property->permit_type));
         $adminApproves = $awaitsApproval && $property->portal_user_id === null && $this->actingAsAdmin();
 
         $next = match (true) {
@@ -141,6 +147,7 @@ class ListingComplianceService
                 $next === Property::COMPLIANCE_APPROVED => \App\Support\PermitRules::requiresPermit($property->permit_type)
                     ? (in_array($property->permit_verified_via, ['dld', 'adrec'], true) ? 'Permit verified with ' . \App\Support\PermitRules::issuer($property->permit_type) . '.' : 'Permit verified.')
                     : 'No advertising permit needed.',
+                $oldPermitReview && $awaitsApproval => 'Waiting for MW Realty approval. It needs no permit, but was taken off the website by an old permit date.',
                 $awaitsApproval => 'Waiting for MW Realty approval.',
                 $next === Property::COMPLIANCE_PENDING => 'Permit not verified yet — validate it in Core details.',
                 default => null,
@@ -150,6 +157,10 @@ class ListingComplianceService
             ] + ($next === Property::COMPLIANCE_APPROVED ? ['compliance_reviewed_at' => now(), 'permit_expiry_notified_at' => null] : [])
               + ($adminApproves ? ['compliance_reviewed_by' => Auth::guard('cms')->id()] + $this->manualVerification($property) : []));
 
+            if ($next === Property::COMPLIANCE_APPROVED && $this->actingAsAdmin()) {
+                $this->clearOldPermitReview($property);
+            }
+
             if ($next === Property::COMPLIANCE_PENDING && $awaitsApproval && !$this->actingAsAdmin()) {
                 $this->notifyAdmins($property, $before !== null && $current !== Property::COMPLIANCE_DRAFT);
                 $this->notifyAccount($property, 'submitted');
@@ -157,7 +168,7 @@ class ListingComplianceService
         }
 
         // Duplicate / risk screening (Listing Review) — may hold the listing off the website.
-        app(\App\Services\ListingReview\ListingReviewService::class)->screen($property->refresh());
+        app(\App\Services\ListingReview\ListingReviewService::class)->screen($property->refreshLocked());
 
         if ($property->status && !$property->canGoLive()) {
             $property->update(['status' => false]);
@@ -176,11 +187,40 @@ class ListingComplianceService
                 'compliance_reviewed_by' => Auth::guard('cms')->id(),
                 'permit_expiry_notified_at' => null,
             ] + $this->manualVerification($property));
+            $this->clearOldPermitReview($property);
             // Approval publishes the listing; the owner can still switch it off afterwards.
             $property->update(['status' => $property->canGoLive()]);
         });
 
         $this->notifyAccount($property, 'approved');
+    }
+
+    /**
+     * Is this an account's save of a listing only Super Admin can put back (Property::needsOldPermitReview)?
+     * $before is the listing as it was: changing the permit type doesn't get round it, as the listing is
+     * marked until Super Admin approves or saves it.
+     */
+    private function holdForOldPermitReview(Property $property, ?array $before): bool
+    {
+        if ($before === null || $this->actingAsAdmin()) {
+            return false;
+        }
+        if (!empty($property->metadata[Property::OLD_PERMIT_REVIEW])) {
+            return true;
+        }
+        if ($property->compliance_status !== Property::COMPLIANCE_EXPIRED || !in_array($before['permit_type'], PermitRules::withoutPermit(), true)) {
+            return false;
+        }
+        $property->update(['metadata' => [Property::OLD_PERMIT_REVIEW => true] + (array) $property->metadata]);
+
+        return true;
+    }
+
+    private function clearOldPermitReview(Property $property): void
+    {
+        if (!empty($property->metadata[Property::OLD_PERMIT_REVIEW])) {
+            $property->update(['metadata' => array_diff_key((array) $property->metadata, [Property::OLD_PERMIT_REVIEW => true])]);
+        }
     }
 
     /** Permit columns recording a by-hand check, for a permit that isn't verified yet. */
@@ -205,13 +245,13 @@ class ListingComplianceService
         $this->notifyAccount($property, 'changes_requested');
     }
 
-    /** Scheduled: takes listings whose DLD permit has expired off the website. Returns how many. */
+    /** Scheduled: takes listings whose DLD permit has expired off the website (not those that need no permit). Returns how many. */
     public function expireDue(): int
     {
         $count = 0;
         Property::where('compliance_status', Property::COMPLIANCE_APPROVED)
-            ->whereNotNull('permit_expires_at')
-            ->whereDate('permit_expires_at', '<', today())
+            ->withPermitExpiry()
+            ->whereDate('permit_expires_at', '<', PermitRules::today())
             ->chunkById(200, function ($properties) use (&$count) {
                 foreach ($properties as $property) {
                     $this->transition($property, Property::COMPLIANCE_EXPIRED, 'DLD permit expired on ' . $property->permit_expires_at->format('d M Y') . '.', ['status' => false], 'system');
@@ -229,9 +269,9 @@ class ListingComplianceService
         $count = 0;
         Property::where('compliance_status', Property::COMPLIANCE_APPROVED)
             ->whereNull('permit_expiry_notified_at')
-            ->whereNotNull('permit_expires_at')
-            ->whereDate('permit_expires_at', '>=', today())
-            ->whereDate('permit_expires_at', '<=', today()->addDays(self::EXPIRY_REMINDER_DAYS))
+            ->withPermitExpiry()
+            ->whereDate('permit_expires_at', '>=', PermitRules::today())
+            ->whereDate('permit_expires_at', '<=', PermitRules::today()->addDays(self::EXPIRY_REMINDER_DAYS))
             ->chunkById(200, function ($properties) use (&$count) {
                 foreach ($properties as $property) {
                     $property->update(['permit_expiry_notified_at' => now()]);

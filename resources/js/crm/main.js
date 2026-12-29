@@ -1,6 +1,7 @@
 import { createApp } from 'vue';
 import App from './App.vue';
 import router from './router';
+import './pages/ad-manager/useAdsConnect'; // an ad sign-in started before a reload is heard on any screen
 // Screen styles carried over from the Blade pages they replace (the rest is public/portal/css/portal.css).
 import './styles/layout.css';
 import './styles/help.css';
