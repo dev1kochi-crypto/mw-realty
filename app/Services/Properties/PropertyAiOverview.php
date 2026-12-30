@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\Cache;
  * Every number is worked out here, never by the AI: price per sq.ft, purchase costs (DLD etc., from
  * config/property_compare.php), down payment and example mortgage (admin "Buying rules" in CMS ›
  * Calculators › Mortgage, defaults in config/ai_overview.php), the payment plan in AED (the listing's
- * own plan from the CRM, or the admin default for off-plan), market estimates (PropertyInsightService),
+ * own plan from the CRM, or the admin default for off-plan, which is only an example: the page labels
+ * it "typical" and the text never gets it as a fact), market estimates (PropertyInsightService),
  * buyer demand (MarketDemandService) and nearby places with distances. The AI only writes the words
  * around those facts and is told to invent nothing. One overview is cached per listing facts +
  * language. With no AI configured, or on failure, the text is put together from the same facts
@@ -250,7 +251,7 @@ class PropertyAiOverview
                 'minimum_down_payment_uae_resident' => $n['mortgage']['down_pct'] . '% = ' . $money($n['mortgage']['down_payment']),
                 'cash_needed_with_mortgage' => $money($n['mortgage']['cash_needed']),
                 'example_mortgage' => $money($n['mortgage']['monthly']) . " a month over {$n['mortgage']['years']} years at {$n['mortgage']['rate_pct']}%",
-                'payment_plan' => isset($n['payment_plan']) ? $this->planFact($n['payment_plan'], $money) : null,
+                'payment_plan' => $this->hasOwnPlan($n) ? $this->planFact($n['payment_plan'], $money) : null,
                 'golden_visa' => ($n['golden_visa']['eligible'] ?? false) ? 'price meets the AED ' . number_format($n['golden_visa']['min']) . ' Golden Visa threshold' : null,
                 'tax' => config('property_compare.uae_tax_note'),
                 'admin_notes' => trim((string) ($rules['notes'] ?? '')) ?: null,
@@ -259,10 +260,16 @@ class PropertyAiOverview
         ], fn ($v) => $v !== null && $v !== []);
     }
 
-    /** The payment plan in words for the AI. */
+    /** Is the payment plan the listing's own (not the typical example for off-plan homes)? */
+    private function hasOwnPlan(array $n): bool
+    {
+        return ($n['payment_plan']['source'] ?? null) === 'listing';
+    }
+
+    /** The listing's own payment plan in words for the AI. */
     private function planFact(array $p, callable $money): string
     {
-        $prefix = $p['source'] === 'default' ? 'typical off-plan plan (developer to confirm): ' : 'payment plan: ';
+        $prefix = 'payment plan: ';
         if ($p['type'] === 'installments') {
             $freq = str_replace('_', '-', $p['frequency']);
 
@@ -282,7 +289,7 @@ class PropertyAiOverview
         $system = <<<TXT
 You write the "AI Overview" at the top of a property listing on MW Realty, a UAE property portal. It helps a buyer (or tenant) decide whether this home deserves serious thought.
 Use ONLY the facts in the JSON. Never invent numbers, prices, returns, places, distances, schools, amenities, developer claims or future events. If a fact is missing, leave the topic out.
-Be warm, confident and specific: lead with the real strengths (location, nearby places, price vs similar homes, yield, demand, payment plan, Golden Visa, no property tax). Only mention buyer or rental demand when "buyer_demand_for_this_kind_of_home" is given. Only mention places, transport or schools listed in "nearby_places" or the listing's key features.
+Be warm, confident and specific: lead with the real strengths (location, nearby places, price vs similar homes, yield, demand, payment plan, Golden Visa, no property tax). Only mention buyer or rental demand when "buyer_demand_for_this_kind_of_home" is given. Only mention places, transport or schools listed in "nearby_places" or the listing's key features. Only state payment plan terms (split, percentages, instalments) that are in "payment_plan" or in the listing's own title or key features; otherwise never name or guess any.
 Be honest about cautions (e.g. price above similar homes, low yield, off-plan delivery risk) — one or two, briefly.
 "Future outlook" may only reason from the facts given (12-month price change, demand, off-plan handover, nearby places); never promise growth or returns. No financial advice wording like "guaranteed".
 Write in the language with code "{$lang}". Plain text inside the JSON strings, no markdown, no emojis.
@@ -292,7 +299,7 @@ Reply with JSON only, exactly this shape:
  "why_buy": ["3 to 5 short reasons, each grounded in a fact"],
  "investment": "2 or 3 sentences on value and returns (price vs similar homes, rent, yield, demand, 12-month change)",
  "future": "1 or 2 sentences on the outlook, reasoning only from the facts",
- "payment": "1 or 2 sentences on how to pay (payment plan or mortgage + cash needed)",
+ "payment": "1 or 2 sentences on how to pay (the payment plan if given, or mortgage + cash needed)",
  "lifestyle": "1 or 2 sentences on what is nearby (schools, transport, shopping…) with distances",
  "consider": ["1 or 2 honest points to keep in mind"]}
 TXT;
@@ -339,7 +346,7 @@ TXT;
         if ($n['golden_visa']['eligible'] ?? false) {
             $why[] = 'Qualifies for the UAE 10-year Golden Visa.';
         }
-        if (isset($n['payment_plan'])) {
+        if ($this->hasOwnPlan($n)) {
             $why[] = "Flexible {$n['payment_plan']['label']} payment plan.";
         }
         if (!empty($facts['nearby_places'])) {

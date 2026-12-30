@@ -72,8 +72,9 @@ function paymentPlanPayload(pp) {
         handover_percent: num(pp.handover_percent) ?? 0,
         start: String(pp.start ?? '').trim(),
         notes: String(pp.notes ?? '').trim(),
-        steps: pp.steps.filter((r) => String(r.label).trim() !== '' && String(r.percent).trim() !== '')
-            .map((r) => ({ label: String(r.label).trim(), percent: Number(r.percent), due: String(r.due ?? '').trim() })),
+        // Only untouched rows are left out: a half-filled one is sent, so the server can say what is missing.
+        steps: pp.steps.filter((r) => [r.label, r.percent, r.due].some((v) => String(v ?? '').trim() !== ''))
+            .map((r) => ({ label: String(r.label ?? '').trim(), percent: num(r.percent), due: String(r.due ?? '').trim() })),
     });
 }
 
@@ -420,7 +421,13 @@ export function useListingForm(options, property, segment) {
         state.saving = true;
         state.errors = {};
         return http.post(property ? `/properties/${property.id}` : '/properties', formData())
-            .then((res) => res.data)
+            .then((res) => {
+                // A 200 page that isn't the CRM's reply (e.g. the web host's own check page) is not a save.
+                if (res.data?.success !== true || !res.data.id) {
+                    throw Object.assign(new Error('The server did not confirm the save. Your details are still here. Check the listings before you save again.'), { unexpectedReply: true });
+                }
+                return res.data;
+            })
             .catch((e) => {
                 if (e.response?.status === 422 && e.response.data?.errors) {
                     state.errors = e.response.data.errors;

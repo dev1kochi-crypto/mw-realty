@@ -2,9 +2,11 @@
 
 namespace App\Services\Properties;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -19,6 +21,13 @@ class PropertyAutofill
     private const ENDPOINT = 'https://api.x.ai/v1/chat/completions';
     private const MAX_TEXT = 24000;   // characters of PDF text sent
     private const MAX_SIDE = 2000;    // px, images are scaled down to this before sending
+    private const MAX_TOKENS = 4000;  // room for the longest answer clean() keeps; a cut-off answer is not valid JSON
+
+    /** Seconds one reading may take in all, a second try included: a web host may drop a request that takes too long. */
+    private const TIME_LIMIT = ['text' => 60, 'image' => 90, 'pdf' => 90];
+    private const FIRST_TRY = 40;     // seconds for a pasted text's first try, so that time is left for the second
+    private const MAX_WAIT = 5;       // seconds to wait for a busy service; asked to wait longer, the user is told instead
+    private const MIN_TRY = 8;        // seconds; with less left there is no second try
 
     /** Free-text / number fields the AI may fill (form key => what it is). */
     private const SCALARS = [
@@ -113,13 +122,7 @@ class PropertyAutofill
         $lists = $this->listOptions($options['option_lists'] ?? []);
         $languageName = collect($options['languages'] ?? [])->firstWhere('code', $language)['name'] ?? 'English';
 
-        $raw = $this->ask($this->prompt($selects, $lists, $languageName), $content);
-        $data = json_decode($this->stripFences($raw), true);
-        if (!is_array($data)) {
-            throw new RuntimeException($source === 'text'
-                ? 'The description could not be read. Please add a few more details and try again.'
-                : 'The document could not be read. Try a clearer photo or another file.');
-        }
+        $data = $this->ask($this->prompt($selects, $lists, $languageName), $content, $source);
 
         return $this->clean($data, $selects, $lists, $source);
     }
@@ -208,27 +211,81 @@ Notes: listing_type is "sale" for sale/buy and "rent" for rent/lease. category i
 TXT;
     }
 
-    private function ask(string $system, array $content): string
+    /**
+     * The AI's answer as an array. A failure that can pass by itself (no connection, busy, server error,
+     * an unreadable answer) is tried once more; what is left is logged with its cause and explained.
+     *
+     * @throws RuntimeException with a message for the user
+     */
+    private function ask(string $system, array $content, string $source): array
     {
         if (!$this->enabled()) {
             throw new RuntimeException('Auto-fill needs an AI key (GROK_API_KEY). Please ask your administrator.');
         }
-        $response = Http::timeout(90)->withToken((string) config('services.grok.api_key'))->post(self::ENDPOINT, [
+        $payload = [
             'model' => (string) config('services.grok.vision_model', config('services.grok.model')),
             'messages' => [
                 ['role' => 'system', 'content' => $system],
                 ['role' => 'user', 'content' => $content],
             ],
             'temperature' => 0.1,
-            'max_tokens' => 2500,
+            'max_tokens' => self::MAX_TOKENS,
             'response_format' => ['type' => 'json_object'],
-        ]);
-        if (!$response->successful()) {
-            Log::warning('Property autofill failed', ['status' => $response->status(), 'body' => Str::limit($response->body(), 500)]);
-            throw new RuntimeException('The AI could not read the document just now. Please try again.');
+        ];
+        $deadline = microtime(true) + self::TIME_LIMIT[$source];
+
+        for ($try = 1; ; $try++) {
+            $left = (int) floor($deadline - microtime(true));
+            [$data, $failure, $canRetry, $wait] = $this->attempt($payload, $source === 'text' && $try === 1 ? self::FIRST_TRY : $left, $source, $try);
+            if ($data !== null) {
+                return $data;
+            }
+            if (!$canRetry || $try === 2 || $wait > self::MAX_WAIT || $deadline - microtime(true) - $wait < self::MIN_TRY) {
+                throw new RuntimeException($failure);
+            }
+            Sleep::for($wait)->seconds();
+        }
+    }
+
+    /** One call. @return array{0: ?array, 1: string, 2: bool, 3: int} answer, message for the user, worth another try, seconds to wait first */
+    private function attempt(array $payload, int $timeout, string $source, int $try): array
+    {
+        $kept = $source === 'text' ? 'Your text is still here' : 'Nothing in the form was changed';
+        try {
+            $response = Http::connectTimeout(min(10, $timeout))->timeout($timeout)
+                ->withToken((string) config('services.grok.api_key'))->post(self::ENDPOINT, $payload);
+        } catch (ConnectionException $e) {
+            Log::warning('Property autofill failed', ['source' => $source, 'try' => $try, 'cause' => 'connection', 'error' => Str::limit($e->getMessage(), 300)]);
+
+            return [null, "The AI service did not answer in time. {$kept}. Please try again in a minute.", true, 0];
         }
 
-        return (string) $response->json('choices.0.message.content', '');
+        $status = $response->status();
+        if (!$response->successful()) {
+            Log::warning('Property autofill failed', ['source' => $source, 'try' => $try, 'status' => $status, 'body' => Str::limit($response->body(), 500)]);
+
+            return match (true) {
+                $status === 429 => [null, "The AI service is busy or has reached its limit. {$kept}. Please try again in a few minutes.", true, max(1, (int) $response->header('retry-after'))],
+                $status >= 500 => [null, "The AI service has a problem right now. {$kept}. Please try again in a minute.", true, 1],
+                // Key, credit or request refused: trying again can't help.
+                default => [null, "The AI service refused the request, so auto-fill is not available right now. {$kept}. Please tell your administrator.", false, 0],
+            };
+        }
+
+        $text = $response->json('choices.0.message.content');
+        $data = json_decode($this->stripFences(is_string($text) ? $text : ''), true);
+        if (is_array($data)) {
+            return [$data, '', false, 0];
+        }
+        // The answer itself is not logged: it can hold the owner's details.
+        $cutOff = $response->json('choices.0.finish_reason') === 'length';
+        Log::warning('Property autofill failed', ['source' => $source, 'try' => $try, 'status' => $status, 'cause' => $cutOff ? 'answer cut off' : 'answer is not JSON', 'length' => strlen((string) (is_string($text) ? $text : ''))]);
+
+        return [null, match (true) {
+            $cutOff => "The AI's answer stopped before it was complete. {$kept}. Please try again" . ($source === 'text' ? ', with a shorter description if yours is long.' : '.'),
+            $source !== 'text' => 'The document could not be read. Try a clearer photo or another file.',
+            default => "The AI service gave an answer that could not be read. {$kept}. Please try again.",
+        }, !$cutOff, 0];
     }
 
     private function stripFences(string $text): string

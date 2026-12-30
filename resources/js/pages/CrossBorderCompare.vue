@@ -22,7 +22,7 @@
                     <p>{{ t('cross_border.lead', 'Fill the slots with properties from any country — the comparison builds itself below, with every price in your currency.') }}</p>
                 </div>
 
-                <div v-if="filled" class="mw-xb__tools">
+                <div v-if="filled" class="mw-xb__tools" v-ai-guide="smallWindow ? { key: 'cross-border-tools', order: 10, label: t('assistant_guide.targets.cross_border_tools', 'Show only the rows that differ, or unlock buying costs, rental yields and market data.') } : null">
                     <label class="mw-xb__check"><input v-model="differencesOnly" type="checkbox"> {{ t('compare.differences_only', 'Only show differences') }}</label>
                     <div v-if="locked" class="mw-xb__unlock">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
@@ -30,7 +30,7 @@
                         <button type="button" @click="unlockOpen = true">{{ t('compare.unlock_cta', 'Unlock full comparison') }}</button>
                     </div>
                 </div>
-                <div class="mw-xb__board">
+                <div class="mw-xb__board" v-ai-guide="smallWindow ? { key: 'cross-border-board', order: 20, label: t('assistant_guide.targets.cross_border_board', 'Your picks side by side. Tap “Add property”, choose a country and pick a listing — add at least two to compare. On a phone, swipe sideways to see every column.') } : null">
                     <div class="mw-xb__scroll">
                         <table class="mw-xb__table">
                             <thead>
@@ -518,7 +518,14 @@ async function loadCountries() {
 }
 
 function onKey(e) { if (e.key === 'Escape' && pickerOpen.value) closePicker(); }
+
+// The assistant's tour: below 1200px the header it shows here on larger screens is folded into the menu
+// button, so the tour explains this page's own parts instead.
+const smallScreen = window.matchMedia('(max-width: 1199.98px)');
+const smallWindow = ref(smallScreen.matches);
+function onScreenChange(e) { smallWindow.value = e.matches; }
 onMounted(() => {
+    smallScreen.addEventListener('change', onScreenChange);
     loadCountries();
     loadDetails();
     document.addEventListener('pointerdown', onOutside);
@@ -526,6 +533,7 @@ onMounted(() => {
     nextTick(() => window.MWRealty && window.MWRealty.refresh());
 });
 onBeforeUnmount(() => {
+    smallScreen.removeEventListener('change', onScreenChange);
     observer?.disconnect();
     document.removeEventListener('pointerdown', onOutside);
     document.removeEventListener('keydown', onKey);

@@ -13,8 +13,11 @@ export const vAiGuide = {
     mounted: setGuideData,
     updated: setGuideData,
 };
-function setGuideData(el, { value }) {
-    if (!value?.key) return;
+function setGuideData(el, { value, oldValue }) {
+    if (!value?.key) {
+        if (oldValue?.key) ['aiGuide', 'aiLabel', 'aiOrder'].forEach((name) => delete el.dataset[name]);
+        return;
+    }
     el.dataset.aiGuide = value.key;
     el.dataset.aiLabel = value.label || '';
     el.dataset.aiOrder = String(value.order ?? 50);
@@ -140,11 +143,23 @@ const HEADER_ORDER = 80; // v-ai-guide order 80+ = site header (menu, login, lan
 const isHomePage = () => /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/?)?$/i.test(window.location.pathname);
 
 /**
+ * The header's menu button (its label in data-guide-menu): on small windows it stands in for the header's
+ * own targets, which are hidden there, so a tour of a page with nothing else to show still shows something.
+ */
+function menuButtonTarget() {
+    const el = [...document.querySelectorAll('[data-guide-menu]')].find(visible);
+    return el ? [{ key: 'menu-button', label: el.dataset.guideMenu, el, order: HEADER_ORDER }] : [];
+}
+
+/**
  * A tour of this page: every target in order, each explained by its label. The header (menu, login,
  * language, currency) is toured only on the home page — elsewhere the tour is about this page's content.
  */
 function startTour(intro) {
-    const all = guideTargets();
+    // A box marked as a property card on hover (AssistantSpot) but holding other targets is a whole section, not a card.
+    const found = guideTargets();
+    const marked = found.filter((t) => !t.el.dataset.aiProperty || !found.some((o) => o.el !== t.el && t.el.contains(o.el)));
+    const all = marked.length ? marked : menuButtonTarget();
     const content = all.filter((t) => t.order < HEADER_ORDER);
     const targets = (isHomePage() || !content.length ? all : content).sort(byPagePosition);
     if (!targets.length) return false;

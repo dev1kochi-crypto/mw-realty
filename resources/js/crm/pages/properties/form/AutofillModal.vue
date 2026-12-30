@@ -146,7 +146,7 @@ async function pick(chosen) {
     file.value = chosen;
     const body = new FormData();
     body.append('document', chosen);
-    await read(body, 'The document could not be read. Please try again.');
+    await read(body, 'Nothing in the form was changed. Please choose the file again in a minute.');
 }
 
 async function readText() {
@@ -155,18 +155,24 @@ async function readText() {
     file.value = null;
     const body = new FormData();
     body.append('text', text.value);
-    await read(body, 'The description could not be read. Please try again.');
+    await read(body, 'Your text is still here. Please try again in a minute.');
 }
 
-async function read(body, fallback) {
+async function read(body, whatNow) {
     step.value = 'reading';
     try {
         body.append('language', f.state.source);
         const { data } = await http.post('/properties/autofill', body);
+        if (!data?.fields) throw new Error('Not the CRM\'s reply');
         rows.value = buildRows(data);
         step.value = 'review';
     } catch (e) {
-        error.value = e.response?.data?.message || fallback;
+        // No message = the reply didn't come from the CRM: the connection dropped, or the web host answered with its own error page.
+        const status = e.response?.status;
+        if (status === 429) error.value = `Too many readings in a row. ${whatNow}`;
+        else if (e.response?.data?.message) error.value = e.response.data.message;
+        else if (status) error.value = `The server could not finish the reading (error ${status}). ${whatNow}`;
+        else error.value = `${e.isAxiosError ? 'The connection was lost before the answer arrived.' : 'The server sent an unexpected reply.'} ${whatNow}`;
         step.value = 'pick';
     }
 }

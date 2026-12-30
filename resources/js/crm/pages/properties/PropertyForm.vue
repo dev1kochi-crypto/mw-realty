@@ -47,7 +47,7 @@
 
         <AutofillModal :open="autofillOpen" @close="autofillOpen = false" />
 
-        <form id="propertyForm" novalidate @submit.prevent="submit" @input.capture="clearInvalid">
+        <form id="propertyForm" novalidate @submit.prevent="submit" @input="clearInvalid">
             <div v-if="f.state.banner" class="alert alert-danger property-validation-banner">{{ f.state.banner }}</div>
 
             <LangBar v-if="f.state.languages.length > 1" />
@@ -206,7 +206,10 @@ function load() {
         });
 }
 
-/** A required field that's still empty is red until typed in. */
+/**
+ * A required field that's still empty is red until typed in. Listens as the event bubbles, after the
+ * field's own v-model: re-rendering the field before that would put its old value back.
+ */
 function clearInvalid(event) {
     const invalid = f.value?.state.invalid;
     if (!invalid) return;
@@ -265,7 +268,7 @@ function submit() {
                 if (lang) form.state.lang = lang;
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
-                toastError(errorMessage(e));
+                toastError(e.unexpectedReply ? e.message : errorMessage(e));
             }
         });
 }

@@ -237,7 +237,7 @@ function logout(e) {
                             </li>
                         </ul>
                     </div>
-                    <button type="button" class="mobile-menu-toggle" data-bs-toggle="offcanvas" data-bs-target="#mobile-nav" :aria-label="t('nav.open_menu_aria')" aria-controls="mobile-nav" aria-expanded="false">
+                    <button type="button" class="mobile-menu-toggle" :data-guide-menu="t('assistant_guide.targets.menu_button', 'The menu: every page, the calculators, login, language and currency.')" data-bs-toggle="offcanvas" data-bs-target="#mobile-nav" :aria-label="t('nav.open_menu_aria')" aria-controls="mobile-nav" aria-expanded="false">
                         <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke-width="2" stroke-linecap="round"/></svg>
                     </button>
                 </div>
@@ -322,4 +322,13 @@ header .mw-nav__item--has-sub.is-suppressed:not(.is-open) .mw-nav__submenu .mw-n
     pointer-events: none;
     transform: translate(-50%, -6px) scale(0.97);
 }
+
+/* An open language / currency / account menu sits above the assistant (NoorShell robot, speech bubble and
+   dock, AssistantSpot hint: z-index 3965-3986), which covered the options: a click then closed the menu and
+   chose nothing. The options also take clicks from the first moment the menu shows, not a frame later. */
+header:has(.mw-dropdown.is-open) { z-index: 3988; }
+header .mw-dropdown.is-open .mw-dropdown__menu { transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s; }
+/* The side menu (below 1200px) gets the same place, with its backdrop: the assistant covered its options and links. */
+.mw-mobile-nav.offcanvas { z-index: 3989; }
+.mw-mobile-nav.offcanvas:is(.showing, .show, .hiding) ~ .offcanvas-backdrop { z-index: 3988; }
 </style>

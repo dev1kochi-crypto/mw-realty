@@ -91,7 +91,7 @@
             </div>
             <ol class="mw-pp__timeline">
                 <li v-for="(step, i) in plan.steps" :key="i">
-                    <span class="mw-pp__node" :style="{ background: colors[i % colors.length] }">{{ step.percent }}%</span>
+                    <span class="mw-pp__node" :style="{ background: colors[i % colors.length] }">{{ shortPercent(step.percent, 1) }}%</span>
                     <div class="mw-pp__node-body">
                         <strong>{{ step.label }}</strong>
                         <small v-if="step.due">{{ step.due }}</small>
@@ -123,6 +123,14 @@ const props = defineProps({
 const { t } = useStaticText();
 const colors = ['#c1263f', '#e0566c', '#244373', '#3d6bb3', '#1f9d55', '#f5a623'];
 
+/** A step's percentage for display, shortened (33.333333 → 33.3) but never to a misleading 0 or 100. */
+function shortPercent(value, decimals) {
+    const unit = 10 ** decimals;
+    const short = Math.round(value * unit) / unit;
+    if (short === 0 && value > 0) return `<${1 / unit}`;
+    return short === 100 && value < 100 ? 100 - 1 / unit : short;
+}
+
 const cycleLabel = computed(() => ({
     monthly: t('property_details.pp.monthly', 'Every month'),
     quarterly: t('property_details.pp.quarterly', 'Every 3 months'),
@@ -136,7 +144,7 @@ const explainer = computed(() => {
     if (p.type !== 'installments') {
         return t('property_details.pp.explain_steps', 'Pay in {n} steps as the project moves forward — {list}.')
             .replace('{n}', p.steps.length)
-            .replace('{list}', p.steps.map((s) => `${s.percent}% ${s.label.toLowerCase()}`).join(', '));
+            .replace('{list}', p.steps.map((s) => `${shortPercent(s.percent, 2)}% ${s.label.toLowerCase()}`).join(', '));
     }
     let text = t('property_details.pp.explain', 'Pay {initial} ({pct}%) to book, then {payment} {cycle} for {years} years')
         .replace('{initial}', props.money(p.initial)).replace('{pct}', p.down_percent)

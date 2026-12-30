@@ -89,14 +89,15 @@
                         <div class="input-group"><input v-model="row.percent" type="number" min="0" max="100" step="0.01" class="form-control" placeholder="20"><span class="input-group-text">%</span></div>
                     </div>
                     <div class="col-md-3"><input v-model="row.due" type="text" class="form-control" maxlength="120" placeholder="When, e.g. Within 30 days"></div>
-                    <div class="col-md-2 text-muted small">{{ price ? money(price * (Number(row.percent) || 0) / 100) : '' }}</div>
+                    <div class="col-md-2 text-muted small">{{ price ? money(stepAmounts[i]) : '' }}</div>
                     <div class="col-md-1 text-end">
                         <button type="button" class="btn btn-sm btn-outline-danger" title="Remove step" @click="pp.steps.splice(i, 1)"><i class="fas fa-trash"></i></button>
                     </div>
                 </div>
                 <div class="d-flex align-items-center gap-3">
                     <button type="button" class="btn btn-sm portal-btn-ghost" @click="addStep()"><i class="fas fa-plus me-1"></i> Add step</button>
-                    <span v-if="pp.steps.length" class="small" :class="stepTotal === 100 ? 'text-success' : 'text-danger'">
+                    <span v-if="stepProblem" class="small text-danger">{{ stepProblem }}</span>
+                    <span v-else-if="pp.steps.length" class="small" :class="stepTotal === 100 ? 'text-success' : 'text-danger'">
                         Total: {{ stepTotal }}%<template v-if="stepTotal !== 100"> — the steps should add up to 100%</template>
                     </span>
                 </div>
@@ -137,7 +138,11 @@ const preview = computed(() => {
     const financed = Math.max(0, price.value - initial - final);
     const r = (Number(pp.interest_rate) || 0) / 100 / perYear;
     const payment = r > 0 ? financed * r / (1 - (1 + r) ** -n) : financed / n;
-    return { initial, final, payments: n, payment, interest: payment * n - financed, total: initial + payment * n + final };
+    const interest = Math.round(payment * n - financed);
+    const initialAed = Math.round(initial);
+    // Like the server: booking + instalments + final = the price, in whole AED.
+    const finalAed = Math.round(price.value) - (financed > 0 ? Math.round(price.value - final) : initialAed);
+    return { initial: initialAed, final: finalAed, payments: n, payment, interest, total: Math.round(price.value) + interest };
 });
 const previewHint = computed(() => {
     if (!price.value) return 'Enter the property price (Property Details) to see the amounts.';
@@ -148,7 +153,27 @@ const previewHint = computed(() => {
 // Milestones
 let stepKey = 0;
 const addStep = (label = '', percent = '', due = '') => pp.steps.push({ key: `new${stepKey++}`, label, percent, due });
-const stepTotal = computed(() => Math.round(pp.steps.reduce((sum, row) => sum + (Number(row.percent) || 0), 0) * 100) / 100);
+// Same rounding as App\Support\PaymentPlan (PERCENT_DECIMALS), so the total shown is the one the server checks.
+const roundPercent = (v) => Math.round(v * 1e6) / 1e6;
+const stepTotal = computed(() => roundPercent(pp.steps.reduce((sum, row) => sum + roundPercent(Number(row.percent) || 0), 0)));
+// A percentage the server refuses, whatever the total is.
+const stepProblem = computed(() => {
+    const percents = pp.steps.map((row) => Number(row.percent) || 0);
+    if (percents.some((v) => v < 0 || v > 100)) return 'Each percentage must be between 0 and 100';
+    return percents.some((v) => roundPercent(v) !== v) ? 'Use up to 6 decimals in each percentage' : '';
+});
+// Each amount is rounded from the running total, so the steps add up to the price.
+const stepAmounts = computed(() => {
+    let due = 0;
+    let before = 0;
+    return pp.steps.map((row) => {
+        due = roundPercent(due + (Number(row.percent) || 0));
+        const now = Math.round(price.value * due / 100);
+        const amount = now - before;
+        before = now;
+        return amount;
+    });
+});
 const presets = [
     { name: '20 / 80', steps: [['On booking', 20, 'At signing'], ['On handover', 80, 'At completion']] },
     { name: '60 / 40', steps: [['On booking', 10, 'At signing'], ['During construction', 50, 'In instalments until completion'], ['On handover', 40, 'At completion']] },

@@ -124,6 +124,15 @@ class PropertyRequest extends FormRequest
      */
     public function withValidator($validator): void
     {
+        // Sale listings only: a rent listing saves no plan. A bad plan is refused, never corrected silently.
+        $validator->after(function ($validator) {
+            if ($this->input('listing_type') === 'rent' || $validator->errors()->has('payment_plan')) {
+                return;
+            }
+            foreach (\App\Support\PaymentPlan::errors($this->input('payment_plan')) as $message) {
+                $validator->errors()->add('payment_plan', $message);
+            }
+        });
         $validator->after(function ($validator) {
             $chosen = $this->input('emirate');
             if (!$chosen || $validator->errors()->has('emirate')) {
