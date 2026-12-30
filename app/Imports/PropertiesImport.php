@@ -347,7 +347,7 @@ class PropertiesImport
         $agentId = $this->agentId($v('agent'));
         $property = DB::transaction(function () use ($translations, $title, $listingType, $completion, $propertyType, $category, $location, $emirate, $permitType,
             $permit, $bedrooms, $bathrooms, $sqft, $price, $lat, $lng, $reference, $agentId, $amenities, $furnished, $v) {
-            $referenceNo = Property::nextReferenceNo();
+            $referenceNo = \App\Support\ListingReference::claim();
             $property = Property::create([
                 'portal_user_id' => $this->owner->id,
                 'agent_id' => $agentId,

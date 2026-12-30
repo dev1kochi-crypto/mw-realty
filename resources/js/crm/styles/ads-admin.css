@@ -103,5 +103,6 @@
 .adm-place:not(.is-closed) .adm-place__label { color: #15803d; }
 .adm-place__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
 .adm-place__fields label span { display: block; font-size: 0.7rem; font-weight: 600; color: var(--portal-muted, #6b7094); margin-bottom: 0.2rem; }
-.adm-savebar { position: sticky; bottom: 0.75rem; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;
+/* 84px: stays above the AI assistant button in the corner, which would cover Save. */
+.adm-savebar { position: sticky; bottom: 84px; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;
     padding: 0.7rem 1rem; border-radius: 14px; background: rgba(255, 255, 255, 0.95); border: 1px solid var(--portal-border, #e7e8f2); box-shadow: 0 12px 30px rgba(31, 35, 64, 0.14); backdrop-filter: blur(6px); }

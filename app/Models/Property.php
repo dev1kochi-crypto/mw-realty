@@ -143,21 +143,63 @@ class Property extends Model
 
     /**
      * The next unused RERA reference — RERA70613, RERA70614, … It is also the gallery folder /
-     * filename key (App\Services\PropertyGallery).
+     * filename key (App\Services\PropertyGallery). Numbers another listing already carries as its
+     * RERA ID are skipped, so one listing's reference is never shown as another one's RERA ID.
+     * For showing only — a listing being saved gets its number from App\Support\ListingReference.
      */
-    public static function nextReferenceNo(): string
+    public static function nextReferenceNo(int $from = 70613): string
     {
         $maxNumber = self::where('reference_no', 'like', 'RERA%')
             ->pluck('reference_no')
             ->map(fn ($ref) => (int) substr($ref, 4))
             ->max() ?? 0;
 
-        $number = max(70613, $maxNumber + 1);
-        while (self::where('reference_no', 'RERA' . $number)->exists()) {
+        $number = max(70613, $from, $maxNumber + 1);
+        $reraIds = self::where('rera_id', 'like', '%RERA%')->pluck('rera_id')->map(self::plainReference(...))->flip();
+        while ($reraIds->has('RERA' . $number) || self::where('reference_no', 'RERA' . $number)->exists()) {
             $number++;
         }
 
         return 'RERA' . $number;
+    }
+
+    /** Is this number already a listing's reference or RERA ID? */
+    public static function referenceTaken(string $referenceNo): bool
+    {
+        return self::where('reference_no', $referenceNo)
+            ->orWhereRaw("REPLACE(UPPER(rera_id), ' ', '') = ?", [self::plainReference($referenceNo)])->exists();
+    }
+
+    /** "rera 70619" → "RERA70619": hand-typed RERA IDs compared with references. */
+    private static function plainReference(?string $value): string
+    {
+        return strtoupper(preg_replace('/\s+/', '', (string) $value));
+    }
+
+    /**
+     * The RERA ID as the website shows it: null when the stored one is another listing's reference no
+     * (older listings carry such numbers), which would point visitors at the wrong property.
+     */
+    public function publicReraId(): ?string
+    {
+        return self::publicReraIds([$this])[$this->getKey()];
+    }
+
+    /**
+     * publicReraId() for a page of listings, in one query.
+     *
+     * @param  iterable<self>  $properties
+     * @return array<int, ?string> by listing id
+     */
+    public static function publicReraIds(iterable $properties): array
+    {
+        $stored = collect($properties)->mapWithKeys(fn (self $p) => [$p->getKey() => trim((string) $p->rera_id)]);
+        $plain = $stored->map(self::plainReference(...))->filter()->unique();
+        $holders = $plain->isEmpty() ? collect() : self::whereIn('reference_no', $plain->values())->get(['id', 'reference_no'])
+            ->groupBy(fn (self $p) => self::plainReference($p->reference_no));
+
+        return $stored->map(fn (string $reraId, int $id) => $reraId === ''
+            || $holders->get(self::plainReference($reraId))?->contains(fn (self $p) => $p->getKey() !== $id) ? null : $reraId)->all();
     }
 
     /**

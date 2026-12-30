@@ -399,6 +399,7 @@ import LeadTimelineTab from './components/LeadTimelineTab.vue';
 import LeadFollowUpsCard from './components/LeadFollowUpsCard.vue';
 import { useToast } from '../../composables/useToast';
 import { useConfirm } from '../../composables/useConfirm';
+import { useCrmAssistant } from '../../composables/useCrmAssistant';
 import { formatDate, formatDateTime, initials, number, telHref, timeAgo, ucfirst, whatsappHref } from '../../utils/format';
 
 const props = defineProps({ id: { type: Number, required: true } });
@@ -415,6 +416,7 @@ const editing = ref(null);
 const draft = reactive({});
 const saving = ref(false);
 const fabOpen = ref(false);
+const { open: assistantOpen } = useCrmAssistant();
 const tagsCard = ref(null);
 const timelineTab = ref(null);
 const followUpsCard = ref(null);
@@ -449,7 +451,7 @@ FormActions.emits = ['cancel'];
 
 function setTab(key) {
     tab.value = key;
-    router.replace({ hash: key === 'profile' ? '' : `#${key}` });
+    return router.replace({ hash: key === 'profile' ? '' : `#${key}` });
 }
 
 function load() {
@@ -502,7 +504,7 @@ async function removeContact(item) {
 }
 
 async function deleteLead() {
-    fabOpen.value = false;
+    clearForAction();
     if (!(await confirm({ title: 'Delete this lead?', message: 'You can restore it later from Deleted Leads.', confirmText: 'Delete', tone: 'danger' }))) return;
     http.delete(`/leads/${props.id}`)
         .then((res) => {
@@ -512,23 +514,33 @@ async function deleteLead() {
         .catch((e) => toastError(errorMessage(e)));
 }
 
-function fabNote() {
+/** Before a "+" action that opens something on the page: the assistant's panel would cover it (its chat and typed text are kept). */
+function clearForAction() {
     fabOpen.value = false;
+    assistantOpen.value = false;
+}
+
+function fabNote() {
+    clearForAction();
     setTab('timeline');
     nextTick(() => timelineTab.value?.focusNote());
 }
 
+/** The Profile tab for a "+" action; already there, no navigation, as that scrolls the page to the top. */
+const showProfile = () => (tab.value === 'profile' ? null : setTab('profile'));
+
 function fabFollowUp() {
-    fabOpen.value = false;
-    setTab('profile');
+    clearForAction();
+    showProfile();
     followUpsCard.value?.openModal('schedule');
 }
 
-function fabTag() {
-    fabOpen.value = false;
-    setTab('profile');
+async function fabTag() {
+    clearForAction();
     edit('tags', { tags: [...lead.value.tags] });
-    nextTick(() => tagsCard.value?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    await showProfile();
+    // Next frame: the router scrolls to the top just after a tab change.
+    requestAnimationFrame(() => tagsCard.value?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
 }
 
 function init() {

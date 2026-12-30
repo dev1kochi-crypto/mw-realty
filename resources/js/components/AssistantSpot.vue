@@ -215,6 +215,14 @@ function checkProperty(b) {
     router.push(path).then(() => afterPageSettles(ask));
 }
 
+/** Closed with its × or Escape. By keyboard the focus goes to the chat's Ask button (the bubble that opened it is gone); by mouse it stays put. */
+function dismissPanel() {
+    const el = document.activeElement;
+    const byKeyboard = panelEl.value?.contains(el) && el.matches(':focus-visible');
+    closePanel();
+    if (byKeyboard) document.querySelector('.noor__dock-btn--ask')?.focus({ preventScroll: true });
+}
+
 function closePanel() {
     stopVoice();
     panel.value = null;
@@ -344,7 +352,7 @@ function continueInChat() {
 function onKey(e) {
     if (!e.target.closest?.('.mw-spot')) lastKeyAt = Date.now();
     if (e.key !== 'Escape') return;
-    if (panel.value) closePanel();
+    if (panel.value) dismissPanel();
     else hideBubble();
 }
 function onDown(e) {
@@ -428,7 +436,7 @@ onBeforeUnmount(() => {
                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="#fff"/></svg>
                     </span>
                     <p class="mw-spot__title">{{ t('assistant_spot.title', 'Ask {name} about this').replace('{name}', botName) }}</p>
-                    <button type="button" class="mw-spot__close" :aria-label="t('assistant_spot.close', 'Close')" @click="closePanel">&times;</button>
+                    <button type="button" class="mw-spot__close" :aria-label="t('assistant_spot.close', 'Close')" @click="dismissPanel">&times;</button>
                 </div>
                 <p v-if="panel.label && !exchange" class="mw-spot__hint" dir="auto">{{ panel.label }}</p>
 

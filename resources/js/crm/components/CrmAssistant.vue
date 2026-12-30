@@ -83,6 +83,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import http from '../api/http';
 import { useSession } from '../composables/useSession';
+import { useCrmAssistant } from '../composables/useCrmAssistant';
 import { useVoiceRecorder } from '../../composables/useVoiceRecorder';
 import HelpTour from './HelpTour.vue';
 import CrmBotIcon from './CrmBotIcon.vue';
@@ -93,7 +94,8 @@ const router = useRouter();
 const { user } = useSession();
 
 const saved = JSON.parse(sessionStorage.getItem(STORE) || '{}');
-const open = ref(!!saved.open);
+const { open } = useCrmAssistant();
+open.value = !!saved.open;
 const messages = ref(Array.isArray(saved.messages) ? saved.messages : []);
 const draft = ref('');
 const thinking = ref(false);

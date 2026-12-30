@@ -224,7 +224,8 @@
 .am-mc-formpv-s ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .am-mc-formpv-s li { border: 1px solid var(--am-line); border-radius: 8px; padding: 7px 10px; color: var(--am-mute); }
 .am-mc-formpv-s .am-mc-cta { justify-self: start; }
-.am-mc-bar { position: sticky; bottom: 12px; z-index: 30; display: flex; gap: 10px 16px; align-items: center; flex-wrap: wrap; padding: 12px 16px; background: var(--am-card);
+/* 84px: stays above the AI assistant button in the corner, which would cover Publish. */
+.am-mc-bar { position: sticky; bottom: 84px; z-index: 30; display: flex; gap: 10px 16px; align-items: center; flex-wrap: wrap; padding: 12px 16px; background: var(--am-card);
     border: 1px solid var(--am-line); border-radius: var(--am-r); box-shadow: var(--am-shadow-lg); }
 .am-mc-bar > p { flex: 1; min-width: 220px; }
 .am-mc-start-now { display: inline-flex; gap: 6px; align-items: center; font-size: 13.5px; margin: 0; }

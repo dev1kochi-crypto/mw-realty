@@ -131,7 +131,7 @@ class PropertyFinderImporter
             ]);
 
             $segment = $listing->category() === 'commercial' ? Property::SEGMENT_COMMERCIAL : Property::SEGMENT_RESIDENTIAL;
-            $referenceNo = Property::nextReferenceNo();
+            $referenceNo = \App\Support\ListingReference::claim();
             $property = Property::create([
                 'portal_user_id' => $owner->id,
                 'agent_id' => $this->agentId($owner, $listing),

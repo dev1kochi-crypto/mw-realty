@@ -106,3 +106,23 @@
 /* Room under the last row of every screen so the AI assistant button (bottom-right) never sits on
    pagination or action buttons — the page can always scroll them above it. */
 .portal-content { padding-bottom: 96px; }
+
+/* The lead page's "+" (Lead actions) shares the corner with the AI assistant button: it sits above it,
+   and moves beside the assistant's panel while that is open. */
+.portal-content .portal-lp-fab { right: 18px; bottom: 88px; }
+.portal-content:has(.portal-lp-fab) { padding-bottom: 156px; }
+@media (max-width: 575.98px) {
+    .portal-content .portal-lp-fab { right: 12px; bottom: 82px; }
+}
+/* Low windows: beside the assistant button instead, so the open menu still fits. */
+@media (max-height: 579.98px) {
+    .portal-content .portal-lp-fab { right: 88px; bottom: 18px; }
+    body:has(.portal-lp-fab) .crm-ai-tip { display: none; }
+    /* Landscape phones: the menu scrolls when it is taller than the window (the padding keeps its shadows unclipped). */
+    .portal-content .portal-lp-fab-menu { right: 0; bottom: 60px; max-height: calc(100vh - 78px); max-height: calc(100dvh - 78px); padding: 8px; overflow-y: auto; overscroll-behavior: contain; }
+}
+body:has(.crm-ai.is-open) .portal-content .portal-lp-fab { right: 412px; bottom: 18px; }
+/* No room beside the panel: the "+" comes back when the assistant is closed. */
+@media (max-width: 639.98px) {
+    body:has(.crm-ai.is-open) .portal-content .portal-lp-fab { visibility: hidden; }
+}

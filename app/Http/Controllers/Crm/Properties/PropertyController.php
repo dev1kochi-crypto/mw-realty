@@ -513,11 +513,8 @@ class PropertyController extends Controller
         }
         $this->assertPermitRules($data);
         $this->assertNotDuplicate($request, $data, null, $listingOwner?->id);
-        // Reuse the read-only form ID if valid and unused, otherwise generate a fresh RERA ID.
-        $referenceNo = $request->input('reference_no');
-        $data['reference_no'] = is_string($referenceNo) && preg_match('/^RERA\d+$/', $referenceNo) && !Property::where('reference_no', $referenceNo)->exists()
-            ? $referenceNo
-            : Property::nextReferenceNo();
+        // The read-only number the form showed, if still free, otherwise the next one.
+        $data['reference_no'] = \App\Support\ListingReference::claim($request->input('reference_no'));
         // null when Super Admin creates it directly (a house/MW Realty listing with no portal owner).
         // An agency agent's listing belongs to the agency (they stay its agent).
         $data['portal_user_id'] = $listingOwner?->id;
@@ -666,7 +663,7 @@ class PropertyController extends Controller
         if ($request->hasFile('images')) {
             // Backfills a reference_no for any property that predates the gallery naming.
             if (!$property->reference_no) {
-                $property->update(['reference_no' => Property::nextReferenceNo()]);
+                $property->update(['reference_no' => \App\Support\ListingReference::claim()]);
             }
             $folder = app(\App\Services\PropertyGallery::class)->folderValue($property->image_path ?: ('properties/' . $property->reference_no));
             $number = $property->image_next_number;

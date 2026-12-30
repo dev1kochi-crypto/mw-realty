@@ -146,7 +146,7 @@ async function pick(chosen) {
     file.value = chosen;
     const body = new FormData();
     body.append('document', chosen);
-    await read(body, 'Nothing in the form was changed. Please choose the file again in a minute.');
+    await read(body, 'Nothing in the form was changed.', 'Please choose the file again in a minute.');
 }
 
 async function readText() {
@@ -155,10 +155,11 @@ async function readText() {
     file.value = null;
     const body = new FormData();
     body.append('text', text.value);
-    await read(body, 'Your text is still here. Please try again in a minute.');
+    await read(body, 'Your text is still here.', 'Please try again in a minute.');
 }
 
-async function read(body, whatNow) {
+async function read(body, kept, retry) {
+    const whatNow = `${kept} ${retry}`;
     step.value = 'reading';
     try {
         body.append('language', f.state.source);
@@ -171,6 +172,8 @@ async function read(body, whatNow) {
         const status = e.response?.status;
         if (status === 429) error.value = `Too many readings in a row. ${whatNow}`;
         else if (e.response?.data?.message) error.value = e.response.data.message;
+        // The CRM's own 403 always has a message, so this one is the web host's (e.g. its firewall): waiting doesn't change it.
+        else if (status === 403) error.value = `The web server blocked this request before it reached the CRM (error 403). ${kept} Trying again will not help. Please tell your administrator.`;
         else if (status) error.value = `The server could not finish the reading (error ${status}). ${whatNow}`;
         else error.value = `${e.isAxiosError ? 'The connection was lost before the answer arrived.' : 'The server sent an unexpected reply.'} ${whatNow}`;
         step.value = 'pick';

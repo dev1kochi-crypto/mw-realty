@@ -616,7 +616,7 @@ function amenityOverflow(amenities) {
                             <p class="mw-commercial-card__desc">{{ property.description }}</p>
                             <div class="mw-commercial-card__meta-row">
                                 <span>{{ t('commercial.card.floor_label') }}: {{ property.floor ?? '—' }}</span>
-                                <span>{{ t('commercial.card.rera_label') }}: {{ property.rera_id }}</span>
+                                <span>{{ t('commercial.card.rera_label') }}: {{ property.rera_id || '—' }}</span>
                             </div>
                             <div class="mw-commercial-card__stats">
                                 <span v-if="property.beds" class="mw-commercial-card__stat"><img src="/frontend/assets/images/icons/bed.svg" alt="" width="16" height="16">{{ property.beds }}</span>

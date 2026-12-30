@@ -65,10 +65,11 @@ class CommercialPageService
 
             $listingPage->applyFilters($query, $location, $propertyType, $listingCategory, null, $bathrooms, $refine);
             $paginator = $query->withWalkthroughFlag()->paginate($perPage, ['*'], 'page', $page);
+            $reraIds = Property::publicReraIds($paginator->items());
 
             return [
                 'title' => $section?->getTranslation('title_1', $lang) ?: 'Commercial',
-                'properties' => collect($paginator->items())->map(fn ($p) => $this->mapCommercialCard($p, $lang))->values(),
+                'properties' => collect($paginator->items())->map(fn ($p) => $this->mapCommercialCard($p, $lang, $reraIds[$p->id]))->values(),
                 'pagination' => [
                     'current_page' => $paginator->currentPage(),
                     'last_page' => $paginator->lastPage(),
@@ -85,7 +86,7 @@ class CommercialPageService
         return $data;
     }
 
-    private function mapCommercialCard(Property $property, string $lang): array
+    private function mapCommercialCard(Property $property, string $lang, ?string $reraId): array
     {
         $card = $this->mapProperty($property, $lang);
         $details = $property->details;
@@ -101,7 +102,7 @@ class CommercialPageService
             'service_value' => $service ?: null, // AED, converted on the frontend
             'description' => $property->getTranslation('key_features', $lang),
             'floor' => $details?->floor,
-            'rera_id' => $property->rera_id,
+            'rera_id' => $reraId,
             'amenities' => collect($details?->amenities ?? [])->map(fn ($a) => $a['label'][$lang] ?? $a['label']['en'] ?? '')->filter()->values(),
         ]);
     }

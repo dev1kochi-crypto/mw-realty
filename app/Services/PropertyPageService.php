@@ -64,7 +64,7 @@ class PropertyPageService
                 'listing_type' => $property->listing_type,
                 'listing_type_label' => $property->listing_type === 'rent' ? 'For Rent' : 'For Sale',
                 'completion_status_label' => $property->filterLabel('completion_status', $lang),
-                'rera_id' => $property->rera_id,
+                'rera_id' => $property->publicReraId(),
                 // DLD advertising permit + Madmoun QR, which Dubai rules require on every property ad.
                 'permit' => $property->permit_number ? [
                     'number' => $property->permit_number,

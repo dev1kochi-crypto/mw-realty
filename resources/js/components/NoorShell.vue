@@ -47,6 +47,39 @@ function close() {
 }
 // Closed anywhere → the panel goes back to its usual place next time.
 watch(isOpen, (o) => { if (!o) unembed(); });
+
+// Closed by keyboard (Close, Escape, a button in the chat): focus goes back to what opened the chat, or to
+// Ask when that is gone — not to the top of the page. Mouse and touch closes move no focus.
+const surfaceEl = ref(null);
+const byKeyboard = (el) => !!el?.matches(':focus-visible');
+let opener = null;
+let openedByKeyboard = false;
+let returnFocus = false;
+let escaping = false;
+function rememberOpener() {
+    opener = document.activeElement === document.body ? null : document.activeElement;
+    openedByKeyboard = byKeyboard(opener);
+    returnFocus = false;
+}
+// The home page opens the chat by itself; "Ask AI" then moves the open chat into the banner.
+watch(embedTarget, (target) => { if (target && isOpen.value) rememberOpener(); }, { flush: 'sync' });
+// Sync: read before the launcher (on opening) or the panel (on closing) leaves the page.
+watch(isOpen, (o) => {
+    if (o) { rememberOpener(); return; }
+    const el = document.activeElement === document.body ? null : document.activeElement;
+    // On phones a sent message can close the panel by itself while the message box has the focus.
+    const phoneTyping = !escaping && el === inputEl.value && window.matchMedia('(hover: none)').matches;
+    // No focus at all: the launcher they used disappeared when the chat opened (home banner, mini chat).
+    returnFocus = el ? !!surfaceEl.value?.contains(el) && byKeyboard(el) && !phoneTyping : openedByKeyboard;
+}, { flush: 'sync' });
+watch(isOpen, (o) => {
+    if (o || !returnFocus) return;
+    returnFocus = false;
+    opener?.focus({ preventScroll: true });
+    // The dock (and its Ask button) is drawn anew on closing; a hidden or removed opener takes no focus.
+    if (!opener || document.activeElement !== opener) dockEl.value?.querySelector('.noor__dock-btn--ask')?.focus({ preventScroll: true });
+    opener = null;
+}, { flush: 'post' });
 function send(text = draft.value) {
     const q = String(text || '').trim();
     if (!q || loading.value) return;
@@ -251,7 +284,9 @@ function onKey(e) {
     if (e.key !== 'Escape') return;
     if (langOpen.value) { langOpen.value = false; return; }
     if (confirmDelete.value) { confirmDelete.value = false; return; }
+    escaping = true;
     if (isOpen.value) close();
+    escaping = false;
 }
 
 // --- Walking robot: walks up and down beside the dock, stops at Ask / Talk / Tour, points at each one
@@ -458,7 +493,7 @@ onBeforeUnmount(() => {
         <!-- Moved into a page element while embedded (e.g. the home banner card); wrapped in .noor so its styles still apply. -->
         <Teleport :to="embedTarget || 'body'" :disabled="!embedded">
         <div :class="embedded ? 'noor noor--concierge noor--embed' : 'noor__home'">
-        <section v-if="isOpen" class="noor__surface" :class="{ 'is-dark': theme === 'dark', 'is-embedded': embedded }" role="dialog" :aria-label="t('noor_shell.region', '{name}, AI assistant').replace('{name}', botName)">
+        <section v-if="isOpen" ref="surfaceEl" class="noor__surface" :class="{ 'is-dark': theme === 'dark', 'is-embedded': embedded }" role="dialog" :aria-label="t('noor_shell.region', '{name}, AI assistant').replace('{name}', botName)">
             <div class="noor__head">
                 <span class="noor__avatar" aria-hidden="true">
                     <svg viewBox="0 0 48 48" width="26" height="26" fill="none"><line x1="24" y1="6.5" x2="24" y2="12" stroke="#fff" stroke-width="2.4" stroke-linecap="round" /><circle cx="24" cy="5" r="3.2" fill="#fff" /><rect x="8.5" y="12" width="31" height="26" rx="10" fill="#fff" /><rect x="12.5" y="16.5" width="23" height="15" rx="7.5" fill="#244373" /><ellipse cx="19" cy="23" rx="2.6" ry="3" fill="#7fe3ff" /><ellipse cx="29" cy="23" rx="2.6" ry="3" fill="#7fe3ff" /></svg>

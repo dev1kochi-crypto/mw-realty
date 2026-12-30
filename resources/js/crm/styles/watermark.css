@@ -91,4 +91,5 @@
 @media (max-width: 991.98px) {
     .wm-layout { grid-template-columns: 1fr; }
     .wm-preview-panel { position: static; order: -1; }
+    .wm-footer { bottom: 84px; } /* one column: Save sits in the AI assistant button's corner, so stay above it */
 }
