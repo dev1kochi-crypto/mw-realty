@@ -112,6 +112,7 @@ const view = reactive({ w: 0, h: 0, scale: 1 });
 const crop = reactive({ x: 0, y: 0, w: 0, h: 0 });
 let image = null;
 let sourceUrl = '';
+let estimateTimer = null; // declared before the immediate watch below, which runs cleanup()
 
 const rotatedSize = () => (rotation.value % 180 === 0 ? { w: natural.w, h: natural.h } : { w: natural.h, h: natural.w });
 const outDims = computed(() => {
@@ -239,7 +240,6 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const settings = () => ({ rotation: rotation.value, crop: { ...crop }, maxWidth: maxWidth.value, quality: quality.value });
 
 // Size of the result, re-measured shortly after the last change.
-let estimateTimer = null;
 function estimate() {
     clearTimeout(estimateTimer);
     estimateTimer = setTimeout(async () => {
